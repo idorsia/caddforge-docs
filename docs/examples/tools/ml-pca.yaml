@@ -1,0 +1,10 @@
+# Configuration template: supply prepared inputs and required runtime.
+data_path: data/features.csv
+feature_columns: [f1, f2, f3]
+ignore_columns: [id]
+n_components: 5
+standardize: true
+drop_missing_rows: true
+scores_filename: pca_scores.csv
+components_filename: pca_components.csv
+results_filename: results.json

@@ -1,0 +1,95 @@
+# Advanced template: supply all prepared inputs and scientific runtimes.
+version: 1
+name: pose-level-openbpmd-selection
+
+defaults:
+  backend: slurm
+  registry_path: runs/job_registry.sqlite
+  job_name: pose-level-openbpmd-selection
+
+stages:
+  - id: gnina_docking
+    tool: docking/gnina
+    config: configs/gnina_docking.yaml
+    outputs:
+      # Expose the score CSV and pose directory from Result.paths.
+      scores: best_scores_csv
+      poses: poses_dir
+
+  - id: extract_poses
+    type: poses.extract
+    inputs:
+      # Split every SDF/SDFGZ pose from Gnina into a normalized one-pose SDF file.
+      poses: gnina_docking.poses
+      # Optional but useful: carries score-table metadata into the pose manifest.
+      table: gnina_docking.scores
+    config:
+      output_name: pose_manifest.csv
+      ligand_column: ligand
+      path_column: pose_file
+
+  - id: repair_pose_hydrogens
+    type: molecules.hydrogenate
+    inputs:
+      # Hydrogenate the extracted pose path collection before handing poses to OpenBPMD.
+      molecules: extract_poses.poses
+      # Reuse the pose manifest so ligand, pose_id, and pose_file provenance are preserved.
+      table: extract_poses.manifest
+    config:
+      ligand_column: ligand
+      pose_id_column: pose_id
+      # Without a templates input, hydrogens are added directly to each pose.
+      # See the built-in stage docs for template-based bond-order repair.
+      on_template_failure: warn
+      on_failure: fail
+      add_coords: true
+      output_name: hydrogenated_pose_manifest.csv
+
+  - id: openbpmd_per_pose
+    tool: md/openbpmd
+    config: configs/openbpmd_pose.yaml
+    inputs:
+      # Bind each hydrogenated pose file to OpenBPMDConfig.ligand_path.
+      ligand_path: repair_pose_hydrogens.molecules
+    scatter:
+      # Path-collection scatter submits each ligand_path shard independently.
+      by: ligand_path
+      chunk_size: 1
+    outputs:
+      # Expose canonical per-shard result records for collection.
+      result_record: result_record_json
+
+  - id: collect_pose_metrics
+    type: results.collect
+    inputs:
+      # Collect metrics from every scattered OpenBPMD result record.
+      results: openbpmd_per_pose.result_record
+      # Join explicit hydrogenation metadata to the collected metrics.
+      table: repair_pose_hydrogens.manifest
+    config:
+      metrics:
+        comp_score: metrics.comp_score
+        pose_score: metrics.pose_score
+      output_name: openbpmd_pose_metrics.csv
+
+  - id: best_pose_per_ligand
+    type: filter.tabular
+    inputs:
+      # results.collect always emits collect_pose_metrics.table.
+      table: collect_pose_metrics.table
+    config:
+      group_by: ligand
+      sort_by: comp_score
+      ascending: true
+      top_n_per_group: 1
+      output_name: best_pose_per_ligand.csv
+
+  - id: retain_best_poses
+    type: filter.molecules
+    inputs:
+      # Filter the hydrogenated pose files, not the pre-repair Gnina poses.
+      molecules: repair_pose_hydrogens.molecules
+      ids: best_pose_per_ligand.filtered_table
+    config:
+      # Prefer exact file paths from the filtered table over filename matching.
+      path_column: output_file

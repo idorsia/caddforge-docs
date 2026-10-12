@@ -1,0 +1,122 @@
+site_name: CADDForge
+site_description: Central documentation for the CADDForge CADD toolbox framework.
+repo_name: caddforge-docs
+
+hooks:
+  - scripts/site_assets.py
+
+theme:
+  name: material
+  language: en
+  font: false
+  features:
+    - navigation.instant
+    - navigation.sections
+    - navigation.indexes
+    - navigation.top
+    - search.highlight
+    - search.suggest
+    - content.code.copy
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: blue
+      accent: teal
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: blue
+      accent: teal
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+
+plugins:
+  - search
+  - section-index
+  - mkdocstrings:
+      handlers:
+        python:
+          options:
+            docstring_style: google
+            show_source: false
+            show_signature_annotations: true
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - def_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.snippets
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+nav:
+  - Home: index.md
+  - Getting Started:
+      - getting-started/index.md
+      - Installation: getting-started/installation.md
+      - First Workflow: getting-started/first-workflow.md
+      - First Pipeline: getting-started/first-pipeline.md
+  - How-to Guides:
+      - Jobs and Results: how-to/jobs.md
+      - Scatter and Reduce: how-to/scatter.md
+      - Troubleshooting: how-to/troubleshooting.md
+  - Core:
+      - core/index.md
+      - Concepts: core/concepts.md
+      - Configuration: core/configuration.md
+      - CLI: core/cli.md
+      - Jobs and Results: core/jobs-results.md
+      - Slurm Backend: core/slurm.md
+      - Plugins: core/plugins.md
+  - Pipelines:
+      - pipelines/index.md
+      - Specification: pipelines/specification.md
+      - Artifacts: pipelines/artifacts.md
+      - Built-in Stages: pipelines/built-ins.md
+      - Examples: pipelines/examples.md
+  - Plugins:
+      - plugins/index.md
+      - Version Matrix: plugins/version-matrix.md
+      - Docking: plugins/docking.md
+      - Descriptors: plugins/descriptors.md
+      - MD: plugins/md.md
+      - FEP: plugins/fep.md
+      - QM: plugins/qm.md
+      - ML: plugins/ml.md
+      - Data Science: plugins/datascience.md
+  - GUI:
+      - gui/index.md
+      - Walkthrough: gui/walkthrough.md
+      - Plugin GUI Authoring: gui/plugin-authoring.md
+  - Reference:
+      - reference/index.md
+      - Public Python API: reference/api.md
+      - Example Library: examples/index.md
+      - Example Data Provenance: examples/quickstart/README.md
+  - Explanation:
+      - Reproducibility: explanation/reproducibility.md
+      - Method References: explanation/references.md
+      - Third-party Notices: explanation/third-party-notices.md
+  - Development:
+      - development/index.md
+      - Release Notes: development/release-notes.md
+      - Tool Authoring: development/tool-authoring.md
+      - Documentation: development/documentation.md
+      - Contributing: development/contributing.md
+      - Security Reporting: development/security.md
+      - Release Readiness: development/release-readiness.md
+      - CI and Publishing: development/ci-publishing.md

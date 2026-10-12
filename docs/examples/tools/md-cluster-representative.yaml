@@ -1,0 +1,16 @@
+# Configuration template: supply prepared inputs and required runtime.
+backend: local
+topology_path: data/traj-centered.pdb
+trajectory_path: data/traj-centered.xtc
+ligand_template_sdf: data/template.sdf
+ligand_resname: UNK
+cluster_selection: null
+extract_selection: protein or resname UNK
+last_ns: 10.0
+frame_slice: null
+distance_threshold_nm: 0.2
+output_dir_name: output
+output_complex_filename: largest_cluster_representative_complex.pdb
+output_protein_filename: largest_cluster_representative_protein.pdb
+output_ligand_sdf_filename: largest_cluster_representative_ligand.sdf
+clustering_summary_filename: clustering_summary.json

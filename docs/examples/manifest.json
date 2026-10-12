@@ -1,0 +1,158 @@
+[
+  {
+    "section": "docking",
+    "tool": "unidock",
+    "config": "cadd_docking.unidock.workflow.UniDockConfig",
+    "path": "tools/docking-unidock.yaml"
+  },
+  {
+    "section": "docking",
+    "tool": "idockya",
+    "config": "cadd_docking.idockya.workflow.IDockYaConfig",
+    "path": "tools/docking-idockya.yaml"
+  },
+  {
+    "section": "docking",
+    "tool": "gnina",
+    "config": "cadd_docking.gnina.workflow.GninaConfig",
+    "path": "tools/docking-gnina.yaml"
+  },
+  {
+    "section": "descriptors",
+    "tool": "ani-psa",
+    "config": "cadd_descriptors.ani_psa.workflow.AniPsaConfig",
+    "path": "tools/descriptors-ani-psa.yaml"
+  },
+  {
+    "section": "descriptors",
+    "tool": "phesa",
+    "config": "cadd_descriptors.phesa.workflow.PhesaConfig",
+    "path": "tools/descriptors-phesa.yaml"
+  },
+  {
+    "section": "descriptors",
+    "tool": "ani-conformers",
+    "config": "cadd_descriptors.ani_conformers.workflow.AniConformersConfig",
+    "path": "tools/descriptors-ani-conformers.yaml"
+  },
+  {
+    "section": "descriptors",
+    "tool": "cluster-molecules",
+    "config": "cadd_descriptors.cluster_molecules.workflow.ClusterMoleculesConfig",
+    "path": "tools/descriptors-cluster-molecules.yaml"
+  },
+  {
+    "section": "md",
+    "tool": "fix-structure",
+    "config": "cadd_md.fix_structure.workflow.FixStructureConfig",
+    "path": "tools/md-fix-structure.yaml"
+  },
+  {
+    "section": "md",
+    "tool": "center-and-align",
+    "config": "cadd_md.center_and_align.workflow.CenterAndAlignConfig",
+    "path": "tools/md-center-and-align.yaml"
+  },
+  {
+    "section": "md",
+    "tool": "extract-frames",
+    "config": "cadd_md.extract_frames.workflow.ExtractFramesConfig",
+    "path": "tools/md-extract-frames.yaml"
+  },
+  {
+    "section": "md",
+    "tool": "cluster-representative",
+    "config": "cadd_md.cluster_representative.workflow.ClusterRepresentativeConfig",
+    "path": "tools/md-cluster-representative.yaml"
+  },
+  {
+    "section": "md",
+    "tool": "plain-md",
+    "config": "cadd_md.plain_md.workflow.PlainMDConfig",
+    "path": "tools/md-plain-md.yaml"
+  },
+  {
+    "section": "md",
+    "tool": "minimize",
+    "config": "cadd_md.minimize.MinimizeConfig",
+    "path": "tools/md-minimize.yaml"
+  },
+  {
+    "section": "md",
+    "tool": "openbpmd",
+    "config": "cadd_md.openbpmd.workflow.OpenBPMDConfig",
+    "path": "tools/md-openbpmd.yaml"
+  },
+  {
+    "section": "md",
+    "tool": "grand",
+    "config": "cadd_md.grand.workflow.GrandConfig",
+    "path": "tools/md-grand.yaml"
+  },
+  {
+    "section": "md",
+    "tool": "inducia",
+    "config": "cadd_md.inducia.workflow.InduciaConfig",
+    "path": "tools/md-inducia.yaml"
+  },
+  {
+    "section": "fep",
+    "tool": "openfe-abfe",
+    "config": "cadd_fep.openfe_abfe.workflow.OpenfeAbfeConfig",
+    "path": "tools/fep-openfe-abfe.yaml"
+  },
+  {
+    "section": "fep",
+    "tool": "openfe-rbfe-septop",
+    "config": "cadd_fep.openfe_rbfe_septop.workflow.OpenfeRbfeSeptopConfig",
+    "path": "tools/fep-openfe-rbfe-septop.yaml"
+  },
+  {
+    "section": "qm",
+    "tool": "transfer-free-energy",
+    "config": "cadd_qm.cosmors.workflow.CosmoRSConfig",
+    "path": "tools/qm-transfer-free-energy.yaml"
+  },
+  {
+    "section": "ml",
+    "tool": "simple-gp",
+    "config": "cadd_ml.simple_gp.workflow.SimpleGPConfig",
+    "path": "tools/ml-simple-gp.yaml"
+  },
+  {
+    "section": "ml",
+    "tool": "pca",
+    "config": "cadd_ml.pca.workflow.PCAConfig",
+    "path": "tools/ml-pca.yaml"
+  },
+  {
+    "section": "ml",
+    "tool": "model-zoo",
+    "config": "cadd_ml.model_zoo.workflow.ModelZooConfig",
+    "path": "tools/ml-model-zoo.yaml"
+  },
+  {
+    "section": "ml",
+    "tool": "model-factory",
+    "config": "cadd_ml.model_factory.workflow.ModelFactoryConfig",
+    "path": "tools/ml-model-factory.yaml"
+  },
+  {
+    "section": "ml",
+    "tool": "explore-classifier",
+    "config": "cadd_ml.explore_classifier.workflow.ExploreClassifierConfig",
+    "path": "tools/ml-explore-classifier.yaml"
+  },
+  {
+    "section": "datascience",
+    "tool": "csv-scatter",
+    "config": "cadd_datascience.csv_scatter.workflow.CsvScatterConfig",
+    "path": "tools/datascience-csv-scatter.yaml"
+  },
+  {
+    "section": "datascience",
+    "tool": "distribution-diagnostics",
+    "config": "cadd_datascience.distribution_diagnostics.workflow.DistributionDiagnosticsConfig",
+    "path": "tools/datascience-distribution-diagnostics.yaml"
+  }
+]

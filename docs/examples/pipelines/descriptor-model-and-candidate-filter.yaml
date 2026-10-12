@@ -1,0 +1,44 @@
+# Advanced template: supply all prepared inputs and scientific runtimes.
+version: 1
+name: descriptor-ml-filter
+
+defaults:
+  backend: local
+  registry_path: runs/job_registry.sqlite
+
+stages:
+  - id: psa_descriptors
+    tool: descriptors/ani-psa
+    config: configs/ani_psa_batch.yaml
+    outputs:
+      # Expose Result.paths["results_csv"] as psa_descriptors.table.
+      table: results_csv
+
+  - id: train_gp
+    tool: ml/simple-gp
+    config:
+      train_path: data/training_descriptors.csv
+      target_column: measured_property
+      # Use the table artifact from the descriptor stage as the GP test/prediction set.
+      test_path: psa_descriptors.table
+      feature_columns: [ani_psa, heavy_atom_count]
+      kernel: rbf
+      mode: train
+      model_path: artifacts/simple_gp_model.joblib
+    outputs:
+      # Expose Result.paths["predictions_csv"] as train_gp.predictions.
+      predictions: predictions_csv
+
+  - id: promising_candidates
+    type: filter.tabular
+    inputs:
+      table: train_gp.predictions
+    config:
+      filters:
+        - column: y_pred
+          op: ">="
+          value: 7.0
+      sort_by: y_pred
+      ascending: false
+      top_n: 250
+      output_name: promising_candidates.csv

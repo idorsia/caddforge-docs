@@ -1,0 +1,52 @@
+# Advanced template: supply all prepared inputs and scientific runtimes.
+version: 1
+name: gnina-flexible-artifacts
+
+defaults:
+  backend: local
+  registry_path: runs/job_registry.sqlite
+  job_name: gnina-flexible-artifacts
+
+stages:
+  - id: gnina_flexible
+    tool: docking/gnina
+    config: configs/gnina_flexible.yaml
+
+  - id: first_flexible_pose_per_ligand
+    type: filter.tabular
+    inputs:
+      # This is the flexible_complexes_manifest.csv emitted by Gnina.
+      table: gnina_flexible.flexible_complexes_manifest
+    config:
+      group_by: ligand
+      sort_by: pose_rank
+      ascending: true
+      top_n_per_group: 1
+      output_name: first_flexible_pose_per_ligand.csv
+
+  - id: retain_ligand_pose_sdfs
+    type: filter.molecules
+    inputs:
+      # Manifest-backed path collection from the ligand_pose_file column.
+      molecules: gnina_flexible.flexible_ligand_poses
+      ids: first_flexible_pose_per_ligand.filtered_table
+    config:
+      path_column: ligand_pose_file
+
+  - id: retain_protein_pdbs
+    type: filter.molecules
+    inputs:
+      # Manifest-backed path collection from the protein_file column.
+      molecules: gnina_flexible.flexible_proteins
+      ids: first_flexible_pose_per_ligand.filtered_table
+    config:
+      path_column: protein_file
+
+  - id: retain_complex_pdbs
+    type: filter.molecules
+    inputs:
+      # Manifest-backed path collection from the complex_file column.
+      molecules: gnina_flexible.flexible_complexes
+      ids: first_flexible_pose_per_ligand.filtered_table
+    config:
+      path_column: complex_file

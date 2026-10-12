@@ -1,0 +1,17 @@
+# Configuration template: supply prepared inputs and required runtime.
+csv_path: data/metrics.csv
+x_column: feature_x
+y_column: feature_y
+color_column: feature_group
+smiles_column: smiles
+id_column: compound_id
+hover_columns: [compute_time]
+x_scale: linear
+y_scale: log
+palette: viridis
+thresholds_enabled: true
+x_positive_direction: low
+y_positive_direction: high
+point_size: 10
+alpha: 0.8
+title: Synthetic metrics

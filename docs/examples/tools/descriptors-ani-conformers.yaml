@@ -1,0 +1,9 @@
+# Configuration template: supply prepared inputs and required runtime.
+smiles: "CCO"
+num_confs: 100
+top_n: 10
+rmsd_cluster_thresh: 0.5
+max_mmff_iters: 200
+model_name: ANI2x
+device: cpu
+output_sdf_name: ranked_conformers.sdf

@@ -1,0 +1,17 @@
+# Configuration template: supply prepared inputs and required runtime.
+backend: local
+topology_path: data/traj-centered.pdb
+trajectory_path: data/traj-centered.xtc
+ligand_template_sdf: data/template.sdf
+ligand_resname: UNK
+extract_selection: protein or resname UNK
+frame_index: null
+last_ns: 10.0
+frame_slice: null
+write_per_frame_pdbs: false
+output_dir_name: output
+output_trajectory_filename: last-10ns.xtc
+output_structure_filename: last-10ns_first_complex.pdb
+protein_trajectory_filename: last-10ns_protein.xtc
+protein_structure_filename: last-10ns_first_protein.pdb
+ligand_sdf_filename: last-10ns_first_ligand.sdf

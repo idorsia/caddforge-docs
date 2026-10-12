@@ -1,0 +1,12 @@
+# Configuration template: supply prepared inputs and required runtime.
+receptor_path: data/protein.pdbqt
+ligand_multisdf_path: data/ligands.sdf
+center_x: 0.0
+center_y: 0.0
+center_z: 0.0
+size_x: 20
+size_y: 20
+size_z: 20
+search_mode: fast
+exhaustiveness: 384
+batch_size: 50000

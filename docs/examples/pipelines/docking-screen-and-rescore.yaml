@@ -1,0 +1,55 @@
+# Advanced template: supply all prepared inputs and scientific runtimes.
+version: 1
+name: docking-screen-rescore
+
+defaults:
+  backend: local
+  registry_path: runs/job_registry.sqlite
+  job_name: docking-screen-rescore
+
+stages:
+  - id: unidock_screen
+    tool: docking/unidock
+    config: configs/unidock.yaml
+    scatter:
+      # Split the ligand_multisdf_path field from configs/unidock.yaml into independent shards.
+      by: ligand_multisdf_path
+      chunk_size: 50000
+    outputs:
+      # Expose Result.paths["best_scores_csv"] as unidock_screen.scores.
+      scores: best_scores_csv
+      # Expose Result.paths["poses_dir"] as unidock_screen.poses.
+      poses: poses_dir
+
+  - id: top_unidock_scores
+    type: filter.tabular
+    inputs:
+      # Read the score table produced by the previous stage.
+      table: unidock_screen.scores
+    config:
+      sort_by: best_score
+      ascending: true
+      top_n: 1000
+      output_name: top_unidock_scores.csv
+
+  - id: retain_unidock_poses
+    type: filter.molecules
+    inputs:
+      # Filter the pose directory/path collection from UniDock.
+      molecules: unidock_screen.poses
+      # Use the filtered table from filter.tabular; this built-in always emits filtered_table.
+      ids: top_unidock_scores.filtered_table
+    config:
+      # The values in this column are matched against pose metadata or filenames.
+      id_column: ligand
+
+  - id: gnina_rescore
+    tool: docking/gnina
+    config: configs/gnina_rescore.yaml
+    inputs:
+      # Bind the retained pose path collection to GninaConfig.ligand_paths.
+      ligand_paths: retain_unidock_poses.molecules
+    outputs:
+      # Expose Gnina result paths for downstream stages.
+      scores: best_scores_csv
+      poses: poses_dir

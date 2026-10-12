@@ -1,0 +1,17 @@
+# Configuration template: supply prepared inputs and required runtime.
+train_path: data/train.csv
+target_column: y
+feature_columns: [f1, f2, f3]
+smiles_column: smiles
+ignore_columns: [id, comment]
+fingerprint_types: [morgan, atompair, featmorgan]
+kernel: tanimoto
+noise: 0.05
+test_path: data/test.csv
+save_report: true
+log_targets: false
+generate_scatter_plot: true
+scatter_filename: gp_scatter.html
+mode: train
+model_path: simple_gp_model.joblib
+id_column: id

@@ -1,0 +1,8 @@
+# Configuration template: supply prepared inputs and required runtime.
+receptor_path: data/receptor.sdf
+native_ligand_path: data/native_ligand.sdf
+ligand_path: data/ligands.sdf
+output_format: sdf
+output_dir_name: docked_out
+num_workers: 0
+max_inflight_tasks: 0

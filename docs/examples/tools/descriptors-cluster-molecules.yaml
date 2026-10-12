@@ -1,0 +1,11 @@
+# Configuration template: supply prepared inputs and required runtime.
+input_path: data/molecules.csv
+smiles_column: smiles
+id_column: compound_id
+algorithm: kmedoids
+fingerprint_radius: 2
+fingerprint_bits: 2048
+kmedoids_n_clusters: 100
+kmedoids_mode: auto
+kmedoids_max_exact_n: 5000
+kmedoids_max_exact_pairs: 25000000

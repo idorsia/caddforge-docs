@@ -1,0 +1,11 @@
+# Configuration template: supply prepared inputs and required runtime.
+backend: local
+complex_pdb_path: data/complex.pdb
+lig_resname: MOL
+ligand_net_charge: 0
+nreps: 10
+hill_height: 0.05
+deposit_interval_ps: 1.0
+log_sync_interval_seconds: 30
+output_dir_name: output
+analysis_dir_name: analysis

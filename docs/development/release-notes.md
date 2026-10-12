@@ -1,0 +1,63 @@
+# Documentation Release Notes
+
+## Unreleased public snapshot
+
+- Install PyOCL using the public `pyocl-idor>=0.8.3` distribution; Python imports
+  remain `pyocl`. Provision Java 21 in affected CI workflows and document the
+  Java 21 or newer runtime requirement.
+
+- Start new public repositories without earlier development history. New public
+  release versions, commits, tags, and publication status remain pending.
+- Declare MIT licensing and ship project and third-party licence texts.
+- Remove ESOL and Glide / Glide WS integrations from the public component sources.
+- Check private package identifiers and internal service hosts in documentation
+  sources, rendered sites, wheels, and source distributions, while allowing
+  attribution and scientific references.
+- Pin the documentation theme to the reviewed assets and reject unreviewed theme
+  versions or non-English search assets.
+
+The notes below describe inherited development milestones, not tags or releases
+in the new public repositories. See the [version matrix](../plugins/version-matrix.md).
+
+## 0.2.1
+
+- Document bundle `0.22.0`, which includes `caddforge-docs==0.2.1` and the
+  `caddforge docs` command by default.
+- Keep documentation authoring and test extras outside the runtime bundle.
+- Update installation examples, CLI guidance, the version matrix, and release ordering.
+- Retain separate docs installation instructions for bundle `0.21.0`, core-only,
+  and selective plugin environments.
+
+This inherited milestone does not establish a new public release or publication.
+
+## 0.2.0
+
+This inherited milestone introduced the packaged documentation. New public
+package releases and public site deployment remain separate actions.
+
+### Installed documentation
+
+- Added the optional `caddforge docs` command, registered only when this package is installed.
+- Ship a complete static site with search, assets, and downloadable examples for offline viewing.
+- Support `--host`, `--port`, and `--no-browser`, including IPv4, IPv6, and hostnames.
+- Build the site into wheels and editable installations; source distributions contain everything
+  needed to rebuild it. Reinstall after source edits to refresh the installed view.
+
+### Guides and reference
+
+- Added runnable CLI and Python tutorials using synthetic table data and a two-stage core pipeline.
+- Added configurations for 26 documented scientific workflows and eight advanced pipeline templates.
+- Added job, scatter, troubleshooting, GUI, reproducibility, contributor, and security guidance.
+- Generate the public core API reference from an explicit source allowlist without importing plugins.
+- Document core `0.21.0`, bundle `0.21.0`, and the latest tagged public plugins, including MD terminal
+  policies and encoded PheSA references.
+- Forward declared runtime inputs in Python submission examples so compressed inputs use core staging.
+
+### Validation and publication
+
+- Check public content, local links and anchors, example syntax and schemas, and packaged artifacts.
+- Validate GitHub branch/tag pushes; Pages deployment remains opt-in and
+  limited to the default branch after validation.
+- Keep scientific engine validation distinct from template schema checks and lightweight tutorials.
+- Record outstanding licensing, public-index dependency, hosting, and reporting-route prerequisites
+  in the [release checklist](release-readiness.md).

@@ -1,0 +1,13 @@
+# Configuration template: supply prepared inputs and required runtime.
+complex_pdb_path: data/complex.pdb
+ligand_path: data/ligand.sdf
+lig_resname: LIG
+mode: ligand_only
+pocket_radius_angstrom: 5.0
+shell_radius_angstrom: 5.0
+backbone_restraint_strength: moderate
+shell_restraint_strength: very_strong
+tolerance_kj_mol_nm: 10.0
+max_iterations: 1000
+platform: CPU
+run_directory: runs/minimize-one-complex

@@ -1,0 +1,16 @@
+# Configuration template: supply prepared inputs and required runtime.
+train_path: data/train.csv
+target_column: y
+feature_columns: [f1, f2]
+model_name: random_forest
+task: regression
+test_size: 0.2
+random_state: 123
+standardize_targets: false
+target_transform: none
+positive_class: 1
+predictions_filename: predictions.csv
+results_filename: results.json
+metrics_filename: metrics.json
+mode: train
+model_path: artifacts/model.joblib

@@ -1,0 +1,23 @@
+# Configuration template: supply prepared inputs and required runtime.
+operation_mode: run
+ligand_sdf: data/ligands.sdf
+ligand_sdfs: []
+protein_pdb: data/protein.pdb
+complexes: []
+project_compound_ids:
+  - proj_anchor_01
+  - proj_anchor_02
+export_network_bundle: true
+reuse_completed_edges: true
+partial_charge_method: am1bcc
+off_toolkit_backend: ambertools
+protocol_repeats: 3
+settings_overrides:
+  engine_settings.compute_platform: CUDA
+compatibility_threshold: 0.45
+project_assignment_threshold: 0.35
+local_cluster_threshold: 0.55
+max_clash_score: 0.35
+diagnostic_cycle_edges_per_component: 1
+run_quickrun: true
+quickrun_extra_args: []

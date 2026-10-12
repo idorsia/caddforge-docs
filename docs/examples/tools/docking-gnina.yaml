@@ -1,0 +1,12 @@
+# Configuration template: supply prepared inputs and required runtime.
+receptor_path: data/protein.pdb
+ligand_path: data/ligands.sdf
+autobox_ligand_path: data/reference_ligand.sdf
+flexres:
+  - A:194
+  - A:244
+  - A:252
+scoring: dkoes_fast
+cnn_scoring: rescore
+no_gpu: true
+output_format: sdf

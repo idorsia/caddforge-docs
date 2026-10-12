@@ -1,0 +1,28 @@
+# Configuration template: supply prepared inputs and required runtime.
+backend: local
+system_pdb_path: data/system.pdb
+molecule_sdf_paths:
+  - data/ligand.sdf
+ph: 7.4
+system_preparation_mode: solvate
+padding: 1.0
+ionic_strength: 0.15
+prepared_box_margin: 0.0
+nonbonded_cutoff: 1.0
+barostat: isotropic
+pressure: 1.0
+membrane_surface_tension: 0.0
+membrane_xy_mode: isotropic
+membrane_z_mode: free
+barostat_frequency: 25
+temperature: 300.0
+step_size_fs: 4
+simulation_time_ns: 1.0
+trajectory_filename: traj.xtc
+report_interval: 10000
+checkpoint_interval: 5000
+output_dir_name: output
+seed: null
+repeats: 1
+checkpoint_path: null
+max_restarts: 10

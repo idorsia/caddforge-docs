@@ -1,0 +1,53 @@
+[build-system]
+requires = [
+  "hatchling>=1.26",
+  "properdocs>=1.6",
+  "mkdocs-material==9.7.7",
+  "mkdocstrings[python]>=0.24",
+  "mkdocs-section-index>=0.3",
+  "pymdown-extensions>=10.7",
+]
+build-backend = "hatchling.build"
+
+[project]
+name = "caddforge-docs"
+version = "0.2.1"
+description = "Central documentation site for the CADDForge toolbox."
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [
+  { name = "Manuel Sellner", email = "manuel.sellner@idorsia.com" },
+  { name = "Christoph Sager", email = "christoph.sager@idorsia.com" },
+]
+license = { text = "MIT" }
+dependencies = ["caddforge-core>=0.21.0"]
+
+[project.entry-points."caddforge.cli_commands"]
+docs = "caddforge_docs.cli:docs"
+
+[project.optional-dependencies]
+docs = [
+  "properdocs>=1.6",
+  "mkdocs-material==9.7.7",
+  "mkdocstrings[python]>=0.24",
+  "mkdocs-section-index>=0.3",
+  "pymdown-extensions>=10.7",
+]
+test = ["pytest>=7.0", "build>=1.2", "hatchling>=1.26", "jsonschema>=4.18", "tomli>=2; python_version < '3.11'"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/caddforge_docs"]
+exclude = ["src/caddforge_docs/site/**"]
+
+[tool.hatch.build.targets.wheel.hooks.custom]
+path = "hatch_build.py"
+
+[tool.hatch.build.targets.sdist]
+include = ["/src", "/docs", "/tests", "/scripts", "/properdocs.yml", "/hatch_build.py", "/requirements.txt", "/requirements-test.txt", "/CONTRIBUTING.md", "/SECURITY.md", "/README.md", "/pyproject.toml"]
+exclude = ["src/caddforge_docs/site/**"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 100

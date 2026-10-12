@@ -1,0 +1,23 @@
+version: 1
+name: toy-pose-selection
+defaults:
+  backend: local
+stages:
+  - id: best_per_ligand
+    type: filter.tabular
+    config:
+      input_path: scores.csv
+      sort_by: score
+      ascending: true
+      group_by: ligand
+      top_n_per_group: 1
+      output_name: best_per_ligand.csv
+  - id: shortlist
+    type: filter.tabular
+    inputs:
+      table: best_per_ligand.filtered_table
+    config:
+      sort_by: score
+      ascending: true
+      top_n: 2
+      output_name: shortlist.csv

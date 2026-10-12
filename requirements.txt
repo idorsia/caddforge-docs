@@ -1,0 +1,6 @@
+properdocs>=1.6
+# Keep generated frontend assets aligned with the reviewed third-party notices.
+mkdocs-material==9.7.7
+mkdocstrings[python]>=0.24
+mkdocs-section-index>=0.3
+pymdown-extensions>=10.7

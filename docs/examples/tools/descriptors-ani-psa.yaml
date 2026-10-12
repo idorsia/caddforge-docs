@@ -1,0 +1,9 @@
+# Configuration template: supply prepared inputs and required runtime.
+smiles: "CC(=O)Oc1ccccc1C(=O)O"
+num_confs: 100
+top_n: 10
+rmsd_cluster_thresh: 0.5
+max_mmff_iters: 200
+temperature: 298.15
+model_name: ANI2x
+device: cpu

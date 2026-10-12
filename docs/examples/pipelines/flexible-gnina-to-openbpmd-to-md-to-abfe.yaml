@@ -1,0 +1,189 @@
+# Advanced template: supply all prepared inputs and scientific runtimes.
+version: 1
+name: flexible-gnina-openbpmd-md-abfe
+
+defaults:
+  backend: slurm
+  registry_path: runs/job_registry.sqlite
+  job_name: flexible-gnina-openbpmd-md-abfe
+
+stages:
+  - id: gnina_flexible
+    tool: docking/gnina
+    config: configs/gnina_flexible.yaml
+
+  - id: retained_ligands
+    type: filter.tabular
+    inputs:
+      # One row per ligand; best_score is lower-is-better affinity.
+      table: gnina_flexible.scores
+    config:
+      filters:
+        - column: best_score
+          op: "<="
+          value: -12.0
+      columns: [ligand, best_score]
+      output_name: retained_ligands.csv
+
+  - id: top4_flexible_poses
+    type: filter.tabular
+    inputs:
+      # One row per generated flexible pose, with complex_file/protein_file/ligand_pose_file.
+      table: gnina_flexible.flexible_complexes_manifest
+      # Retain all poses belonging to ligands that passed the best-score cutoff.
+      ids: retained_ligands.filtered_table
+    config:
+      id_column: ligand
+      ids_column: ligand
+      group_by: ligand
+      sort_by: CNNscore
+      ascending: false
+      top_n_per_group: 4
+      columns:
+        - ligand
+        - pose_rank
+        - minimizedAffinity
+        - CNNscore
+        - complex_file
+        - protein_file
+        - ligand_pose_file
+      output_name: top4_flexible_poses.csv
+
+  - id: retain_top4_complexes
+    type: filter.molecules
+    inputs:
+      # OpenBPMD should receive the full protein-ligand complex PDB.
+      molecules: gnina_flexible.flexible_complexes
+      ids: top4_flexible_poses.filtered_table
+    config:
+      path_column: complex_file
+
+  - id: openbpmd_top4
+    tool: md/openbpmd
+    config: configs/openbpmd_pose.yaml
+    inputs:
+      # Bind each selected complex PDB to OpenBPMDConfig.complex_pdb_path.
+      complex_pdb_path: retain_top4_complexes.molecules
+    scatter:
+      by: complex_pdb_path
+      chunk_size: 1
+    outputs:
+      # results.collect resolves the sibling result_record.json from this path.
+      result_record: results_json
+
+  - id: collect_openbpmd
+    type: results.collect
+    inputs:
+      results: openbpmd_top4.result_record
+      # Preserve ligand, pose_rank, and the exact flexible artifact paths.
+      table: top4_flexible_poses.filtered_table
+    config:
+      metrics:
+        comp_score: metrics.comp_score
+        pose_score: metrics.pose_score
+      output_name: openbpmd_top4_metrics.csv
+
+  - id: best_openbpmd_pose
+    type: filter.tabular
+    inputs:
+      table: collect_openbpmd.table
+    config:
+      group_by: ligand
+      sort_by: comp_score
+      ascending: true
+      top_n_per_group: 1
+      columns:
+        - ligand
+        - pose_rank
+        - comp_score
+        - pose_score
+        - complex_file
+        - protein_file
+        - ligand_pose_file
+        - result_file
+      output_name: best_openbpmd_pose_per_ligand.csv
+
+  - id: retain_best_complexes
+    type: filter.molecules
+    inputs:
+      # Plain MD receives the full protein-ligand complex PDB for the selected pose.
+      molecules: gnina_flexible.flexible_complexes
+      ids: best_openbpmd_pose.filtered_table
+    config:
+      path_column: complex_file
+
+  - id: retain_best_ligands
+    type: filter.molecules
+    inputs:
+      # Plain MD needs the ligand-only SDF for non-standard ligand parameterization.
+      molecules: gnina_flexible.flexible_ligand_poses
+      ids: best_openbpmd_pose.filtered_table
+    config:
+      path_column: ligand_pose_file
+
+  - id: plain_md_10ns
+    tool: md/plain-md
+    config:
+      simulation_time_ns: 10.0
+      trajectory_filename: traj.xtc
+      output_dir_name: output
+    inputs:
+      system_pdb_path: retain_best_complexes.molecules
+      molecule_sdf_paths: retain_best_ligands.molecules
+    scatter:
+      # Scatter over complex PDBs. The matching ligand SDF is bound as a one-item
+      # molecule_sdf_paths list for the same shard.
+      by: system_pdb_path
+      chunk_size: 1
+
+  - id: center_align_md
+    tool: md/center-and-align
+    config:
+      center_selection: protein or resname LIG
+      keep_selection: protein or resname LIG
+      align_selection: protein and backbone
+      output_trajectory_filename: traj-centered.xtc
+      output_structure_filename: traj-centered.pdb
+    inputs:
+      # The plain-md trajectory uses the prepared solvated system topology.
+      topology_path: plain_md_10ns.prepared_structure
+      trajectory_path: plain_md_10ns.trajectory
+    scatter:
+      by: trajectory_path
+      chunk_size: 1
+    outputs:
+      centered_structure: output_structure
+      centered_trajectory: output_trajectory
+
+  - id: cluster_representative
+    tool: md/cluster-representative
+    config:
+      ligand_resname: LIG
+      cluster_selection: all
+      extract_selection: all
+      last_ns: 10.0
+      output_complex_filename: representative_complex.pdb
+      output_protein_filename: representative_protein.pdb
+      output_ligand_sdf_filename: representative_ligand.sdf
+    inputs:
+      topology: center_align_md.centered_structure
+      trajectory: center_align_md.centered_trajectory
+      # The ligand template preserves bond orders, hydrogens, and formal charges in the exported SDF.
+      ligand_template: retain_best_ligands.molecules
+    scatter:
+      by: trajectory_path
+      chunk_size: 1
+
+  - id: openfe_abfe
+    tool: fep/openfe-abfe
+    config: configs/openfe_abfe.yaml
+    inputs:
+      # ABFE receives separate files from the representative frame, not the original docked pose.
+      ligand_sdf: cluster_representative.ligand
+      protein_pdb: cluster_representative.protein
+    scatter:
+      # Scatter over ligand_sdf; the matching representative protein_pdb is bound by row order.
+      by: ligand_sdf
+      chunk_size: 1
+    outputs:
+      results: results_json

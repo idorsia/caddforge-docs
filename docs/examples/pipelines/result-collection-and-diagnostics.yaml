@@ -1,0 +1,55 @@
+# Advanced template: supply all prepared inputs and scientific runtimes.
+version: 1
+name: collect-and-diagnose
+
+defaults:
+  backend: local
+  registry_path: runs/job_registry.sqlite
+
+stages:
+  - id: scattered_transfer
+    tool: qm/transfer-free-energy
+    config: configs/transfer_free_energy.yaml
+    scatter:
+      # Split the ligand SDF into one-molecule transfer calculations.
+      by: ligand_sdf
+      chunk_size: 1
+    outputs:
+      # Expose per-shard canonical result records.
+      result_record: result_record_json
+
+  - id: collect_transfer
+    type: results.collect
+    inputs:
+      results: scattered_transfer.result_record
+    config:
+      metrics:
+        # Copy payload["metrics"]["delta_g_kcal_mol"] into a table column.
+        delta_g_kcal_mol: metrics.delta_g_kcal_mol
+      output_name: transfer_metrics.csv
+
+  - id: filter_transfer
+    type: filter.tabular
+    inputs:
+      # results.collect emits collect_solvation.table.
+      table: collect_transfer.table
+    config:
+      filters:
+        - column: delta_g_kcal_mol
+          op: "<="
+          value: -3.0
+      sort_by: delta_g_kcal_mol
+      ascending: true
+      output_name: favorable_transfer.csv
+
+  - id: distribution_report
+    tool: datascience/distribution-diagnostics
+    config:
+      # Built-in stage outputs can be bound into inline tool config fields.
+      csv_path: filter_transfer.filtered_table
+      column: delta_g_kcal_mol
+      bins: 50
+      include_log: false
+    outputs:
+      report: report_json
+      plot: plot_png

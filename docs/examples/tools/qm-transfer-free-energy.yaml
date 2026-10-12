@@ -1,0 +1,11 @@
+# Configuration template: supply prepared inputs and required runtime.
+ligand_sdf: data/ligand.sdf
+solvent_sdf: data/octanol.sdf
+n_confs: 3
+basis: def2-TZVP
+xc: BP86
+do_geomopt: true
+temperature_K: 298.15
+standard_state: x
+cosmo_backend: dft
+xtb_path: xtb

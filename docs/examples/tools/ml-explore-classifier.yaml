@@ -1,0 +1,5 @@
+# Configuration template: supply prepared inputs and required runtime.
+job_id: existing_model_job_id
+run_base: runs
+model_name: random_forest
+positive_class: 1

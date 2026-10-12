@@ -1,0 +1,32 @@
+# Configuration template: supply prepared inputs and required runtime.
+train_path: data/train.csv
+target_column: y
+task: regression
+feature_columns: [f1, f2]
+ignore_columns: [compound_id, measured_at]
+test_path: null
+smiles_column: smiles
+fingerprint_types: [morgan, atompair, featmorgan]
+fp_bits: 2048
+fp_radius: 2
+fp_use_chirality: true
+model_names: [ridge, random_forest, xgboost]
+model_params:
+  random_forest:
+    n_estimators: 500
+    random_state: 123
+calibrate: false
+calibrate_method: sigmoid
+test_size: 0.2
+random_state: 123
+predictions_filename: predictions.csv
+results_filename: results.json
+metrics_filename: metrics.json
+id_column: compound_id
+classification_thresholds: null
+time_column: measured_at
+standardize_targets: false
+positive_class: null
+target_transform: none
+drop_non_positive_targets: true
+# log_targets: false  # deprecated alias for target_transform: log

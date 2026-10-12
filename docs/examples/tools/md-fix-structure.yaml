@@ -1,0 +1,20 @@
+# Configuration template: supply prepared inputs and required runtime.
+backend: local
+input_pdb: data/complex.pdb
+forcefields:
+  - amber14-all.xml
+  - amber14/tip3p.xml
+ph: 7.0
+protonation_policy: preserve
+termini_policy: charged
+fix_nonstandard_residues: auto
+strict_all: false
+membrane_lipid_resnames:
+  - POPC
+  - POPE
+validate_openmm_system: auto
+sanitize_mixed_residues: auto
+preserve_conect: true
+quiet: false
+output_dir_name: output
+output_filename: null

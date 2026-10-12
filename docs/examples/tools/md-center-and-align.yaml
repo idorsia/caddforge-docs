@@ -1,0 +1,16 @@
+# Configuration template: supply prepared inputs and required runtime.
+backend: local
+topology_path: data/system.pdb
+trajectory_path: data/traj.xtc
+center_selection: protein or resname MOL
+keep_selection: protein or resname MOL
+align_selection: protein and backbone
+unwrap: true
+center: true
+wrap: true
+center_mode: geometry
+wrap_compound: residues
+align_weights: mass
+output_dir_name: output
+output_trajectory_filename: traj-centered.xtc
+output_structure_filename: traj-centered.pdb

@@ -1,0 +1,15 @@
+# Configuration template: supply prepared inputs and required runtime.
+ligand_sdf: data/ligand_neutral.sdf
+protein_pdb: data/protein_fixed.pdb
+ligand_index: 0
+fix_protein_pdb: false
+partial_charge_method: am1bcc
+off_toolkit_backend: ambertools
+host_min_distance_nm: 0.5
+host_max_distance_nm: 1.5
+protocol_repeats: 3
+settings_overrides:
+  complex_simulation_settings.production_length: 5 nanosecond
+  engine_settings.compute_platform: CUDA
+run_quickrun: true
+quickrun_extra_args: []

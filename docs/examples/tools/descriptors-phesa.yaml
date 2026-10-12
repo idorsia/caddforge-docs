@@ -1,0 +1,7 @@
+# Configuration template: supply prepared inputs and required runtime.
+reference_smiles: "CCO"
+candidate_smiles:
+  - "CCCO"
+  - "CCCCO"
+max_confs: 200
+pp_weight: 0.5

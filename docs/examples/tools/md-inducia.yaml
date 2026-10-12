@@ -1,0 +1,29 @@
+# Configuration template: supply prepared inputs and required runtime.
+mode: template
+backend: local
+receptor_pdb_path: data/receptor.pdb
+query_ligand_sdf_path: data/query.sdf
+template_ligand_sdf_path: data/known_binder.sdf
+ligand_resname: LIG
+max_local_workers: 1
+phesa:
+  max_confs: 200
+clustering:
+  rmsd_cutoff_angstrom: 1.0
+clash_detection:
+  allowed_vdw_overlap_angstrom: 0.4
+gnina:
+  cnn_scoring: rescore
+  pose_sort_order: CNNscore
+grand:
+  sphere_radius_angstrom: 10.0
+  n_ghost_waters: 150
+  initialization_passes: 7500
+  max_production_passes: 100000
+openbpmd:
+  max_input_complexes: null
+  nreps: 10
+  hill_height: 0.05
+  deposit_interval_ps: 1.0
+progress:
+  interval_seconds: 30

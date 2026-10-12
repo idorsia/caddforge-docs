@@ -1,0 +1,8 @@
+backend: local
+csv_path: values.csv
+column: value
+bins: 10
+sample_size: 100
+random_seed: 0
+include_log: false
+results_filename: distribution_report.json
