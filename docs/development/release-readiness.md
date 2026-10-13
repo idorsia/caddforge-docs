@@ -60,5 +60,7 @@ Release core, compatible plugins, GUI, and docs, then the bundle with exact test
 The bundle includes docs as a default dependency; the docs wheel
 must be available on the chosen package index before that bundle is installed.
 Component versions remain independent. Update documented versions and migration
-instructions with each release. PyPI upload remains explicitly opt-in; documentation
-work must not enable it or create a release event.
+instructions with each release. Before pushing a release tag, configure the
+project's PyPI Trusted Publisher for `release.yml` and the `pypi` environment.
+Pushing a matching `v*` tag publishes after validation; ordinary documentation
+changes and manual runs do not publish. Site deployment remains separately opt-in.

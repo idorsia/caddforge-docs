@@ -14,6 +14,13 @@ from zipfile import ZipFile
 
 import pytest
 
+try:
+    import tomllib
+except ModuleNotFoundError:
+    import tomli as tomllib
+
+PROJECT = tomllib.loads((Path(__file__).resolve().parents[1] / "pyproject.toml").read_text())["project"]
+
 
 @pytest.fixture(scope="module")
 def distributions(tmp_path_factory: pytest.TempPathFactory) -> tuple[Path, Path, Path]:
@@ -82,7 +89,7 @@ def test_wheels_ship_site_search_assets_and_command_metadata(distributions) -> N
             assert "caddforge docs" in "".join(text)
             metadata = message_from_bytes(wheel.read(next(name for name in names if name.endswith(".dist-info/METADATA"))))
             assert metadata["Name"] == "caddforge-docs"
-            assert metadata["Version"] == "0.2.1"
+            assert metadata["Version"] == PROJECT["version"]
             dependencies = metadata.get_all("Requires-Dist", [])
             assert "caddforge-core>=0.21.0" in dependencies
             assert all("extra ==" in item for item in dependencies if not item.startswith("caddforge-core"))

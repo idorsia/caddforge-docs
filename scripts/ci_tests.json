@@ -1,0 +1,14 @@
+{
+  "modules": [
+    "caddforge_docs"
+  ],
+  "tests": [
+    "tests/test_cli.py",
+    "tests/test_server.py",
+    "tests/test_examples.py",
+    "tests/test_release_metadata.py"
+  ],
+  "options": [
+    "--require-examples"
+  ]
+}

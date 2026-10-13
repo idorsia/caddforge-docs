@@ -89,9 +89,16 @@ python -m pytest -q
 
 ## Publishing
 
-This repository includes a ProperDocs-based GitHub Pages workflow:
+This repository has separate package and site workflows:
 
-- `.github/workflows/pages.yml`
+- `.github/workflows/release.yml` builds and tests the installed wheel on
+  Python 3.10 and 3.12, then publishes to PyPI only for pushed `v*` tags.
+- `.github/workflows/pages.yml` validates and optionally deploys GitHub Pages.
+
+Update the explicit version in `pyproject.toml` before creating a matching
+annotated release tag. Configure a PyPI Trusted Publisher for this repository,
+`release.yml`, and the `pypi` environment. Release core and data-science first;
+the installed-wheel tests execute the documented tutorials with those public packages.
 
 The MkDocs source is platform-neutral.
 
@@ -121,5 +128,7 @@ See [contributing](CONTRIBUTING.md), [security reporting](SECURITY.md), and the
 bundled third-party assets retain the licences listed in the
 [third-party notices](docs/explanation/third-party-notices.md). Public-index
 availability remains a release prerequisite.
-Pages deployment requires `DOCS_PUBLISH_ENABLED=true`; these workflows never upload
-to a Python package index.
+Pages deployment requires `DOCS_PUBLISH_ENABLED=true` and is separate from
+package publication. Branch pushes, pull requests, and manual runs never
+publish packages; pushing a matching `v*` release tag publishes the tested
+wheel and source archive through the configured PyPI Trusted Publisher.

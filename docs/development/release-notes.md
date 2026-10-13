@@ -2,6 +2,11 @@
 
 ## Unreleased public snapshot
 
+- Standardize package CI on tested wheels, Python 3.10/3.12, release metadata
+  checks, and tag-triggered PyPI Trusted Publishing. Add docs package releases
+  alongside opt-in Pages, run bundle migration tests with core sources, and
+  derive packaging expectations from current metadata instead of inherited pins.
+
 - Install PyOCL using the public `pyocl-idor>=0.8.3` distribution; Python imports
   remain `pyocl`. Provision Java 21 in affected CI workflows and document the
   Java 21 or newer runtime requirement.
