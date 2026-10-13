@@ -15,9 +15,12 @@ class Links(HTMLParser):
         super().__init__()
         self.targets: list[str] = []
         self.anchors: set[str] = set()
+        self.canonical: str = ""
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         attributes = dict(attrs)
+        if tag == "link" and attributes.get("rel") == "canonical":
+            self.canonical = attributes.get("href") or ""
         if attributes.get("id"):
             self.anchors.add(str(attributes["id"]))
         if tag == "a" and attributes.get("name"):
@@ -28,13 +31,15 @@ class Links(HTMLParser):
 
 
 def check(site: Path) -> list[str]:
-    """Return broken local targets, including missing anchor fragments."""
+    """Check local targets using the homepage canonical URL's hosting path."""
     site = site.resolve()
     pages: dict[Path, Links] = {}
     for path in site.rglob("*.html"):
         parser = Links()
         parser.feed(path.read_text(encoding="utf-8"))
         pages[path] = parser
+    homepage = pages.get(site / "index.html")
+    site_path = unquote(urlsplit(homepage.canonical if homepage else "").path).rstrip("/")
     failures = []
     for page, links in pages.items():
         for target in links.targets:
@@ -45,6 +50,10 @@ def check(site: Path) -> list[str]:
             if not raw_path:
                 destination = page
             elif raw_path.startswith("/"):
+                if site_path and (
+                    raw_path == site_path or raw_path.startswith(site_path + "/")
+                ):
+                    raw_path = raw_path[len(site_path):]
                 destination = site / raw_path.lstrip("/")
             else:
                 destination = page.parent / raw_path

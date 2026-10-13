@@ -4,6 +4,8 @@ from pathlib import Path
 import json
 import re
 
+import pytest
+
 from scripts.check_links import check as check_links
 from scripts.validate_examples import validate
 from scripts import update_reference
@@ -32,6 +34,33 @@ def test_links_check_missing_assets_and_fragments(tmp_path: Path) -> None:
     assert any("missing anchor" in error for error in check_links(tmp_path))
     (tmp_path / "asset.png").unlink()
     assert any("missing target" in error for error in check_links(tmp_path))
+
+
+@pytest.mark.parametrize("site_path", ["", "/caddforge-docs", "/team/docs"])
+def test_links_resolve_hosting_path_and_still_report_broken_targets(
+    tmp_path: Path, site_path: str,
+) -> None:
+    """Check Pages-style absolute links without hiding broken assets or anchors."""
+    (tmp_path / "index.html").write_text(
+        f'<link rel="canonical" href="https://example.org{site_path}/">'
+        f'<a href="{site_path}/page/#exists">Page</a>'
+        f'<a href="{site_path or "/"}">Home</a>'
+        f'<img src="{site_path}/asset.png">'
+        '<a href="page/#exists">Relative</a>'
+    )
+    page = tmp_path / "page"
+    page.mkdir()
+    (page / "index.html").write_text('<h1 id="exists">Page</h1>')
+    (tmp_path / "asset.png").write_bytes(b"placeholder")
+    assert not check_links(tmp_path)
+    (page / "index.html").write_text('<h1 id="different">Page</h1>')
+    assert any("missing anchor" in error for error in check_links(tmp_path))
+    (tmp_path / "asset.png").unlink()
+    assert any("missing target" in error for error in check_links(tmp_path))
+    if site_path:
+        with (tmp_path / "index.html").open("a") as handle:
+            handle.write(f'<a href="{site_path}-other/page/">Other site</a>')
+        assert any(site_path + "-other/page/" in error for error in check_links(tmp_path))
 
 
 def test_manifest_covers_public_workflows_and_matches_page_examples() -> None:

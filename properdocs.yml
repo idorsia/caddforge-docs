@@ -1,5 +1,7 @@
 site_name: CADDForge
 site_description: Central documentation for the CADDForge CADD toolbox framework.
+site_url: https://idorsia.github.io/caddforge-docs/
+repo_url: https://github.com/idorsia/caddforge-docs
 repo_name: caddforge-docs
 
 hooks:
