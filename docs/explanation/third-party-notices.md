@@ -86,6 +86,64 @@ retains its own licence and upstream notices. Refer to its published distributio
 and [OpenChemLib upstream](https://github.com/Actelion/openchemlib) for attribution
 and redistribution terms.
 
+The `third-party/` workspace maintains two independent distributions published
+on PyPI. They are not vendored into CADDForge runtime wheels. Their upstream
+Python code and parameter data are unchanged; Uni-Dock Tools
+ships a rebuilt AutoGrid executable with its complete corresponding source.
+
+| Distribution | Pinned upstream | Terms and licence texts |
+| --- | --- | --- |
+| [`caddforge-opencosmors` `0.0.1`](https://pypi.org/project/caddforge-opencosmors/0.0.1/) | [openCOSMO-RS_py commit 64e42bb](https://github.com/TUHH-TVT/openCOSMO-RS_py/tree/64e42bbfa1d9eda93714d7a346d5cbfdeb8dc5d1) | [LGPLv3](../assets/licenses/caddforge-opencosmors-LICENSE.txt), incorporating [GPLv3](../assets/licenses/caddforge-opencosmors-COPYING.txt) |
+| [`caddforge-unidock-tools` `1.1.3`](https://pypi.org/project/caddforge-unidock-tools/1.1.3/) | [Uni-Dock tag 1.1.3, commit caf3161](https://github.com/dptech-corp/Uni-Dock/tree/caf3161b28f7ceb5aa3b13bc98a505cb76a39db3/unidock_tools) | Python code: [Apache-2.0](../assets/licenses/caddforge-unidock-tools-LICENSE.txt); AutoGrid executable and parameter data: [GPLv2 or later](../assets/licenses/autogrid-COPYING-GPL-2.txt) |
+
+The import names remain `opencosmorspy` and `unidock_tools`; the Uni-Dock Tools
+command remains `unidocktools`. The openCOSMO-RS licence follows the newer
+upstream `LICENSE` and confirmed licence-change commit; its historical README
+and setup metadata have an outdated GPLv2 statement. Its wheel must be supplied
+with its matching complete source archive and LGPL/GPL texts.
+
+The maintained Uni-Dock Tools distribution replaces its original prebuilt AutoGrid
+executable with a validated Linux x86-64 build reported as `4.2.9+caddforge.1`.
+Its source is [AutoGrid v4.2.9](https://github.com/ccsb-scripps/AutoGrid/tree/6d2847beaeac8ff43ca99094707fd74e3ca1ff37)
+with a documented compatibility patch, including the GPL-licensed directional
+hydrogen-bond vector loop from
+[commit c3d5eafe](https://github.com/ccsb-scripps/AutoGrid/blob/c3d5eafe08e53c59d4479f9338b6e769e8ccdbb2/main.cpp).
+The source, original GPL text, patch, offline build helper, and provenance are
+included in both its wheel and source archive. Wheel installation places these
+under `share/caddforge-unidock-tools/autogrid/` in the Python environment.
+The matching GCC 11.4.0 OpenMP runtime is statically linked under GPLv3-or-later
+with the GCC Runtime Library Exception 3.1. Its
+[GPL text](../assets/licenses/autogrid-GCC-RUNTIME-COPYING-GPL-3.txt),
+[exception](../assets/licenses/autogrid-GCC-RUNTIME-EXCEPTION.txt), and
+[original notice](../assets/licenses/autogrid-GCC-RUNTIME-NOTICE.txt) are included.
+The exception permits this GCC-compiled combination without changing the
+licences of the independent AutoGrid and Uni-Dock Tools code. The
+`manylinux_2_28_x86_64` wheel needs Linux x86-64 with glibc 2.28 or newer; users
+need no separate `libgomp` installation.
+The old ADFR Suite executable was identified exactly, but its complete source
+could not be verified; that binary is excluded. Optional BH-tree source files
+with conflicting MSMS-specific notices are neither distributed nor compiled.
+
+The original `AD4.1_bound.dat` retains the copyright of Garrett M. Morris,
+David S. Goodsell, Ruth Huey, and Arthur J. Olson. AutoGrid source retains The
+Scripps Research Institute notices. These components retain GPLv2-or-later terms;
+the complete distribution is not solely Apache-2.0. All 87 AD4 maps in the three
+public regression boxes match the original executable exactly. The direct atom
+scan is slower for AD4 grid generation; current default CADDForge receptor
+preparation does not generate those grids. GPU docking is not covered by those
+checks; see the release's [validation report](https://github.com/idorsia/caddforge-unidock-tools/blob/v1.1.3/VALIDATION.md)
+and source README for practical limits.
+
+Each distribution preserves upstream authors, original notices and licence files,
+and records the exact revision and runtime hashes in `UPSTREAM.json`. CADDForge
+itself remains MIT licensed; renaming these dependencies does not relicense them.
+Both published distributions were installed together from public PyPI in a
+fresh Python 3.12 Linux x86-64 environment. Imports, command help, the bundled
+AutoGrid executable and source hashes, and a water/ethanol COSMO-RS numerical
+regression passed. Current QM and docking requirements still use the pinned
+Git URLs; migrating those requirements and releasing updated components is
+a separate step.
+
 ## Other CADDForge packages
 
 The GUI ships React's full MIT text and copyright notice in

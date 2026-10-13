@@ -44,6 +44,38 @@ or newer. The Python import package remains `pyocl`. Java 21 or newer is require
 This dependency change is not present in the inherited CADDForge releases above;
 include it in the new component releases and then update the bundle pins.
 
+## Maintained third-party distributions
+
+The `third-party/` source workspace maintains these independent redistributions
+of the exact upstream revisions currently required by QM and docking. Both
+initial releases are tagged and published on PyPI. Their repositories include
+GitHub release workflows.
+
+| Distribution | Released version | Upstream source | Maintained release / commit |
+| --- | --- | --- | --- |
+| [`caddforge-opencosmors`](https://pypi.org/project/caddforge-opencosmors/0.0.1/) | `0.0.1` | openCOSMO-RS_py commit `64e42bbfa1d9eda93714d7a346d5cbfdeb8dc5d1` (upstream metadata `0.0.1`) | [v0.0.1](https://github.com/idorsia/caddforge-opencosmors/tree/v0.0.1), `d582e7b0a1cf` |
+| [`caddforge-unidock-tools`](https://pypi.org/project/caddforge-unidock-tools/1.1.3/) | `1.1.3` | Uni-Dock tag `1.1.3`, commit `caf3161b28f7ceb5aa3b13bc98a505cb76a39db3`, subdirectory `unidock_tools` (upstream Python metadata `0.0.1`) | [v1.1.3](https://github.com/idorsia/caddforge-unidock-tools/tree/v1.1.3), `449555ac267d` |
+
+These distributions retain the upstream Python code, parameter data, import
+names, and `unidocktools` CLI. Uni-Dock Tools includes a rebuilt
+`4.2.9+caddforge.1` AutoGrid executable with complete GPL-licensed source, a
+legacy compatibility patch, and an offline build helper in both artifacts. Its
+wheel targets `manylinux_2_28_x86_64` (Linux x86-64, glibc 2.28 or newer).
+The matching GCC OpenMP runtime is linked statically with its Runtime Library
+Exception and complete notices, so no separate `libgomp` installation is needed.
+The original executable with unverified corresponding source is excluded. See [Third-party Notices](../explanation/third-party-notices.md#scientific-runtime-dependencies)
+for the licence split and source-distribution requirements.
+
+Both distributions were installed together from public PyPI in a fresh Python
+3.12 Linux x86-64 environment. Dependency consistency, imports, command help,
+the bundled AutoGrid executable and source hashes, and a water/ethanol COSMO-RS
+numerical regression passed. This validates these dependency releases, not a
+complete public CADDForge bundle installation.
+
+QM and docking still declare their original pinned Git dependencies. Migrate
+to the tested named requirements in the component packages, release the
+affected components, and update the bundle pins and this matrix together.
+
 ## Maintenance rule
 
 When the reviewed sources are committed and tagged, replace the pending entries
