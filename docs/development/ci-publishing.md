@@ -65,7 +65,10 @@ Core, data-science, GUI, ML, QM and docking run their regression suites.
 Descriptors run plugin, clustering and PheSA tests without downloading ANI
 weights. MD runs configuration, trajectory and workflow contract tests;
 external engines and long simulations remain separate. FEP tests orchestration
-and settings without requiring an OpenFE runtime. Each selection is recorded
+and settings without requiring an OpenFE runtime. FEP and docking install
+the candidate wheel with its `[gui]` extra so GUI regression tests exercise
+the declared dependencies, including the published `caddforge-gui` package.
+Each selection is recorded
 in `scripts/ci_tests.json`. These profiles do not claim GPU or complete
 scientific-engine validation.
 
@@ -80,8 +83,9 @@ For each PyPI project, configure a Trusted Publisher with GitHub owner
 and environment `pypi`. For the bundle the PyPI project is `caddforge`,
 while the repository is `caddforge-bundle`. GitHub environments may require
 reviewer approval if desired. Repository workflows cannot configure these
-PyPI account settings for you. Publish core first; publish docking and
-descriptors before MD, and data-science before docs. Publish the bundle last.
+PyPI account settings for you. Publish core first, then GUI before FEP and
+docking. Publish docking and descriptors before MD, and data-science before
+docs. Publish the bundle last.
 
 Pushing a release tag is the publication action once the Trusted Publisher
 is configured. `.github/workflows/pages.yml` handles site deployment independently
