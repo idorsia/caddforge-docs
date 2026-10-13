@@ -10,9 +10,6 @@
   release versions, commits, tags, and publication status remain pending.
 - Declare MIT licensing and ship project and third-party licence texts.
 - Remove ESOL and Glide / Glide WS integrations from the public component sources.
-- Check private package identifiers and internal service hosts in documentation
-  sources, rendered sites, wheels, and source distributions, while allowing
-  attribution and scientific references.
 - Pin the documentation theme to the reviewed assets and reject unreviewed theme
   versions or non-English search assets.
 
@@ -55,7 +52,7 @@ package releases and public site deployment remain separate actions.
 
 ### Validation and publication
 
-- Check public content, local links and anchors, example syntax and schemas, and packaged artifacts.
+- Check local links and anchors, example syntax and schemas, and packaged artifacts.
 - Validate GitHub branch/tag pushes; Pages deployment remains opt-in and
   limited to the default branch after validation.
 - Keep scientific engine validation distinct from template schema checks and lightweight tutorials.

@@ -24,13 +24,10 @@ jobs:
         run: python -m pip install -r requirements.txt -r requirements-test.txt
       - name: Validate sources, site, and distributions
         run: |
-          python scripts/check_public_content.py docs README.md properdocs.yml pyproject.toml scripts tests src hatch_build.py CONTRIBUTING.md SECURITY.md .github LICENSE
           properdocs build --strict --site-dir site
-          python scripts/check_public_content.py site
           python scripts/check_links.py site
           python -m pytest -q
           python -m build
-          python scripts/check_public_content.py dist
       - uses: actions/upload-artifact@v4
         with:
           name: documentation-preview

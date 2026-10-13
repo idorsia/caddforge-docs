@@ -6,15 +6,13 @@ Documentation validation is separate from deployment and Python package upload.
 
 ```bash
 python -m pip install -r requirements.txt -r requirements-test.txt
-python scripts/check_public_content.py docs README.md properdocs.yml pyproject.toml scripts tests src hatch_build.py CONTRIBUTING.md SECURITY.md .github LICENSE
 properdocs build --strict --site-dir site
-python scripts/check_public_content.py site
 python scripts/check_links.py site
 python -m pytest -q
 ```
 
 The tests build wheels and rebuild from a source distribution, check packaged
-assets and focused public content, and test the installed-docs CLI and server. Tutorial
+assets, and test the installed-docs CLI and server. Tutorial
 integration tests require compatible core and data-science installations; they
 report skips when those packages are absent. Run them explicitly in a compatible
 public-component environment before release.

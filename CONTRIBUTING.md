@@ -11,7 +11,6 @@ behavior from development candidates. Do not include credentials or research dat
 ```bash
 python -m pip install -r requirements.txt -r requirements-test.txt
 properdocs build --strict
-python scripts/check_public_content.py docs site
 python scripts/check_links.py site
 python -m pytest -q
 ```

@@ -6,8 +6,7 @@ resolves from a public package index.
 
 ## Documentation and package checks
 
-- Run focused public-content checks, strict builds, and local-link/anchor checks.
-  Verify rendered pages, search
+- Run strict builds and local-link/anchor checks. Verify rendered pages, search
   indexes, and assets in wheels, and rebuild from source distributions.
 - Run lightweight tutorials and validate the supplied scientific templates against
   the intended public plugin versions. Record external-engine validation separately.

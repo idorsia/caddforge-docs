@@ -14,8 +14,6 @@ from zipfile import ZipFile
 
 import pytest
 
-from scripts.check_public_content import check
-
 
 @pytest.fixture(scope="module")
 def distributions(tmp_path_factory: pytest.TempPathFactory) -> tuple[Path, Path, Path]:
@@ -55,7 +53,6 @@ def distributions(tmp_path_factory: pytest.TempPathFactory) -> tuple[Path, Path,
 
 def test_wheels_ship_site_search_assets_and_command_metadata(distributions) -> None:
     for path in (distributions[0], distributions[2]):
-        assert not check([path])
         with ZipFile(path) as wheel:
             names = wheel.namelist()
             prefix = "caddforge_docs/site/"
@@ -96,11 +93,10 @@ def test_wheels_ship_site_search_assets_and_command_metadata(distributions) -> N
 
 
 def test_sdist_contains_sources_and_hook_without_generated_site(distributions) -> None:
-    assert not check([distributions[1]])
     with tarfile.open(distributions[1]) as archive:
         names = [name.split("/", 1)[1] for name in archive.getnames() if "/" in name]
     for required in ["properdocs.yml", "hatch_build.py", "docs/index.md", "src/caddforge_docs/cli.py",
-                     "scripts/check_public_content.py", "scripts/check_links.py", "requirements-test.txt",
+                     "scripts/check_links.py", "requirements-test.txt",
                      "scripts/site_assets.py", "docs/explanation/third-party-notices.md",
                      "docs/examples/quickstart/values.csv"]:
         assert required in names

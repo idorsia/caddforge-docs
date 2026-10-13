@@ -65,7 +65,6 @@ For source installations, install a compatible core revision first:
 
 ```bash
 properdocs build --strict
-python scripts/check_public_content.py docs site
 ```
 
 The generated static site is written to `site/`.
@@ -114,8 +113,8 @@ python -m pytest -q
 Install compatible public core/data-science packages before requiring tutorial tests
 with `python -m pytest tests/test_examples.py -q --require-examples`.
 Public API reference generation uses an explicit AST allowlist; builds do not discover
-installed scientific plugins. Wheel builds check focused public content and
-local links in both sources and rendered pages.
+installed scientific plugins. Wheel builds render the site in strict mode and
+check local links in rendered pages.
 
 See [contributing](CONTRIBUTING.md), [security reporting](SECURITY.md), and the
 [release checklist](docs/development/release-readiness.md). The project uses MIT;

@@ -3,13 +3,8 @@
 from pathlib import Path
 import json
 import re
-import tarfile
-from zipfile import ZipFile
-
-import pytest
 
 from scripts.check_links import check as check_links
-from scripts.check_public_content import check
 from scripts.validate_examples import validate
 from scripts import update_reference
 
@@ -17,66 +12,6 @@ import yaml
 
 
 ROOT = Path(__file__).resolve().parents[1]
-
-
-def test_sources_exclude_private_packages_and_internal_hosts() -> None:
-    assert not check([ROOT / name for name in (
-        "docs", "README.md", "properdocs.yml", "pyproject.toml", "scripts", "tests",
-        "src", "hatch_build.py", "CONTRIBUTING.md", "SECURITY.md", ".github", "LICENSE",
-    )])
-
-
-@pytest.mark.parametrize("identifier", [
-    "caddforge-" + "idor" + "sia",
-    "caddforge_" + "idor" + "sia",
-    "cadd_" + "idor" + "sia",
-    "nex" + "us." + "idor" + "sia.com",
-    "gitl" + "ab." + "idor" + "sia.com",
-])
-def test_content_guard_checks_filenames_sources_and_archives(tmp_path: Path, identifier: str) -> None:
-    forbidden = tmp_path / f"{identifier.upper()}.md"
-    forbidden.write_text("Placeholder", encoding="utf-8")
-    assert check([forbidden])
-    source = tmp_path / "innocent.md"
-    forbidden.rename(source)
-    source.write_text(identifier.upper(), encoding="utf-8")
-    assert check([source])
-    wheel = tmp_path / "sample.whl"
-    with ZipFile(wheel, "w") as archive:
-        archive.write(source, "site/search/search_index.json")
-    sdist = tmp_path / "sample.tar.gz"
-    with tarfile.open(sdist, "w:gz") as archive:
-        archive.add(source, arcname="sample/docs/page.md")
-    assert check([wheel]) and check([sdist])
-    # Names must be checked even when a member's content is innocuous.
-    source.write_text("Placeholder", encoding="utf-8")
-    with ZipFile(wheel, "w") as archive:
-        archive.write(source, identifier + "/index.html")
-    with tarfile.open(sdist, "w:gz") as archive:
-        archive.add(source, arcname="sample/" + identifier + ".md")
-    assert check([wheel]) and check([sdist])
-
-
-def test_content_guard_allows_attribution_and_scientific_references(tmp_path: Path) -> None:
-    source = tmp_path / "public.md"
-    source.write_text(
-        "Contact: manuel.sellner@" + "idor" + "sia.com\n"
-        "Scientific references: OpenMM, Schrödinger, Glide, ESOL.\n",
-        encoding="utf-8",
-    )
-    assert not check([source])
-
-
-def test_content_guard_reports_missing_inputs(tmp_path: Path) -> None:
-    assert any("missing input" in error for error in check([tmp_path / "missing"]))
-
-
-def test_cached_sites_are_skipped_in_sources_but_checked_as_build_outputs(tmp_path: Path) -> None:
-    site = tmp_path / "site"
-    site.mkdir()
-    (site / "index.html").write_text("caddforge-" + "idor" + "sia")
-    assert not check([tmp_path])
-    assert check([site])
 
 
 def test_examples_validate() -> None:

@@ -62,7 +62,6 @@ python scripts/validate_examples.py
 # In a compatible public scientific environment, validate JSON schemas:
 python scripts/validate_examples.py --runtime
 properdocs build --strict --site-dir site
-python scripts/check_public_content.py docs site
 python scripts/check_links.py site
 python -m pytest -q
 python -m pytest tests/test_examples.py -q --require-examples
@@ -80,12 +79,6 @@ The writing structure follows [Diátaxis](https://diataxis.fr/start-here/).
 
 Review scientific data provenance, screenshots, datasets, and repository history
 before public disclosure. Never copy previous run outputs into public examples.
-
-Focused content guards check private distribution/import names and known internal
-service hosts in source, filenames, rendered HTML/search, wheels, and source
-distributions. Author attribution and scientific vendor references are allowed.
-These checks complement manual review; they cannot establish the provenance of
-coordinates, screenshots, arbitrary data, or repository history.
 
 The documentation theme is pinned to the asset version covered by the third-party
 notices. Review generated dependencies and update the pins, asset hook, notices,

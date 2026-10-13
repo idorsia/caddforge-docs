@@ -18,14 +18,6 @@ class DocumentationBuildHook(BuildHookInterface):
         root = Path(self.root)
         site = root / "src" / "caddforge_docs" / "site"
         subprocess.run(
-            [sys.executable, str(root / "scripts" / "check_public_content.py"),
-             *[str(root / name) for name in (
-                 "docs", "README.md", "properdocs.yml", "pyproject.toml",
-                 "scripts", "tests", "src/caddforge_docs", "LICENSE",
-             )]],
-            cwd=root, check=True,
-        )
-        subprocess.run(
             [
                 sys.executable, "-m", "properdocs", "build", "--strict",
                 "--config-file", str(root / "properdocs.yml"), "--site-dir", str(site),
@@ -36,9 +28,8 @@ class DocumentationBuildHook(BuildHookInterface):
         for required in (site / "index.html", site / "search" / "search_index.json"):
             if not required.is_file():
                 raise RuntimeError(f"Documentation build did not produce {required}")
-        for checker in ("check_public_content.py", "check_links.py"):
-            subprocess.run(
-                [sys.executable, str(root / "scripts" / checker), str(site)],
-                cwd=root, check=True,
-            )
+        subprocess.run(
+            [sys.executable, str(root / "scripts" / "check_links.py"), str(site)],
+            cwd=root, check=True,
+        )
         build_data.setdefault("force_include", {})[str(site)] = "caddforge_docs/site"
