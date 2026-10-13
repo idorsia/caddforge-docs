@@ -140,9 +140,10 @@ itself remains MIT licensed; renaming these dependencies does not relicense them
 Both published distributions were installed together from public PyPI in a
 fresh Python 3.12 Linux x86-64 environment. Imports, command help, the bundled
 AutoGrid executable and source hashes, and a water/ethanol COSMO-RS numerical
-regression passed. Current QM and docking requirements still use the pinned
-Git URLs; migrating those requirements and releasing updated components is
-a separate step.
+regression passed. The edited QM and docking sources now require
+`caddforge-opencosmors==0.0.1` and `caddforge-unidock-tools==1.1.3`,
+respectively. Release updated components and test new bundle pins before
+claiming a complete public CADDForge installation.
 
 ## Other CADDForge packages
 

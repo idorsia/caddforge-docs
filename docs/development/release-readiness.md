@@ -33,13 +33,14 @@ and review them when dependencies or generated assets change. Model weights and
 scientific data remain subject to their own terms; the project licence does not
 replace those terms.
 
-The current QM and docking dependency declarations include direct URL references.
+The edited QM and docking sources use the published maintained distributions
+`caddforge-opencosmors==0.0.1` and `caddforge-unidock-tools==1.1.3`,
+respectively, replacing the previous direct Git dependencies.
 PyOCL is published as `pyocl-idor`; the edited component sources require
 `pyocl-idor>=0.8.3` and Java 21 or newer. Python imports remain `pyocl`.
-The inherited CADDForge releases do not contain this dependency rename. Release
+The inherited CADDForge releases do not contain these dependency changes. Release
 updated components and test the resulting bundle pins against public indexes.
-Resolve the remaining direct URL dependencies and verify the full installation
-before enabling package publication. Create
+Verify the full installation before enabling package publication. Create
 the public release repositories, record reviewed commits, and create release tags
 once the packages are clean. Update the [version matrix](../plugins/version-matrix.md)
 with those actual versions, commits, tags, and publication status; a Git tag is

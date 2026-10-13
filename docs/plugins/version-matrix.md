@@ -72,9 +72,11 @@ the bundled AutoGrid executable and source hashes, and a water/ethanol COSMO-RS
 numerical regression passed. This validates these dependency releases, not a
 complete public CADDForge bundle installation.
 
-QM and docking still declare their original pinned Git dependencies. Migrate
-to the tested named requirements in the component packages, release the
-affected components, and update the bundle pins and this matrix together.
+The edited QM and docking sources now require `caddforge-opencosmors==0.0.1`
+and `caddforge-unidock-tools==1.1.3`, respectively. These named requirements
+replace the previous pinned Git dependencies. Release the affected
+components, then update and test the bundle pins; the inherited component
+versions above do not contain this dependency change.
 
 ## Maintenance rule
 
