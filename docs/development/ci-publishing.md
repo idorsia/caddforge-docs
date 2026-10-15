@@ -76,9 +76,13 @@ Docs additionally validates source examples, assets, links and distribution
 rebuilding, tests the installed viewer, and requires successful execution of
 the CLI/Python tutorials using published core and data science. The docs wheel
 is installed with its `[test]` extra, including Rich for terminal-output
-assertions. The bundle runs the ownership migration with an
-explicit core source checkout, and requires a clean full installation from
-public PyPI before publishing. Its release must follow its pinned components.
+assertions. The bundle runs the ownership migration against the exact core wheel
+pinned in its metadata and downloaded from public PyPI, while building the
+synthetic legacy package and candidate bundle locally. It requires no core
+repository checkout, historical tags, version overrides, or cross-repository
+credentials. Missing published core artifacts fail the check rather than skipping
+it. A clean full installation from public PyPI is also required before publishing.
+The bundle release must follow its pinned components.
 
 For each PyPI project, configure a Trusted Publisher with GitHub owner
 `idorsia`, the corresponding repository, workflow filename `release.yml`,

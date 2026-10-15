@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Run bundle wheel and ownership-migration tests with the exact pinned core
+  wheel from public PyPI, removing the cross-repository checkout and its GitHub
+  access requirement. Preserve CLI, file-ownership, bundle-uninstallation, and
+  historical-result checks without source-version overrides or conditional skips.
 - Prepare bundle candidate `0.23.0` with exact pins to all ten published public
   components, including docs `0.3.0`, while retaining user-facing extras.
 - Recheck public PyPI on 2026-10-15 at 06:59 UTC: MD `0.13.0` and docs

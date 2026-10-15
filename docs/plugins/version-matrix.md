@@ -17,7 +17,7 @@ package-index publication remain pending.
 | `caddforge-md` | `0.12.1` | `0.13.0` | `8668328affe3` / `v0.13.0` | [Published on PyPI](https://pypi.org/project/caddforge-md/0.13.0/) |
 | `caddforge-ml` | `0.3.0` | `0.4.0` | `132459f04fdf` / `v0.4.0` | [Published on PyPI](https://pypi.org/project/caddforge-ml/0.4.0/) |
 | `caddforge-qm` | `0.2.1` | `0.3.0` | `fb24d32fc966` / `v0.3.0` | [Published on PyPI](https://pypi.org/project/caddforge-qm/0.3.0/) |
-| `caddforge` | `0.22.1` | `0.23.0` candidate | `7cbfe93de28e` / tag pending | Not yet on PyPI |
+| `caddforge` | `0.22.1` | `0.23.0` candidate | `e3b2fe685a46` / tag pending | Not yet on PyPI |
 | `caddforge-docs` | `0.2.1` | `0.3.0` | `f3a7910c57d3` / `v0.3.0` | [Published on PyPI](https://pypi.org/project/caddforge-docs/0.3.0/) |
 
 Publication status was checked on **2026-10-15 at 06:59 UTC**. All ten pinned
