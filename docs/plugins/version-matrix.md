@@ -1,23 +1,29 @@
 # CADDForge Version Matrix
 
-These docs describe the public source snapshot in the new repositories. Release
-versions and tags have not been assigned yet. The versions below are inherited baselines
-from the copied packages and current bundle pins; they are not releases of this
-edited snapshot and do not establish package-index publication.
+These docs describe the public sources in the new repositories. Assigned versions
+and Git tags below identify reviewed source revisions; package-index publication
+is recorded separately. Inherited baselines are the copied versions and current
+bundle pins. Pending entries still await new public release versions and tags.
 
-| Distribution | Inherited baseline | New public version | Public commit / tag |
-| --- | --- | --- | --- |
-| `caddforge-core` | `0.21.0` | Pending | Pending |
-| `caddforge-datascience` | `0.4.0` | Pending | Pending |
-| `caddforge-descriptors` | `0.10.1` | Pending | Pending |
-| `caddforge-docking` | `0.6.1` | Pending | Pending |
-| `caddforge-fep` | `0.6.0` | Pending | Pending |
-| `caddforge-gui` | `0.5.0` | Pending | Pending |
-| `caddforge-md` | `0.12.1` | Pending | Pending |
-| `caddforge-ml` | `0.3.0` | Pending | Pending |
-| `caddforge-qm` | `0.2.1` | Pending | Pending |
-| `caddforge` | `0.22.1` | Pending | Pending |
-| `caddforge-docs` | `0.2.1` | Pending | Pending |
+| Distribution | Inherited baseline | New public version | Public commit / tag | Package-index publication |
+| --- | --- | --- | --- | --- |
+| `caddforge-core` | `0.21.0` | `0.22.0` | `d7c5f210fea8` / `v0.22.0` | [Published on PyPI](https://pypi.org/project/caddforge-core/0.22.0/) |
+| `caddforge-datascience` | `0.4.0` | `0.5.0` | `403c1af1e466` / `v0.5.0` | [Published on PyPI](https://pypi.org/project/caddforge-datascience/0.5.0/) |
+| `caddforge-descriptors` | `0.10.1` | `0.11.0` | `728f9e9fddd0` / `v0.11.0` | [Published on PyPI](https://pypi.org/project/caddforge-descriptors/0.11.0/) |
+| `caddforge-docking` | `0.6.1` | `0.7.0` | `2410dbc387f5` / `v0.7.0` | [Published on PyPI](https://pypi.org/project/caddforge-docking/0.7.0/) |
+| `caddforge-fep` | `0.6.0` | `0.7.0` | `d44dcf342b6f` / `v0.7.0` | [Published on PyPI](https://pypi.org/project/caddforge-fep/0.7.0/) |
+| `caddforge-gui` | `0.5.0` | `0.6.0` | `c73c1155ef4a` / `v0.6.0` | [Published on PyPI](https://pypi.org/project/caddforge-gui/0.6.0/) |
+| `caddforge-md` | `0.12.1` | `0.13.0` | `8668328affe3` / `v0.13.0` | Not yet on PyPI |
+| `caddforge-ml` | `0.3.0` | `0.4.0` | `132459f04fdf` / `v0.4.0` | [Published on PyPI](https://pypi.org/project/caddforge-ml/0.4.0/) |
+| `caddforge-qm` | `0.2.1` | `0.3.0` | `fb24d32fc966` / `v0.3.0` | [Published on PyPI](https://pypi.org/project/caddforge-qm/0.3.0/) |
+| `caddforge` | `0.22.1` | Pending | Pending | Pending |
+| `caddforge-docs` | `0.2.1` | Pending | Pending | Pending |
+
+Publication status was checked on **2026-10-15**. All nine public component
+source tags exist. Eight corresponding versions are published on PyPI; MD
+`0.13.0` is tagged and awaiting publication. Docs and the updated bundle still
+need their own new release versions and tags. A later release may change this
+package-index status.
 
 The public snapshot removes ESOL from descriptors and Glide / Glide WS from
 docking, including their Python exports and GUI integrations. Those interfaces
@@ -27,9 +33,9 @@ reference support remain present. All migrated plugins require
 
 The bundle's current dependency pins are the baselines above. Its default
 installation includes the built documentation viewer without documentation
-authoring or test extras. The edited component sources need new releases and a
-tested set of updated bundle pins before public distribution. Installing the
-inherited versions does not install these source changes.
+authoring or test extras. The bundle must be updated to the new public component versions and
+validated with its eventual docs pin before release. Installing the inherited
+versions does not install these source changes.
 
 Continue each package's existing version sequence and choose unused versions
 after checking existing artifacts. The bundle's `0.x` series remains initial

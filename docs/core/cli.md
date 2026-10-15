@@ -4,15 +4,18 @@ The `caddforge` CLI is the main user interface for running workflows and inspect
 
 ## Open documentation
 
-Install `caddforge-docs` to enable the optional documentation command:
+Install `caddforge-docs` to enable the optional documentation command. Its new
+public release is still pending; install the source checkout with
+`python -m pip install ../caddforge-docs` for now. Once that release is available:
 
 ```bash
 python -m pip install caddforge-docs
 caddforge docs
 ```
 
-The bundle includes this package automatically. Core-only,
-selective plugin, and bundle `0.21.0` installations can add it separately.
+The planned public bundle includes this package automatically. Core-only and
+selective plugin installations add it separately. See the
+[version matrix](../plugins/version-matrix.md) for current availability.
 
 The command serves the documentation bundled with the installed docs release, opens the default
 browser, and runs until Ctrl+C. No source checkout, documentation build tools, or internet connection

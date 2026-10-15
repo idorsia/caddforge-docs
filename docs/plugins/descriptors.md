@@ -2,9 +2,9 @@
 
 Package: `caddforge-descriptors`
 
-!!! info "Public source snapshot"
-    This page describes the untagged public sources, copied from baseline `0.10.1`.
-    New public versions and tags are pending; see the [version matrix](version-matrix.md).
+!!! info "Public source tag"
+    This page describes `caddforge-descriptors` `0.11.0`, tagged as `v0.11.0`.
+    Published on PyPI; see the [version matrix](version-matrix.md).
 
 The descriptors plugin provides molecular descriptor, conformer, shape/pharmacophore similarity,
 and clustering workflows.

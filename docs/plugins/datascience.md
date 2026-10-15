@@ -2,9 +2,9 @@
 
 Package: `caddforge-datascience`
 
-!!! info "Public source snapshot"
-    This page describes the untagged public sources, copied from baseline `0.4.0`.
-    New public versions and tags are pending; see the [version matrix](version-matrix.md).
+!!! info "Public source tag"
+    This page describes `caddforge-datascience` `0.5.0`, tagged as `v0.5.0`.
+    Published on PyPI; see the [version matrix](version-matrix.md).
 
 The data-science plugin provides generic data utilities as CADDForge tools.
 

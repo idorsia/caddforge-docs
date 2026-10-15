@@ -74,7 +74,9 @@ scientific-engine validation.
 
 Docs additionally validates source examples, assets, links and distribution
 rebuilding, tests the installed viewer, and requires successful execution of
-the CLI/Python tutorials. The bundle runs the ownership migration with an
+the CLI/Python tutorials using published core and data science. The docs wheel
+is installed with its `[test]` extra, including Rich for terminal-output
+assertions. The bundle runs the ownership migration with an
 explicit core source checkout, and requires a clean full installation from
 public PyPI before publishing. Its release must follow its pinned components.
 

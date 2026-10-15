@@ -2,9 +2,9 @@
 
 Package: `caddforge-md`
 
-!!! info "Public source snapshot"
-    This page describes the untagged public sources, copied from baseline `0.12.1`.
-    New public versions and tags are pending; see the [version matrix](version-matrix.md).
+!!! info "Public source tag"
+    This page describes `caddforge-md` `0.13.0`, tagged as `v0.13.0`.
+    PyPI publication is pending; see the [version matrix](version-matrix.md).
 
 The MD plugin provides molecular dynamics preparation, simulation, and analysis workflows.
 

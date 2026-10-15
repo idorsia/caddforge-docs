@@ -2,9 +2,9 @@
 
 Package: `caddforge-ml`
 
-!!! info "Public source snapshot"
-    This page describes the untagged public sources, copied from baseline `0.3.0`.
-    New public versions and tags are pending; see the [version matrix](version-matrix.md).
+!!! info "Public source tag"
+    This page describes `caddforge-ml` `0.4.0`, tagged as `v0.4.0`.
+    Published on PyPI; see the [version matrix](version-matrix.md).
 
 The ML plugin exposes model training, prediction, dimensionality reduction, model sweeps, and
 classifier threshold exploration workflows.

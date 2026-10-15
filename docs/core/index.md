@@ -1,8 +1,8 @@
 # Core
 
-!!! info "Public source snapshot"
-    This documentation describes the untagged public core sources, copied from baseline `0.21.0`.
-    New public versions and tags are pending; see the [version matrix](../plugins/version-matrix.md).
+!!! info "Public source tag"
+    This page describes `caddforge-core` `0.22.0`, tagged as `v0.22.0`.
+    Published on PyPI; see the [version matrix](../plugins/version-matrix.md).
 
 `caddforge-core` provides the shared runtime that all tool plugins build on:
 

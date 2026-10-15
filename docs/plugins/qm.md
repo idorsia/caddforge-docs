@@ -2,9 +2,9 @@
 
 Package: `caddforge-qm`
 
-!!! info "Public source snapshot"
-    This page describes the untagged public sources, copied from baseline `0.2.1`.
-    New public versions and tags are pending; see the [version matrix](version-matrix.md).
+!!! info "Public source tag"
+    This page describes `caddforge-qm` `0.3.0`, tagged as `v0.3.0`.
+    Published on PyPI; see the [version matrix](version-matrix.md).
 
 The QM plugin currently provides the transfer-free-energy workflow.
 

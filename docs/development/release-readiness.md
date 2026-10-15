@@ -46,17 +46,20 @@ once the packages are clean. Update the [version matrix](../plugins/version-matr
 with those actual versions, commits, tags, and publication status; a Git tag is
 not evidence of a published package.
 
-The current matrix records inherited version baselines and pending public
-releases. Assign new unused versions after reviewing the edited sources and
-checking existing artifacts. Record actual public commits and tags at that point,
-then update the bundle pins and installation guides; do not republish these edits
-under the inherited versions.
+The current matrix records all nine new public component tags and separately
+verified package-index availability. MD publication remains pending as of
+2026-10-15. Docs and the bundle still need new unused versions, commits,
+and tags; do not publish their edited sources under the inherited versions.
+Update and test the bundle pins once the docs version is assigned and all
+required component distributions are available.
 
 The bundle remains in its `0.x` initial development series. Reserve `1.0.0` for a
 future stable API commitment; the bundle and components have independent version
 sequences.
 
-Release core, compatible plugins, GUI, and docs, then the bundle with exact tested pins.
+Release core, then GUI before FEP and docking, then descriptors and docking
+before MD. Publish data science before docs, and publish the bundle last with
+exact tested pins.
 The bundle includes docs as a default dependency; the docs wheel
 must be available on the chosen package index before that bundle is installed.
 Component versions remain independent. Update documented versions and migration

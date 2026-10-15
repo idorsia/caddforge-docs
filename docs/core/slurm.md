@@ -61,6 +61,7 @@ The core package already depends on `conda-pack`:
 micromamba create -n caddforge -c conda-forge python=3.10
 micromamba activate caddforge
 micromamba install -c conda-forge openmm rdkit
+# Requires the selected MD version to be published; see the version matrix.
 python -m pip install caddforge-core caddforge-md
 
 # Pack the active environment.

@@ -1,6 +1,6 @@
 # Public Python API
 
-Generated from the reviewed core 0.21.0 source using `scripts/update_reference.py`. Builds consume this checked-in reference and do not import or discover plugins.
+Generated from the reviewed core sources using `scripts/update_reference.py`. Builds consume this checked-in reference and do not import or discover plugins. Version and tag provenance are recorded in the [version matrix](../plugins/version-matrix.md).
 
 Use [plugin contracts](../core/plugins.md) to obtain tool configurations and workflows. Call `submit_workflow` for backend-aware execution; direct workflow calls are intended for tests and custom inline execution. See [the first workflow](../getting-started/first-workflow.md).
 

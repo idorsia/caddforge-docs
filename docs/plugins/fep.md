@@ -2,9 +2,9 @@
 
 Package: `caddforge-fep`
 
-!!! info "Public source snapshot"
-    This page describes the untagged public sources, copied from baseline `0.6.0`.
-    New public versions and tags are pending; see the [version matrix](version-matrix.md).
+!!! info "Public source tag"
+    This page describes `caddforge-fep` `0.7.0`, tagged as `v0.7.0`.
+    Published on PyPI; see the [version matrix](version-matrix.md).
 
 The FEP plugin provides OpenFE-based absolute and relative free-energy workflows.
 

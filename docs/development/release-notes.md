@@ -1,6 +1,30 @@
 # Documentation Release Notes
 
-## Unreleased public snapshot
+## Public component source tags
+
+- Core `v0.22.0`, QM `v0.3.0`, ML `v0.4.0`, GUI `v0.6.0`, data science
+  `v0.5.0`, descriptors `v0.11.0`, FEP `v0.7.0`, docking `v0.7.0`, and
+  MD `v0.13.0` identify the reviewed public source commits recorded in the
+  [version matrix](../plugins/version-matrix.md).
+  Publication was checked on 2026-10-15: all listed component versions
+  except MD `0.13.0` are published on PyPI. MD is tagged and awaiting
+  publication. Docs and the updated bundle release remain pending.
+
+- Core CI installs the `[test]` extra, including RDKit for hydrogenation
+  coverage, and its help assertions handle plain and styled terminal output.
+  QM uses the published `caddforge-opencosmors==0.0.1` dependency and
+  `pyocl-idor>=0.8.3` with Java 21 or newer.
+
+- MD tests support Python 3.10 through the conditional `tomli` backport.
+  Its installed-wheel runner preserves declared pytest markers while excluding
+  checkout runtime sources.
+
+## Unreleased documentation snapshot
+
+- Record verified package-index availability, update current installation and
+  migration examples, and generate API provenance from the version matrix.
+- Normalize ANSI formatting in CLI error assertions and cover plain and styled
+  output. The wheel CI job installs the declared `[test]` extra.
 
 - Standardize package CI on tested wheels, Python 3.10/3.12, release metadata
   checks, and tag-triggered PyPI Trusted Publishing. Add docs package releases
@@ -12,7 +36,8 @@
   Java 21 or newer runtime requirement.
 
 - Start new public repositories without earlier development history. New public
-  release versions, commits, tags, and publication status remain pending.
+  component tags and verified publication status are recorded above; docs
+  and bundle versions still await assignment.
 - Declare MIT licensing and ship project and third-party licence texts.
 - Remove ESOL and Glide / Glide WS integrations from the public component sources.
 - Pin the documentation theme to the reviewed assets and reject unreviewed theme

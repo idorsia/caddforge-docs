@@ -2,8 +2,9 @@
 
 Package: `caddforge-gui`
 
-!!! info "Documented version"
-    This page describes `caddforge-gui` version `v0.5.0`.
+!!! info "Public source tag"
+    This page describes `caddforge-gui` `0.6.0`, tagged as `v0.6.0`.
+    Published on PyPI; see the [version matrix](../plugins/version-matrix.md).
 
 The GUI package provides a FastAPI server, REST/SSE API, static frontend assets, and a plugin GUI
 extension runtime.
@@ -46,7 +47,10 @@ python -m pip install "caddforge-fep[gui]"
 ```
 
 Install the GUI package, core package, and plugin extras in the same environment so extension entry
-points can be discovered.
+points can be discovered. Check the [version matrix](../plugins/version-matrix.md) first;
+MD `0.13.0` is tagged and awaiting PyPI publication as of 2026-10-15. Its
+[tagged source installation](../getting-started/installation.md) is available
+while index publication is pending.
 
 GUI submissions forward each plugin's declared runtime input contracts to core. This allows the
 same transparent gzip staging and nested input behavior as CLI and pipeline submission.

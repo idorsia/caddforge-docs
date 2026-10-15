@@ -2,18 +2,18 @@
 
 Central documentation site for the CADDForge toolbox.
 
-These sources describe the untagged public snapshot in the
+These sources describe the reviewed public snapshots in the
 [version matrix](docs/plugins/version-matrix.md). The copied docs metadata
-retains baseline `0.2.1`; new public release versions and tags are pending.
+retains baseline `0.2.1`; its new public release version and tag remain pending.
 Release tags identify source revisions; package-index publication is separate.
 See the [release notes](docs/development/release-notes.md) for the packaged changes.
 
 ## View installed documentation
 
-The bundle includes `caddforge-docs` automatically. Its inherited pins still
-need updating to the reviewed public releases before publication.
-For bundle `0.21.0`, core-only, or selective plugin installations, install the
-documentation package into the same environment as CADDForge:
+The planned public bundle includes `caddforge-docs` automatically; its pins
+and release remain pending. For core-only or selective installations, install
+the documentation package into the same environment once its new public release
+is available. Until then, use the source installation under [Local preview](#local-preview):
 
 ```bash
 python -m pip install caddforge-docs

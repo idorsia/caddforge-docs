@@ -11,8 +11,8 @@ engine, GPU driver, or prepared input dataset.
 
 | Component | Declared Python support | Validation / runtime scope |
 | --- | --- | --- |
-| Core and docs | Python 3.10+ | Documentation validation CI uses Linux/Python 3.11; local regression validation also uses 3.13 |
-| Full bundle | Check each pinned component | Initial clean-install validation targets Linux/Python 3.10 and 3.11; public-index release checks are pending |
+| Core and docs | Python 3.10+ | Package CI targets Linux/Python 3.10 and 3.12; local documentation checks also use 3.13 |
+| Full bundle | Check each pinned component | Release CI targets Linux/Python 3.10 and 3.12; validation of the updated public pins remains pending |
 | Scientific tools | Check plugin and engine requirements | External binaries, platform/GPU support, and conda stacks vary; this is not a claim of universal support |
 
 ## Install conda-managed scientific stacks first
@@ -29,8 +29,8 @@ conda activate caddforge
 # Install heavy scientific/runtime packages first.
 conda install -c conda-forge openfe openff-toolkit rdkit pdbfixer openmm
 
-# Install CADDForge packages after the conda environment is complete.
-python -m pip install caddforge
+# Install published CADDForge components after the conda environment is complete.
+python -m pip install caddforge-core==0.22.0 caddforge-fep==0.7.0
 ```
 
 Installing conda packages after pip packages have already populated the environment can replace or
@@ -42,9 +42,11 @@ For Slurm jobs, the compute node also needs access to this environment. See the
 
 ## Install CADDForge packages
 
-For the complete public toolbox, including GUI integrations, MD minimization,
-ML UI dependencies, and installed documentation, after the reviewed public releases
-are published:
+The updated public bundle is still awaiting its docs release, final component
+pins, and full installation validation. Install published components individually
+for now; the [version matrix](../plugins/version-matrix.md) records availability.
+After that bundle release, this command installs the complete toolbox, including
+GUI integrations, MD minimization, ML UI dependencies, and installed documentation:
 
 ```bash
 python -m pip install caddforge
@@ -55,22 +57,25 @@ Its copied metadata retains baseline `0.22.1` and pins core `0.21.0`, data scien
 `0.4.0`, descriptors `0.10.1`, docking `0.6.1`, FEP `0.6.0`, GUI `0.5.0`, MD `0.12.1`,
 ML `0.3.0`, QM `0.2.1`, and docs `0.2.1` for local validation. These inherited pins
 do not identify releases of the edited public sources. New public component
-versions and tested bundle pins must be assigned before publication.
+versions are tagged; the bundle pins must be updated and tested with the
+eventual public docs version before bundle publication.
 Documentation authoring and test extras are excluded from the runtime bundle.
 
 For core alone or selected plugins:
 
 ```bash
-python -m pip install caddforge-core
-python -m pip install caddforge-qm
+python -m pip install caddforge-core==0.22.0
+python -m pip install caddforge-qm==0.3.0
 ```
 
 Plugins depend directly on `caddforge-core` and install it automatically. Python imports
 remain `caddforge` and CLI commands remain `caddforge ...`.
 
-The new public releases must be published before these commands select this public snapshot.
-Full-bundle validation initially targets Linux on Python 3.10 and 3.11. Existing external
-runtime requirements remain; installing all Python plugins does not install external engines.
+The versions in the selective-install examples above are published on PyPI.
+MD `0.13.0` is tagged and awaiting publication as of 2026-10-15; use its
+tagged source checkout until it is available on the index. Full-bundle release
+validation targets Linux on Python 3.10 and 3.12. Installing Python plugins
+does not install external scientific engines.
 
 The bundle's `0.x` series remains initial development: its public API and supported
 component set may change. Version `1.0.0` is reserved for a future stable API commitment.
@@ -80,18 +85,26 @@ The core package includes `conda-pack` as a dependency. This provides `caddforge
 creates managed Slurm environment archives and checksum sidecars without a separate `conda-pack`
 installation step.
 
-For editable source installs before the first public commits and tags, use
-package-specific version overrides for local validation only:
+For editable installs from checkouts containing the public tags, select the
+versions in the [version matrix](../plugins/version-matrix.md) and install
+without version overrides:
 
 ```bash
-SETUPTOOLS_SCM_PRETEND_VERSION_FOR_CADDFORGE_CORE=0.21.0 python -m pip install -e ../caddforge-core
-SETUPTOOLS_SCM_PRETEND_VERSION_FOR_CADDFORGE_DOCKING=0.6.1 python -m pip install -e ../caddforge-docking
+git -C ../caddforge-core switch --detach v0.22.0
+python -m pip install -e ../caddforge-core
+git -C ../caddforge-docking switch --detach v0.7.0
+python -m pip install -e "../caddforge-docking[gui]"
 ```
 
-These numbers are inherited baselines, not newly assigned release versions.
-After reviewed public tags exist, select compatible tags from the
-[version matrix](../plugins/version-matrix.md) and install without overrides.
-Published artifacts must use the actual public release tags.
+For MD before its index publication, use a checkout containing `v0.13.0`:
+
+```bash
+git -C ../caddforge-md switch --detach v0.13.0
+python -m pip install -e ../caddforge-md
+```
+
+Published artifacts must use their actual public release versions. Temporary
+VCS version overrides are only for local validation, never for publishing.
 
 After installation, verify plugin discovery:
 
@@ -126,8 +139,10 @@ Java runtime; see [troubleshooting](../how-to/troubleshooting.md#pyocl-or-java-f
 
 ## Documentation package
 
-The bundle includes the docs package automatically. For older bundles that omit
-docs, core-only, or selective plugin installations, install it separately:
+The planned bundle includes docs automatically. The new public docs release
+is still pending; until then, install the source checkout with
+`python -m pip install ../caddforge-docs`. Once its public release is available,
+core-only and selective plugin installations can install it separately:
 
 ```bash
 python -m pip install caddforge-docs
@@ -144,8 +159,9 @@ the listening address, or `--no-browser` to open the printed URL manually. See t
 
 ## GUI extras
 
-The complete bundle already includes GUI extras. For selective plugin installations,
-install the plugin's GUI extra when available:
+The planned complete bundle includes GUI extras. For selective installations,
+install the plugin's GUI extra. Docking and FEP are published; the MD command
+requires its tagged release to be available on the index:
 
 ```bash
 python -m pip install "caddforge-docking[gui]"
@@ -155,11 +171,13 @@ python -m pip install "caddforge-fep[gui]"
 
 ## Migrating an existing installation
 
-Prefer a fresh environment. To migrate the former core distribution in place:
+Prefer a fresh environment. To migrate the former core distribution in place,
+install the renamed core and upgrade every retained plugin to its public release.
+The example below retains docking and QM; adapt that list to your environment:
 
 ```bash
 python -m pip uninstall caddforge
-python -m pip install --upgrade caddforge
+python -m pip install --upgrade caddforge-core caddforge-docking caddforge-qm
 python -m pip check
 caddforge list-tools
 ```
