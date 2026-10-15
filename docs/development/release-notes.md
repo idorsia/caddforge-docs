@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Record bundle source release `v0.23.1`, retaining the `0.23.0` component pins.
+  Remove unused Android/.NET SDKs before full-install CI, pass explicit pip
+  `--no-cache-dir` flags, and report disk usage on success or failure. This
+  addresses the runner storage failure that prevented `0.23.0` publication;
+  package-index publication of `0.23.1` remains pending.
+
 - Record bundle source release `v0.23.0`; package-index publication remains pending.
 
 - Run bundle wheel and ownership-migration tests with the exact pinned core

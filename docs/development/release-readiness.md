@@ -48,10 +48,11 @@ not evidence of a published package.
 
 The current matrix records all ten pinned component source tags and their
 verified PyPI publication, including MD `0.13.0` and documentation `0.3.0`,
-checked on 2026-10-15 at 06:59 UTC. Bundle `0.23.0` pins these published
-versions and has source tag `v0.23.0`; package-index publication remains pending. Local validation passed 32
-packaging, release-metadata, and ownership-migration tests, plus clean public-PyPI
-installations on Linux with Python 3.10 and 3.12. Both environments passed
+checked on 2026-10-15 at 06:59 UTC. Bundle `0.23.1` pins these published
+versions and has source tag `v0.23.1`; package-index publication remains pending.
+All 32 installed-wheel packaging, metadata, and migration tests passed for
+`0.23.1` on Python 3.10 and 3.12. The unchanged component set previously passed
+clean public-PyPI installation checks locally as bundle `0.23.0`. Both environments passed
 `pip check`, discovery of all 26 tools and three GUI extensions, configuration
 templates, GUI/docs assets, and local workflow/result persistence. External
 scientific engines and model weights were not exercised. Run the required

@@ -84,6 +84,15 @@ credentials. Missing published core artifacts fail the check rather than skippin
 it. A clean full installation from public PyPI is also required before publishing.
 The bundle release must follow its pinned components.
 
+The full-install job removes unused preinstalled Android and .NET SDKs on its
+disposable Ubuntu runner before setting up Python and Java. Both pip installation
+commands pass `--no-cache-dir` explicitly, including with `--isolated`, to avoid
+retaining cached downloads alongside installed packages and temporary files.
+Disk and inode usage are reported even after a failure. These changes reduce
+storage requirements while preserving all dependencies and validation gates.
+They were introduced in bundle `0.23.1` after the `0.23.0` Python 3.10 job ran
+out of disk space. The same checks must pass on GitHub before publication.
+
 For each PyPI project, configure a Trusted Publisher with GitHub owner
 `idorsia`, the corresponding repository, workflow filename `release.yml`,
 and environment `pypi`. For the bundle the PyPI project is `caddforge`,

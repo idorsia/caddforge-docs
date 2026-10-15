@@ -42,7 +42,7 @@ For Slurm jobs, the compute node also needs access to this environment. See the
 
 ## Install CADDForge packages
 
-Bundle `0.23.0`, tagged `v0.23.0`, pins the published public components, including
+Bundle `0.23.1`, tagged `v0.23.1`, pins the published public components, including
 docs `0.3.0`; bundle package-index publication remains pending. Install published
 components individually for now; the [version matrix](../plugins/version-matrix.md)
 records availability.
@@ -54,7 +54,7 @@ python -m pip install caddforge
 ```
 
 The metadata-only `caddforge` bundle installs no modules or commands itself.
-Bundle `0.23.0` pins core `0.22.0`, data science `0.5.0`, descriptors `0.11.0`,
+Bundle `0.23.1` pins core `0.22.0`, data science `0.5.0`, descriptors `0.11.0`,
 docking `0.7.0`, FEP `0.7.0`, GUI `0.6.0`, MD `0.13.0`, ML `0.4.0`, QM `0.3.0`,
 and docs `0.3.0`. These component versions are tagged and published on PyPI.
 Documentation authoring and test extras are excluded from the runtime bundle.
@@ -135,7 +135,7 @@ Java runtime; see [troubleshooting](../how-to/troubleshooting.md#pyocl-or-java-f
 
 ## Documentation package
 
-Bundle `0.23.0` includes docs automatically. Documentation `0.3.0` is
+Bundle `0.23.1` includes docs automatically. Documentation `0.3.0` is
 tagged and published on PyPI. Core-only and selective plugin installations can
 install it separately:
 

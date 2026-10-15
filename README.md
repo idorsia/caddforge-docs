@@ -10,7 +10,7 @@ See the [release notes](docs/development/release-notes.md) for the packaged chan
 
 ## View installed documentation
 
-Bundle `0.23.0`, tagged `v0.23.0`, includes `caddforge-docs==0.3.0` automatically;
+Bundle `0.23.1`, tagged `v0.23.1`, includes `caddforge-docs==0.3.0` automatically;
 bundle package-index publication remains pending. For core-only or selective installations,
 install the published documentation package into the same environment:
 
