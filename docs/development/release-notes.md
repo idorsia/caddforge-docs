@@ -1,5 +1,18 @@
 # Documentation Release Notes
 
+## Unreleased
+
+- Prepare bundle candidate `0.23.0` with exact pins to all ten published public
+  components, including docs `0.3.0`, while retaining user-facing extras.
+- Recheck public PyPI on 2026-10-15 at 06:59 UTC: MD `0.13.0` and docs
+  `0.3.0` are now published. Bundle tagging and publication remain pending.
+- Pass 32 bundle packaging, metadata, and migration tests, and clean public-PyPI
+  installations on Linux/Python 3.10 and 3.12. Both installations pass dependency
+  checks, all 26 tools and three GUI extensions, configuration templates, GUI/docs
+  assets, and local workflow/result persistence. External engines remain separate.
+- Update current installation guidance and the version matrix; the packaged
+  `0.3.0` documentation retains the release-status snapshot from its source tag.
+
 ## 0.3.0
 
 Documentation source tag: `v0.3.0`. Package-index publication is pending.

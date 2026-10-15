@@ -2,8 +2,9 @@
 
 These docs describe the public sources in the new repositories. Assigned versions
 and Git tags below identify reviewed source revisions; package-index publication
-is recorded separately. Inherited baselines are the copied versions and current
-bundle pins. Pending entries still await new public release versions and tags.
+is recorded separately. Inherited baselines are the copied versions. The current
+bundle candidate pins the new public component versions below; its tag and
+package-index publication remain pending.
 
 | Distribution | Inherited baseline | New public version | Public commit / tag | Package-index publication |
 | --- | --- | --- | --- | --- |
@@ -13,17 +14,16 @@ bundle pins. Pending entries still await new public release versions and tags.
 | `caddforge-docking` | `0.6.1` | `0.7.0` | `2410dbc387f5` / `v0.7.0` | [Published on PyPI](https://pypi.org/project/caddforge-docking/0.7.0/) |
 | `caddforge-fep` | `0.6.0` | `0.7.0` | `d44dcf342b6f` / `v0.7.0` | [Published on PyPI](https://pypi.org/project/caddforge-fep/0.7.0/) |
 | `caddforge-gui` | `0.5.0` | `0.6.0` | `c73c1155ef4a` / `v0.6.0` | [Published on PyPI](https://pypi.org/project/caddforge-gui/0.6.0/) |
-| `caddforge-md` | `0.12.1` | `0.13.0` | `8668328affe3` / `v0.13.0` | Not yet on PyPI |
+| `caddforge-md` | `0.12.1` | `0.13.0` | `8668328affe3` / `v0.13.0` | [Published on PyPI](https://pypi.org/project/caddforge-md/0.13.0/) |
 | `caddforge-ml` | `0.3.0` | `0.4.0` | `132459f04fdf` / `v0.4.0` | [Published on PyPI](https://pypi.org/project/caddforge-ml/0.4.0/) |
 | `caddforge-qm` | `0.2.1` | `0.3.0` | `fb24d32fc966` / `v0.3.0` | [Published on PyPI](https://pypi.org/project/caddforge-qm/0.3.0/) |
-| `caddforge` | `0.22.1` | Pending | Pending | Pending |
-| `caddforge-docs` | `0.2.1` | `0.3.0` | `v0.3.0` | Publication pending |
+| `caddforge` | `0.22.1` | `0.23.0` candidate | `7cbfe93de28e` / tag pending | Not yet on PyPI |
+| `caddforge-docs` | `0.2.1` | `0.3.0` | `f3a7910c57d3` / `v0.3.0` | [Published on PyPI](https://pypi.org/project/caddforge-docs/0.3.0/) |
 
-Publication status was checked on **2026-10-15**. All nine public component
-source tags exist. Eight corresponding versions are published on PyPI; MD
-`0.13.0` is tagged and awaiting publication. Documentation `0.3.0` is tagged
-`v0.3.0` and awaits publication. The updated bundle still needs its new release
-version and tag. A later release may change this package-index status.
+Publication status was checked on **2026-10-15 at 06:59 UTC**. All ten pinned
+components, including MD `0.13.0` and documentation `0.3.0`, are tagged and
+published on PyPI. Bundle candidate `0.23.0` has no release tag and is not
+published. A later release may change this package-index status.
 
 The public snapshot removes ESOL from descriptors and Glide / Glide WS from
 docking, including their Python exports and GUI integrations. Those interfaces
@@ -31,11 +31,14 @@ are not available in this source tree. The copied MD fixes and encoded PheSA
 reference support remain present. All migrated plugins require
 `caddforge-core>=0.21.0`.
 
-The bundle's current dependency pins are the baselines above. Its default
-installation includes the built documentation viewer without documentation
-authoring or test extras. The bundle must be updated to the new public component versions and
-validated with `caddforge-docs==0.3.0` before release. Installing the inherited
-versions does not install these source changes.
+Bundle candidate `0.23.0` pins the new public component versions above. Its
+default installation includes docking/FEP/MD GUI integrations, MD minimization,
+ML UI dependencies, and the built documentation viewer without documentation
+authoring or test extras. Local ownership-migration checks and clean public-PyPI
+installations passed on Linux with Python 3.10 and 3.12: `pip check`, all 26
+tools and three GUI extensions, configuration templates, GUI assets, installed
+docs, and local workflow/result persistence. External scientific engines and
+model weights were not exercised. GitHub release checks still run before publishing.
 
 Continue each package's existing version sequence and choose unused versions
 after checking existing artifacts. The bundle's `0.x` series remains initial
@@ -47,8 +50,8 @@ Bundle and component versions evolve independently.
 The edited QM, descriptors, and docking sources require the public
 [`pyocl-idor`](https://pypi.org/project/pyocl-idor/) distribution, version `0.8.3`
 or newer. The Python import package remains `pyocl`. Java 21 or newer is required.
-This dependency change is not present in the inherited CADDForge releases above;
-include it in the new component releases and then update the bundle pins.
+The new public component releases and bundle candidate pins include this
+dependency change; the inherited baselines do not.
 
 ## Maintained third-party distributions
 
@@ -80,9 +83,9 @@ complete public CADDForge bundle installation.
 
 The edited QM and docking sources now require `caddforge-opencosmors==0.0.1`
 and `caddforge-unidock-tools==1.1.3`, respectively. These named requirements
-replace the previous pinned Git dependencies. Release the affected
-components, then update and test the bundle pins; the inherited component
-versions above do not contain this dependency change.
+replace the previous pinned Git dependencies. The tagged public components and
+updated bundle candidate include these requirements; the inherited baselines
+do not.
 
 ## Maintenance rule
 

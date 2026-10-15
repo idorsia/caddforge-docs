@@ -46,13 +46,16 @@ once the packages are clean. Update the [version matrix](../plugins/version-matr
 with those actual versions, commits, tags, and publication status; a Git tag is
 not evidence of a published package.
 
-The current matrix records all nine new public component tags and separately
-verified package-index availability. MD publication remains pending as of
-2026-10-15. Documentation `0.3.0` has source tag `v0.3.0` and awaits
-publication. The bundle still needs a new unused version, release commit, and
-tag; do not publish its edited sources under the inherited version.
-Update and test the bundle pins, including `caddforge-docs==0.3.0`, once all
-required component distributions are available.
+The current matrix records all ten pinned component source tags and their
+verified PyPI publication, including MD `0.13.0` and documentation `0.3.0`,
+checked on 2026-10-15 at 06:59 UTC. Bundle candidate `0.23.0` pins these published
+versions and remains untagged and unpublished. Local validation passed 32
+packaging, release-metadata, and ownership-migration tests, plus clean public-PyPI
+installations on Linux with Python 3.10 and 3.12. Both environments passed
+`pip check`, discovery of all 26 tools and three GUI extensions, configuration
+templates, GUI/docs assets, and local workflow/result persistence. External
+scientific engines and model weights were not exercised. Run the required
+GitHub release checks before publishing.
 
 The bundle remains in its `0.x` initial development series. Reserve `1.0.0` for a
 future stable API commitment; the bundle and components have independent version
