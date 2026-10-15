@@ -66,8 +66,9 @@ jobs:
       - name: Install built wheel and test dependencies
         shell: bash
         run: |-
-          python -m pip --isolated install --index-url https://pypi.org/simple dist/*.whl
-          python -m pip --isolated install --index-url https://pypi.org/simple pytest packaging 'tomli; python_version < "3.11"' 'caddforge-datascience>=0.4.0'
+          wheels=(dist/*.whl)
+          python -m pip --isolated install --index-url https://pypi.org/simple "${wheels[0]}[test]"
+          python -m pip --isolated install --index-url https://pypi.org/simple packaging 'caddforge-datascience>=0.5.0'
       - name: Test installed wheel outside the checkout
         env:
           MPLBACKEND: Agg

@@ -6,6 +6,7 @@ from pathlib import Path
 import socket
 
 import pytest
+from rich.text import Text
 import typer
 from typer.testing import CliRunner
 
@@ -42,10 +43,14 @@ def test_command_forwards_options(app, monkeypatch, options, host, port, browser
 
 
 @pytest.mark.parametrize("port", ["-1", "65536", "not-a-port"])
-def test_invalid_port_is_a_usage_error(app, port) -> None:
-    result = CliRunner().invoke(app, ["docs", "--port", port])
+@pytest.mark.parametrize("color", [False, True])
+def test_invalid_port_is_a_usage_error(
+    app: typer.Typer, port: str, color: bool, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr("typer.rich_utils.FORCE_TERMINAL", color)
+    result = CliRunner().invoke(app, ["docs", "--port", port], color=color)
     assert result.exit_code == 2
-    assert "--port" in result.output
+    assert "--port" in Text.from_ansi(result.output).plain
 
 
 @pytest.mark.parametrize("fault", [RuntimeError("missing site"), OSError("port in use"),
