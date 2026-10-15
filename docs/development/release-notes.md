@@ -2,14 +2,16 @@
 
 ## Unreleased
 
+- Record bundle source release `v0.23.0`; package-index publication remains pending.
+
 - Run bundle wheel and ownership-migration tests with the exact pinned core
   wheel from public PyPI, removing the cross-repository checkout and its GitHub
   access requirement. Preserve CLI, file-ownership, bundle-uninstallation, and
   historical-result checks without source-version overrides or conditional skips.
-- Prepare bundle candidate `0.23.0` with exact pins to all ten published public
+- Release bundle `0.23.0` with exact pins to all ten published public
   components, including docs `0.3.0`, while retaining user-facing extras.
 - Recheck public PyPI on 2026-10-15 at 06:59 UTC: MD `0.13.0` and docs
-  `0.3.0` are now published. Bundle tagging and publication remain pending.
+  `0.3.0` are now published. Bundle source tag `v0.23.0` now exists; publication remains pending.
 - Pass 32 bundle packaging, metadata, and migration tests, and clean public-PyPI
   installations on Linux/Python 3.10 and 3.12. Both installations pass dependency
   checks, all 26 tools and three GUI extensions, configuration templates, GUI/docs
