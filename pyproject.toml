@@ -11,7 +11,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "caddforge-docs"
-version = "0.2.1"
+version = "0.3.0"
 description = "Central documentation site for the CADDForge toolbox."
 readme = "README.md"
 requires-python = ">=3.10"

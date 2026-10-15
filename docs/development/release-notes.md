@@ -1,6 +1,10 @@
 # Documentation Release Notes
 
-## Public component source tags
+## 0.3.0
+
+Documentation source tag: `v0.3.0`. Package-index publication is pending.
+
+### Public component source tags
 
 - Core `v0.22.0`, QM `v0.3.0`, ML `v0.4.0`, GUI `v0.6.0`, data science
   `v0.5.0`, descriptors `v0.11.0`, FEP `v0.7.0`, docking `v0.7.0`, and
@@ -8,7 +12,8 @@
   [version matrix](../plugins/version-matrix.md).
   Publication was checked on 2026-10-15: all listed component versions
   except MD `0.13.0` are published on PyPI. MD is tagged and awaiting
-  publication. Docs and the updated bundle release remain pending.
+  publication. Documentation `0.3.0` is tagged and awaiting publication;
+  the updated bundle release remains pending.
 
 - Core CI installs the `[test]` extra, including RDKit for hydrogenation
   coverage, and its help assertions handle plain and styled terminal output.
@@ -19,7 +24,7 @@
   Its installed-wheel runner preserves declared pytest markers while excluding
   checkout runtime sources.
 
-## Unreleased documentation snapshot
+### Documentation and packaging
 
 - Record verified package-index availability, update current installation and
   migration examples, and generate API provenance from the version matrix.
@@ -36,8 +41,8 @@
   Java 21 or newer runtime requirement.
 
 - Start new public repositories without earlier development history. New public
-  component tags and verified publication status are recorded above; docs
-  and bundle versions still await assignment.
+  component tags and verified publication status are recorded above. Documentation
+  continues its version sequence at `0.3.0`; the bundle version awaits assignment.
 - Declare MIT licensing and ship project and third-party licence texts.
 - Remove ESOL and Glide / Glide WS integrations from the public component sources.
 - Pin the documentation theme to the reviewed assets and reject unreviewed theme

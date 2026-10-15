@@ -3,8 +3,8 @@
 Central documentation site for the CADDForge toolbox.
 
 These sources describe the reviewed public snapshots in the
-[version matrix](docs/plugins/version-matrix.md). The copied docs metadata
-retains baseline `0.2.1`; its new public release version and tag remain pending.
+[version matrix](docs/plugins/version-matrix.md). Documentation release `0.3.0`
+is identified by source tag `v0.3.0`; package-index publication remains pending.
 Release tags identify source revisions; package-index publication is separate.
 See the [release notes](docs/development/release-notes.md) for the packaged changes.
 

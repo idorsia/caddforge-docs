@@ -48,9 +48,10 @@ not evidence of a published package.
 
 The current matrix records all nine new public component tags and separately
 verified package-index availability. MD publication remains pending as of
-2026-10-15. Docs and the bundle still need new unused versions, commits,
-and tags; do not publish their edited sources under the inherited versions.
-Update and test the bundle pins once the docs version is assigned and all
+2026-10-15. Documentation `0.3.0` has source tag `v0.3.0` and awaits
+publication. The bundle still needs a new unused version, release commit, and
+tag; do not publish its edited sources under the inherited version.
+Update and test the bundle pins, including `caddforge-docs==0.3.0`, once all
 required component distributions are available.
 
 The bundle remains in its `0.x` initial development series. Reserve `1.0.0` for a

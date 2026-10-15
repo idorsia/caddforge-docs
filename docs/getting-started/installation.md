@@ -58,7 +58,7 @@ Its copied metadata retains baseline `0.22.1` and pins core `0.21.0`, data scien
 ML `0.3.0`, QM `0.2.1`, and docs `0.2.1` for local validation. These inherited pins
 do not identify releases of the edited public sources. New public component
 versions are tagged; the bundle pins must be updated and tested with the
-eventual public docs version before bundle publication.
+docs `0.3.0` before bundle publication.
 Documentation authoring and test extras are excluded from the runtime bundle.
 
 For core alone or selected plugins:
@@ -139,8 +139,8 @@ Java runtime; see [troubleshooting](../how-to/troubleshooting.md#pyocl-or-java-f
 
 ## Documentation package
 
-The planned bundle includes docs automatically. The new public docs release
-is still pending; until then, install the source checkout with
+The planned bundle includes docs automatically. Documentation `0.3.0` is tagged;
+its package-index publication is pending. Until then, install the source checkout with
 `python -m pip install ../caddforge-docs`. Once its public release is available,
 core-only and selective plugin installations can install it separately:
 

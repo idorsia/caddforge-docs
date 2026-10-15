@@ -4,8 +4,8 @@ The `caddforge` CLI is the main user interface for running workflows and inspect
 
 ## Open documentation
 
-Install `caddforge-docs` to enable the optional documentation command. Its new
-public release is still pending; install the source checkout with
+Install `caddforge-docs` to enable the optional documentation command. Version
+`0.3.0` is tagged and awaiting package-index publication; install the source checkout with
 `python -m pip install ../caddforge-docs` for now. Once that release is available:
 
 ```bash

@@ -17,13 +17,13 @@ bundle pins. Pending entries still await new public release versions and tags.
 | `caddforge-ml` | `0.3.0` | `0.4.0` | `132459f04fdf` / `v0.4.0` | [Published on PyPI](https://pypi.org/project/caddforge-ml/0.4.0/) |
 | `caddforge-qm` | `0.2.1` | `0.3.0` | `fb24d32fc966` / `v0.3.0` | [Published on PyPI](https://pypi.org/project/caddforge-qm/0.3.0/) |
 | `caddforge` | `0.22.1` | Pending | Pending | Pending |
-| `caddforge-docs` | `0.2.1` | Pending | Pending | Pending |
+| `caddforge-docs` | `0.2.1` | `0.3.0` | `v0.3.0` | Publication pending |
 
 Publication status was checked on **2026-10-15**. All nine public component
 source tags exist. Eight corresponding versions are published on PyPI; MD
-`0.13.0` is tagged and awaiting publication. Docs and the updated bundle still
-need their own new release versions and tags. A later release may change this
-package-index status.
+`0.13.0` is tagged and awaiting publication. Documentation `0.3.0` is tagged
+`v0.3.0` and awaits publication. The updated bundle still needs its new release
+version and tag. A later release may change this package-index status.
 
 The public snapshot removes ESOL from descriptors and Glide / Glide WS from
 docking, including their Python exports and GUI integrations. Those interfaces
@@ -34,7 +34,7 @@ reference support remain present. All migrated plugins require
 The bundle's current dependency pins are the baselines above. Its default
 installation includes the built documentation viewer without documentation
 authoring or test extras. The bundle must be updated to the new public component versions and
-validated with its eventual docs pin before release. Installing the inherited
+validated with `caddforge-docs==0.3.0` before release. Installing the inherited
 versions does not install these source changes.
 
 Continue each package's existing version sequence and choose unused versions
