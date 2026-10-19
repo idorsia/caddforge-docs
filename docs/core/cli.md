@@ -117,13 +117,13 @@ temporary log-file and registry outages, handles scratch-synchronized snapshot r
 suppresses duplicate lines carrying the same `event=<sequence>` identifier. Press Ctrl+C to stop
 following without cancelling the job.
 
-In the planned core `0.23.0`, following a task-graph parent also combines its
+In core `0.23.0`, following a task-graph parent also combines its
 declared child stdout/stderr with source labels while the terminal reducer is
 waiting. Worker events include UTC timestamps and attempt IDs; duplicate event
 IDs are suppressed per source and attempt. Quiet periods emit driver status
 messages, and workflows using the shared progress helpers report stage progress,
 heartbeats and measured ETAs. Stage ETAs exclude scheduler wait and later stages.
-These additions are absent from the published core `0.22.0`; see the
+These additions are tagged locally but absent from the published core `0.22.0`; see the
 [next release targets](../plugins/version-matrix.md#next-release-targets).
 
 Workflow results are stored in the job run directory by default. Use `caddforge export <job-id>` to

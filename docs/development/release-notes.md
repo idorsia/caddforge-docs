@@ -1,10 +1,12 @@
 # Documentation Release Notes
 
-## Unreleased — target 0.3.1
+## 0.3.1 — tagged locally, publication pending
 
-Planned documentation tag: `v0.3.1`, not yet created. The associated component
-targets are core `v0.23.0`, MD `v0.14.0`, and bundle `v0.24.0`. These are planned
-versions, not published packages; see the [version matrix](../plugins/version-matrix.md#next-release-targets).
+Annotated documentation source tag: `v0.3.1`. The associated source tags are
+core `v0.23.0` at `7b8fa521d0a3` and MD `v0.14.0` at `aa876ef0f1b1`.
+All three tags are local; they have not been pushed or published by this work.
+Bundle `v0.24.0` remains planned, not created. See the
+[version matrix](../plugins/version-matrix.md#next-release-targets).
 
 - Document `md/gamd` for solvated proteins and protein–ligand complexes, including
   the shared conventional NPT volume pilot, independent replicas, protocol
@@ -21,7 +23,8 @@ versions, not published packages; see the [version matrix](../plugins/version-ma
 - Explain sparse RMSD free-energy profiles and the separate raw CV time traces
   and distributions. Preserve sampling thresholds and scientific qualifications.
 - Add the GaMD example and integrator licence/attribution within the existing MD
-  package page. Record the next tag targets without inventing commits or releases.
+  package page. Distinguish the annotated local source tags from published
+  packages and the still-planned next bundle.
 - Recheck release pages on 2026-10-19: bundle `0.23.1` and its ten pinned
   components are published. Correct the stale pending-publication guidance in
   installation instructions and release pages. The published `0.3.0` docs retain

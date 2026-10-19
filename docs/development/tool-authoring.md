@@ -11,7 +11,7 @@ exact dependency pin and a newly tested bundle release. Only reviewed public com
 
 Raise the core minimum to the first release containing the APIs the plugin uses.
 For example, the new task-graph, lifecycle and progress helpers require the
-planned core `0.23.0`; the edited MD `0.14.0` source declares that minimum.
+locally tagged core `0.23.0`; MD `0.14.0` declares that minimum.
 See the [version matrix](../plugins/version-matrix.md#next-release-targets) for
 release availability.
 
@@ -56,8 +56,8 @@ closed artifacts and verified commit references. The graph parent is the
 monitoring entry point; core combines its declared child logs. Reuse
 `worker_logging` for UTC events and quiet-stage heartbeats, and `StageProgress`
 for measured stage-local ETA. State when estimates are unavailable or target a
-convergence-driven maximum; exclude scheduler wait. These APIs target core
-`0.23.0` and are documented in the [generated reference](../reference/api.md).
+convergence-driven maximum; exclude scheduler wait. These APIs are in the locally
+tagged core `0.23.0` and documented in the [generated reference](../reference/api.md).
 
 ## Pipeline contracts
 

@@ -100,24 +100,23 @@ python -m pip install -e ../caddforge-md
 
 ### Unreleased GaMD sources
 
-GaMD and the new task-graph/progress behavior target core `0.23.0` and MD
-`0.14.0`. These tags are planned, not yet available; the published `0.23.1`
-bundle and MD `0.13.0` do not contain GaMD. Install the matching reviewed
-development checkouts together after provisioning AmberTools and OpenMM:
+GaMD and the new task-graph/progress behavior are in core `0.23.0` and MD
+`0.14.0`, identified by annotated local tags `v0.23.0` and `v0.14.0`.
+These tags have not been pushed or published by this work; the published
+`0.23.1` bundle and MD `0.13.0` do not contain GaMD. In checkouts containing
+the new tags, install the matching sources after provisioning AmberTools and
+OpenMM:
 
 ```bash
-SETUPTOOLS_SCM_PRETEND_VERSION=0.23.0+local \
-python -m pip install -e ../caddforge-core
-SETUPTOOLS_SCM_PRETEND_VERSION=0.14.0+local \
-python -m pip install -e '../caddforge-md[gamd]'
+git -C ../caddforge-core switch --detach v0.23.0
+git -C ../caddforge-md switch --detach v0.14.0
+python -m pip install -e ../caddforge-core -e '../caddforge-md[gamd]'
 ```
 
-Use a clean development environment. These command-scoped overrides mark the
-untagged checkouts as local validation builds and satisfy MD's core `>=0.23.0`
-requirement; they do not assign releases. Never publish these local builds.
-For actual release artifacts, use the planned tags after they exist, without
-version overrides. See the [next release targets](../plugins/version-matrix.md#next-release-targets)
-for docs `0.3.1`, bundle `0.24.0` and release ordering. Reinstall the updated
+Use a clean environment and the actual tags, without version overrides.
+Remote users must wait for the tag pushes or published packages. See the
+[source tags and next release targets](../plugins/version-matrix.md#next-release-targets)
+for locally tagged docs `0.3.1`, planned bundle `0.24.0` and release ordering. Reinstall the updated
 packages and rebuild packed Slurm environments after source changes.
 
 Published artifacts must use their actual public release versions. Temporary

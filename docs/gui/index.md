@@ -48,9 +48,9 @@ python -m pip install "caddforge-fep[gui]"
 
 Install the GUI package, core package, and plugin extras in the same environment so extension entry
 points can be discovered. Check the [version matrix](../plugins/version-matrix.md) first;
-MD `0.13.0` is tagged and published on PyPI. The upcoming MD `0.14.0` / core
-`0.23.0` source changes require matching development installs until their planned
-tags are created; see [installation](../getting-started/installation.md#unreleased-gamd-sources).
+MD `0.13.0` is tagged and published on PyPI. The locally tagged MD `0.14.0` /
+core `0.23.0` changes require matching source installs until they are published;
+see [installation](../getting-started/installation.md#unreleased-gamd-sources).
 
 GUI submissions forward each plugin's declared runtime input contracts to core. This allows the
 same transparent gzip staging and nested input behavior as CLI and pipeline submission.

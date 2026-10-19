@@ -2,8 +2,9 @@
 
 !!! info "Public source tag"
     Released core `0.22.0`, tagged `v0.22.0`, is published on PyPI. These
-    sources also document the separately marked additions targeting `0.23.0`;
-    that tag has not been created. See the [version matrix](../plugins/version-matrix.md).
+    sources also document additions in annotated local tag `v0.23.0`;
+    that tag has not been pushed or published by this work. See the
+    [version matrix](../plugins/version-matrix.md).
 
 `caddforge-core` provides the shared runtime that all tool plugins build on:
 
@@ -20,7 +21,7 @@ in plugin packages.
 
 For HPC usage, see the [Slurm backend guide](slurm.md).
 
-The planned `0.23.0` adds shared task graphs, durable worker attempts and
+Source version `0.23.0` adds shared task graphs, durable worker attempts and
 submission reconciliation, verified artifact publication, graph-wide logs and
 stage progress helpers. Tools supply their scientific policies; core owns the
 execution lifecycle. See [jobs and results](jobs-results.md),

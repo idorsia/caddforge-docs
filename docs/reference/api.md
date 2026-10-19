@@ -2,7 +2,7 @@
 
 Generated from the reviewed core sources using `scripts/update_reference.py`. Builds consume this checked-in reference and do not import or discover plugins. Version and tag provenance are recorded in the [version matrix](../plugins/version-matrix.md).
 
-This reference includes working-tree additions for the [next release targets](../plugins/version-matrix.md#next-release-targets); they are not all available in the published core version.
+This reference includes the new APIs in the [locally tagged source releases](../plugins/version-matrix.md#next-release-targets); they are not all available in the published core version.
 
 Use [plugin contracts](../core/plugins.md) to obtain tool configurations and workflows. Call `submit_workflow` for backend-aware execution; direct workflow calls are intended for tests and custom inline execution. See [the first workflow](../getting-started/first-workflow.md).
 

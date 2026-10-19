@@ -8,9 +8,10 @@ is identified by source tag `v0.3.0` and is published on PyPI.
 Release tags identify source revisions; package-index publication is separate.
 See the [release notes](docs/development/release-notes.md) for the packaged changes.
 
-The current source refresh targets docs **0.3.1**, alongside core **0.23.0**,
-MD **0.14.0** and bundle **0.24.0**. These next tags are not yet created;
-see the [next release targets](docs/plugins/version-matrix.md#next-release-targets).
+The source refresh has annotated local tag **v0.3.1**, alongside core **v0.23.0**
+and MD **v0.14.0**. These tags have not been pushed or published by this work;
+bundle **v0.24.0** remains planned. See the
+[source tags and next release targets](docs/plugins/version-matrix.md#next-release-targets).
 
 ## View installed documentation
 

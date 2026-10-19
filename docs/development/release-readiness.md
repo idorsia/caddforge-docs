@@ -61,8 +61,9 @@ GitHub release checks before publishing.
 
 ## Next release set
 
-The next planned tags are core `v0.23.0`, MD `v0.14.0`, docs `v0.3.1` and bundle
-`v0.24.0`; none has been created. Other component and third-party versions remain
+Annotated local source tags now identify core `v0.23.0`, MD `v0.14.0` and docs
+`v0.3.1`; no pushes or publications have been performed by this work. Bundle
+`v0.24.0` remains planned. Other component and third-party versions remain
 unchanged. The [version matrix](../plugins/version-matrix.md#next-release-targets)
 records the scope, required metadata/pin updates and release ordering.
 

@@ -1,12 +1,12 @@
 # CADDForge Version Matrix
 
-These docs describe released packages and the next source release targets.
-Existing Git tags identify reviewed source revisions; planned tags below have
-not been created. Package-index publication is recorded separately. Inherited
+These docs describe published packages, locally tagged source releases and the
+next bundle target. Annotated source tags identify reviewed revisions;
+package-index publication and remote tag pushes are recorded separately. Inherited
 baselines are the copied versions. The current published bundle is **0.23.1**,
 tagged `v0.23.1`, and pins the released component versions below.
 
-## Released versions
+## Published bundle component set
 
 | Distribution | Inherited baseline | Released version | Public commit / tag | Package-index publication |
 | --- | --- | --- | --- | --- |
@@ -31,34 +31,38 @@ Patch `0.23.1` retains the same component pins and reduces CI disk usage.
 
 ## Next release targets
 
-These are the next logical tags for the current work, **not existing releases**.
-No commit hashes are assigned to uncommitted changes. No packages at these
-target versions have been published by this work.
+Core `v0.23.0`, MD `v0.14.0` and docs `v0.3.1` are **annotated local source
+tags**, created on 2026-10-19. They have not been pushed or published by this
+work. Bundle `v0.24.0` remains planned and has not been created.
 
-| Distribution / repository | Current released version | Next version | Planned tag, not yet created | Scope |
+| Distribution / repository | Published version | New source version | Source commit / tag and status | Scope |
 | --- | --- | --- | --- | --- |
-| `caddforge-core` | `0.22.0` | **`0.23.0`** | `v0.23.0` | Shared dependent-task execution, durable attempts and submission reconciliation, repeat finalization, verified artifact publication, combined graph logs and stage progress helpers. |
-| `caddforge-md` | `0.13.0` | **`0.14.0`** | `v0.14.0` | New GaMD tool, independent replicas, shared pilot preparation, resilient scratch execution, XTC-default/DCD-selectable exports, and analysis diagnostics; requires core `>=0.23.0`. |
-| `caddforge-docs` | `0.3.0` | **`0.3.1`** | `v0.3.1` | Documentation and API-reference refresh for the new core/MD behavior, examples, attribution and corrected release status. |
-| `caddforge` / `caddforge-bundle` | `0.23.1` | **`0.24.0`** | `v0.24.0` | Next component set with core `0.23.0`, MD `0.14.0` and docs `0.3.1`; all other component pins retained. |
+| `caddforge-core` | `0.22.0` | **`0.23.0`** | `7b8fa521d0a3` / `v0.23.0` — annotated locally; publication pending | Shared dependent-task execution, durable attempts and submission reconciliation, repeat finalization, verified artifact publication, combined graph logs and stage progress helpers. |
+| `caddforge-md` | `0.13.0` | **`0.14.0`** | `aa876ef0f1b1` / `v0.14.0` — annotated locally; publication pending | New GaMD tool, independent replicas, shared pilot preparation, resilient scratch execution, XTC-default/DCD-selectable exports, and analysis diagnostics; requires core `>=0.23.0`. |
+| `caddforge-docs` | `0.3.0` | **`0.3.1`** | Release commit identified by annotated local `v0.3.1`; publication pending | Documentation and API-reference refresh for the new core/MD behavior, examples, attribution and corrected release status. |
+| `caddforge` / `caddforge-bundle` | `0.23.1` | **`0.24.0`** | `v0.24.0` — planned; tag not created | Next component set with core `0.23.0`, MD `0.14.0` and docs `0.3.1`; all other component pins retained. |
 
-Core and MD gain new functionality, so their next targets are minor releases.
-Docs changes refresh content without changing the viewer's API, so the next
-target is a patch release. The bundle's new component set advances its minor
+Core and MD gain new functionality, so their source versions advance by a minor
+release. Docs refreshes content without changing the viewer's API, so its source
+version advances by a patch release. The bundle's new component set advances its minor
 version. Unchanged components and maintained third-party distributions reuse
 their existing tags and versions; they do not need new releases for this work.
 
-This step records the targets without creating tags or changing package
-versions. Before tagging, set docs `project.version` to `0.3.1`, set the bundle
-version to `0.24.0`, and update its three affected exact pins. The next MD pin
+Docs `project.version` is now `0.3.1`, matching its annotated tag. Its commit
+is resolved by `git rev-parse 'v0.3.1^{commit}'`; this avoids a self-referential
+commit hash inside the tagged documentation. Core and MD derive their versions
+from their respective source tags without version overrides.
+
+Before tagging the bundle, set its version to `0.24.0` and update its three
+affected exact pins. The next MD pin
 is `caddforge-md[gui,minimize,gamd]==0.14.0`, enabling the GaMD runtime bounds
 alongside the existing user-facing extras. Other component extras stay unchanged.
 The current bundle
 metadata remains `0.23.1` with the released pins above. Build core and MD from
 their actual tags, publish core before MD, publish docs, and validate the complete
-new bundle before publishing it last. Verify remote tag/version availability at
-release time and replace planned entries with actual commit and publication
-evidence. Earlier local wheel overrides are validation artifacts, not releases.
+new bundle before publishing it last. Record remote tag pushes and package-index
+publication only when verified. Earlier local wheel overrides are validation
+artifacts, not releases.
 
 ## Released component set and validation
 
@@ -144,9 +148,10 @@ execution, durable worker attempts/handles, shared repeat finalization and verif
 `caddforge-md` **0.14.0** (`md/gamd`, including resilient scratch execution,
 combined logs, verified shared chemical preparation, complete trajectories,
 `trajectory_format: xtc` by default with optional DCD, and RMSD diagnostics).
-No release tags or package-index publications for these changes have been made.
-The edited MD source requires `caddforge-core>=0.23.0`; install matching development
-wheels together. Docs **0.3.1** and bundle **0.24.0** are the associated
-[next release targets](#next-release-targets). The released bundle pins above
+Annotated local tags `v0.23.0` and `v0.14.0` identify the core and MD source
+releases; they have not been pushed or published by this work. The MD source
+requires `caddforge-core>=0.23.0`; install matching tagged source wheels together.
+Docs **0.3.1** is tagged locally, and bundle **0.24.0** remains the associated
+[next release target](#next-release-targets). The published bundle pins above
 remain unchanged pending tested component releases. See the [GaMD guide](md.md#gamd-unreleased) for runtime dependencies,
 scientific qualification limits and the pinned MIT integrator attribution.

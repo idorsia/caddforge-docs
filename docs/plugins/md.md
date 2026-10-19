@@ -4,9 +4,10 @@ Package: `caddforge-md`
 
 !!! info "Public source tag"
     Released MD `0.13.0`, tagged `v0.13.0`, is published on PyPI. This source
-    page also covers the separately marked changes targeting MD `0.14.0` with
-    core `0.23.0`; neither upcoming tag has been created. See the
-    [version matrix](version-matrix.md) for released and planned versions.
+    page also covers MD `0.14.0` with core `0.23.0`, identified by annotated
+    local tags `v0.14.0` and `v0.23.0`. They have not been pushed or published
+    by this work. See the [version matrix](version-matrix.md) for source and
+    published versions.
 
 The MD plugin provides molecular dynamics preparation, simulation, and analysis workflows.
 
@@ -447,7 +448,7 @@ The standardized result exposes `prepared_structure`, `minimized_structure`, `tr
 
 Set `repeats` above one to submit independent simulations with distinct reproducible seeds. The
 parent records child IDs and publishes `replicas_manifest.json` with aggregate completion metrics
-when every child reaches a terminal state. In the unreleased MD 0.14.0 source, repeats use
+when every child reaches a terminal state. In the locally tagged MD 0.14.0 source, repeats use
 core's shared execution graph: Slurm submits all repeat children and an `afterany` finalizer
 without waiting between submissions; local execution runs children serially and can detach
 one coordinator with `local_async=True`. Status queries do not trigger finalization for these
@@ -1135,9 +1136,10 @@ OpenMM, AmberTools, and OpenBPMD.
 
 `md/gamd` prepares solvated proteins and ordinary noncovalent protein–ligand
 complexes, runs independent GaMD replicas, and analyzes production samples.
-This source feature targets MD **0.14.0** with core **0.23.0**. Neither version
-has been tagged or published by this change. Install matching development
-wheels together; the released bundle retains its released component pins.
+This feature is in MD **0.14.0** with core **0.23.0**. Annotated local tags
+`v0.14.0` and `v0.23.0` identify the source releases; neither has been pushed or
+published by this work. Install matching tagged source wheels together; the
+published bundle retains its existing component pins.
 
 ### Installation and inputs
 
