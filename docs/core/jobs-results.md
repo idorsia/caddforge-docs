@@ -39,9 +39,24 @@ registry; status refresh reconciles scheduler state with the job-local metadata 
 records. A completed scientific result is therefore not overwritten by a conflicting terminal
 scheduler state.
 
-Composite and repeat workflows may record parent-child relationships. Repeat parents are refreshed
-through their children and publish `replicas_manifest.json` plus aggregate completion metrics once
-all children become terminal.
+Composite and repeat workflows record parent-child relationships. Released repeat
+parents may be refreshed through their children and publish `replicas_manifest.json`
+plus aggregate completion metrics once all children become terminal.
+
+In the planned core `0.23.0`, dependent workflows use registered task graphs with
+an explicitly scheduled terminal reducer. Slurm submits nodes with native
+dependencies; local execution can use one detached coordinator. Status refresh
+reconciles execution evidence without running scientific analysis. Resume verifies
+committed artifacts, reuses finished tasks, preserves failed attempts and avoids
+duplicate live submissions. Tool-specific protocols decide which results can be
+reused. GaMD emits its own `replicas_manifest.csv`; consumers use declared Result
+paths rather than assuming one manifest filename for every tool.
+
+Monitor the parent with `caddforge logs <parent-job-id> -f` to combine its declared
+child stdout/stderr. Workers use backend scratch, core log synchronization and
+retrying artifact publication; unresolved final copy-back retains recovery data
+instead of reporting success. The [version matrix](../plugins/version-matrix.md#next-release-targets)
+distinguishes these upcoming APIs from released core `0.22.0`.
 
 ## Loading results
 

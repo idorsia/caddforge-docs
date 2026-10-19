@@ -16,6 +16,14 @@ PUBLIC_API: dict[str, tuple[str, ...]] = {
     "core/result.py": ("Result",),
     "core/workflow.py": ("Workflow",),
     "core/execution.py": ("BackendOptions", "submit_workflow", "load_result_for_job"),
+    "core/lifecycle.py": ("execute_job", "persist_result", "JobExecutionError"),
+    "core/execution_state.py": ("ExecutionUncertainError", "reconcile_submission"),
+    "core/runtime_context.py": ("RuntimeContext",),
+    "core/filesystem.py": ("atomic_write_json", "copy_verified"),
+    "core/artifact_sync.py": ("ArtifactCopy", "ArtifactSyncReport", "ArtifactSyncQueue"),
+    "core/task_graph.py": ("Task", "submit_task_graph", "cancel_task_graph"),
+    "core/job_logs.py": ("LogCursor", "job_log_sources", "worker_logging"),
+    "core/progress.py": ("StageProgress",),
     "core/backend.py": ("Backend",),
     "core/artifacts.py": ("ArtifactKind", "ArtifactRef", "InputPort", "OutputPort", "SplitContract"),
     "core/tool.py": ("ToolPlugin", "ToolSpec"),
@@ -66,6 +74,9 @@ def render(core_source: Path) -> str:
         "Generated from the reviewed core sources using `scripts/update_reference.py`. "
         "Builds consume this checked-in reference and do not import or discover plugins. "
         "Version and tag provenance are recorded in the [version matrix](../plugins/version-matrix.md).\n",
+        "This reference includes working-tree additions for the "
+        "[next release targets](../plugins/version-matrix.md#next-release-targets); "
+        "they are not all available in the published core version.\n",
         "Use [plugin contracts](../core/plugins.md) to obtain tool configurations and workflows. "
         "Call `submit_workflow` for backend-aware execution; direct workflow calls are intended "
         "for tests and custom inline execution. See [the first workflow](../getting-started/first-workflow.md).\n",

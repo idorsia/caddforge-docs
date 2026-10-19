@@ -1,12 +1,14 @@
 # CADDForge Version Matrix
 
-These docs describe the public sources in the new repositories. Assigned versions
-and Git tags below identify reviewed source revisions; package-index publication
-is recorded separately. Inherited baselines are the copied versions. The current
-bundle release pins the new public component versions below; its source tag
-is `v0.23.1` and package-index publication remains pending.
+These docs describe released packages and the next source release targets.
+Existing Git tags identify reviewed source revisions; planned tags below have
+not been created. Package-index publication is recorded separately. Inherited
+baselines are the copied versions. The current published bundle is **0.23.1**,
+tagged `v0.23.1`, and pins the released component versions below.
 
-| Distribution | Inherited baseline | New public version | Public commit / tag | Package-index publication |
+## Released versions
+
+| Distribution | Inherited baseline | Released version | Public commit / tag | Package-index publication |
 | --- | --- | --- | --- | --- |
 | `caddforge-core` | `0.21.0` | `0.22.0` | `d7c5f210fea8` / `v0.22.0` | [Published on PyPI](https://pypi.org/project/caddforge-core/0.22.0/) |
 | `caddforge-datascience` | `0.4.0` | `0.5.0` | `403c1af1e466` / `v0.5.0` | [Published on PyPI](https://pypi.org/project/caddforge-datascience/0.5.0/) |
@@ -17,22 +19,54 @@ is `v0.23.1` and package-index publication remains pending.
 | `caddforge-md` | `0.12.1` | `0.13.0` | `8668328affe3` / `v0.13.0` | [Published on PyPI](https://pypi.org/project/caddforge-md/0.13.0/) |
 | `caddforge-ml` | `0.3.0` | `0.4.0` | `132459f04fdf` / `v0.4.0` | [Published on PyPI](https://pypi.org/project/caddforge-ml/0.4.0/) |
 | `caddforge-qm` | `0.2.1` | `0.3.0` | `fb24d32fc966` / `v0.3.0` | [Published on PyPI](https://pypi.org/project/caddforge-qm/0.3.0/) |
-| `caddforge` | `0.22.1` | `0.23.1` | `67b85488ec11` / `v0.23.1` | Publication pending |
+| `caddforge` | `0.22.1` | `0.23.1` | `67b85488ec11` / `v0.23.1` | [Published on PyPI](https://pypi.org/project/caddforge/0.23.1/) |
 | `caddforge-docs` | `0.2.1` | `0.3.0` | `f3a7910c57d3` / `v0.3.0` | [Published on PyPI](https://pypi.org/project/caddforge-docs/0.3.0/) |
 
-Publication status was checked on **2026-10-15 at 06:59 UTC**. All ten pinned
-components, including MD `0.13.0` and documentation `0.3.0`, are tagged and
-published on PyPI. Bundle `0.23.1` has source tag `v0.23.1`; its package-index
-publication remains pending. Source tag `v0.23.0` remains unchanged; its
+The eleven CADDForge distribution release pages were checked on **2026-10-19**.
+All ten pinned components and bundle `0.23.1` have published wheels and source
+distributions on PyPI. The release tags were checked in the local repositories.
+Bundle source tag `v0.23.0` remains unchanged; its
 Python 3.10 full-install job exhausted runner storage and prevented publication.
-Patch `0.23.1` retains the same component pins and reduces CI disk usage. A later
-release may change this package-index status.
+Patch `0.23.1` retains the same component pins and reduces CI disk usage.
+
+## Next release targets
+
+These are the next logical tags for the current work, **not existing releases**.
+No commit hashes are assigned to uncommitted changes. No packages at these
+target versions have been published by this work.
+
+| Distribution / repository | Current released version | Next version | Planned tag, not yet created | Scope |
+| --- | --- | --- | --- | --- |
+| `caddforge-core` | `0.22.0` | **`0.23.0`** | `v0.23.0` | Shared dependent-task execution, durable attempts and submission reconciliation, repeat finalization, verified artifact publication, combined graph logs and stage progress helpers. |
+| `caddforge-md` | `0.13.0` | **`0.14.0`** | `v0.14.0` | New GaMD tool, independent replicas, shared pilot preparation, resilient scratch execution, XTC-default/DCD-selectable exports, and analysis diagnostics; requires core `>=0.23.0`. |
+| `caddforge-docs` | `0.3.0` | **`0.3.1`** | `v0.3.1` | Documentation and API-reference refresh for the new core/MD behavior, examples, attribution and corrected release status. |
+| `caddforge` / `caddforge-bundle` | `0.23.1` | **`0.24.0`** | `v0.24.0` | Next component set with core `0.23.0`, MD `0.14.0` and docs `0.3.1`; all other component pins retained. |
+
+Core and MD gain new functionality, so their next targets are minor releases.
+Docs changes refresh content without changing the viewer's API, so the next
+target is a patch release. The bundle's new component set advances its minor
+version. Unchanged components and maintained third-party distributions reuse
+their existing tags and versions; they do not need new releases for this work.
+
+This step records the targets without creating tags or changing package
+versions. Before tagging, set docs `project.version` to `0.3.1`, set the bundle
+version to `0.24.0`, and update its three affected exact pins. The next MD pin
+is `caddforge-md[gui,minimize,gamd]==0.14.0`, enabling the GaMD runtime bounds
+alongside the existing user-facing extras. Other component extras stay unchanged.
+The current bundle
+metadata remains `0.23.1` with the released pins above. Build core and MD from
+their actual tags, publish core before MD, publish docs, and validate the complete
+new bundle before publishing it last. Verify remote tag/version availability at
+release time and replace planned entries with actual commit and publication
+evidence. Earlier local wheel overrides are validation artifacts, not releases.
+
+## Released component set and validation
 
 The public snapshot removes ESOL from descriptors and Glide / Glide WS from
 docking, including their Python exports and GUI integrations. Those interfaces
 are not available in this source tree. The copied MD fixes and encoded PheSA
-reference support remain present. All migrated plugins require
-`caddforge-core>=0.21.0`.
+reference support remain present. The migrated plugin releases above require
+`caddforge-core>=0.21.0`; the edited MD source requires `>=0.23.0`.
 
 Bundle `0.23.1` pins the new public component versions above. Its
 default installation includes docking/FEP/MD GUI integrations, MD minimization,
@@ -102,3 +136,17 @@ commits or label inherited baselines as releases of this snapshot.
 Local validation may use temporary VCS version overrides at the inherited
 baselines. Such overrides do not assign release versions; never publish those
 validation artifacts.
+
+## Unreleased GaMD development
+
+Working-tree changes target `caddforge-core` **0.23.0** (generic dependent task
+execution, durable worker attempts/handles, shared repeat finalization and verified artifact publication) and
+`caddforge-md` **0.14.0** (`md/gamd`, including resilient scratch execution,
+combined logs, verified shared chemical preparation, complete trajectories,
+`trajectory_format: xtc` by default with optional DCD, and RMSD diagnostics).
+No release tags or package-index publications for these changes have been made.
+The edited MD source requires `caddforge-core>=0.23.0`; install matching development
+wheels together. Docs **0.3.1** and bundle **0.24.0** are the associated
+[next release targets](#next-release-targets). The released bundle pins above
+remain unchanged pending tested component releases. See the [GaMD guide](md.md#gamd-unreleased) for runtime dependencies,
+scientific qualification limits and the pinned MIT integrator attribution.

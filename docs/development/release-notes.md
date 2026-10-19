@@ -1,33 +1,53 @@
 # Documentation Release Notes
 
-## Unreleased
+## Unreleased — target 0.3.1
 
-- Record bundle source release `v0.23.1`, retaining the `0.23.0` component pins.
-  Remove unused Android/.NET SDKs before full-install CI, pass explicit pip
-  `--no-cache-dir` flags, and report disk usage on success or failure. This
-  addresses the runner storage failure that prevented `0.23.0` publication;
-  package-index publication of `0.23.1` remains pending.
+Planned documentation tag: `v0.3.1`, not yet created. The associated component
+targets are core `v0.23.0`, MD `v0.14.0`, and bundle `v0.24.0`. These are planned
+versions, not published packages; see the [version matrix](../plugins/version-matrix.md#next-release-targets).
 
-- Record bundle source release `v0.23.0`; package-index publication remains pending.
+- Document `md/gamd` for solvated proteins and protein–ligand complexes, including
+  the shared conventional NPT volume pilot, independent replicas, protocol
+  phases, scientific checks and fixed-bias reweighting limits.
+- Explain verified pilot parameter reuse, scratch staging, resilient log/artifact
+  synchronization, checkpoint resume and the terminal analysis job.
+- Document combined parent logs with UTC timestamps, progress, heartbeats and
+  measured stage-local ETAs. Refresh the generated core API reference for the
+  shared lifecycle, task-graph and observability helpers.
+- Document `trajectory_format: xtc` as the default, optional DCD, topology and
+  complete production exports, replica boundaries and analysis-only conversion.
+  Explain the existing downstream DCD timing limitations; those fixes remain
+  follow-up work.
+- Explain sparse RMSD free-energy profiles and the separate raw CV time traces
+  and distributions. Preserve sampling thresholds and scientific qualifications.
+- Add the GaMD example and integrator licence/attribution within the existing MD
+  package page. Record the next tag targets without inventing commits or releases.
+- Recheck release pages on 2026-10-19: bundle `0.23.1` and its ten pinned
+  components are published. Correct the stale pending-publication guidance in
+  installation instructions and release pages. The published `0.3.0` docs retain
+  the older snapshot embedded in their wheel.
 
-- Run bundle wheel and ownership-migration tests with the exact pinned core
-  wheel from public PyPI, removing the cross-repository checkout and its GitHub
-  access requirement. Preserve CLI, file-ownership, bundle-uninstallation, and
-  historical-result checks without source-version overrides or conditional skips.
-- Release bundle `0.23.0` with exact pins to all ten published public
-  components, including docs `0.3.0`, while retaining user-facing extras.
-- Recheck public PyPI on 2026-10-15 at 06:59 UTC: MD `0.13.0` and docs
-  `0.3.0` are now published. Bundle source tag `v0.23.0` now exists; publication remains pending.
-- Pass 32 bundle packaging, metadata, and migration tests, and clean public-PyPI
-  installations on Linux/Python 3.10 and 3.12. Both installations pass dependency
-  checks, all 26 tools and three GUI extensions, configuration templates, GUI/docs
-  assets, and local workflow/result persistence. External engines remain separate.
-- Update current installation guidance and the version matrix; the packaged
-  `0.3.0` documentation retains the release-status snapshot from its source tag.
+## Bundle 0.23.1 publication follow-up
+
+Bundle `v0.23.1` identifies commit `67b85488ec11`; its wheel and source
+distribution are published on [PyPI](https://pypi.org/project/caddforge/0.23.1/).
+It retains the `0.23.0` component pins. The earlier `v0.23.0` full-install job
+exhausted runner storage and prevented that bundle version's publication.
+
+- Remove unused Android/.NET SDKs before full-install CI, pass explicit pip
+  `--no-cache-dir` flags, and report disk usage on success or failure.
+- Run ownership-migration tests with the exact pinned core wheel from public
+  PyPI, without cross-repository checkout or source-version overrides.
+- Previously recorded local validation passed 32 bundle packaging, metadata and
+  migration tests on Python 3.10/3.12. The unchanged component set also passed
+  public-index installation, 26-tool/three-GUI-extension discovery, configuration
+  templates, assets and local workflow/result persistence. These historical
+  results do not validate the planned `0.24.0` bundle or external engines.
 
 ## 0.3.0
 
-Documentation source tag: `v0.3.0`. Package-index publication is pending.
+Documentation source tag: `v0.3.0`. Published on
+[PyPI](https://pypi.org/project/caddforge-docs/0.3.0/).
 
 ### Public component source tags
 
@@ -35,10 +55,8 @@ Documentation source tag: `v0.3.0`. Package-index publication is pending.
   `v0.5.0`, descriptors `v0.11.0`, FEP `v0.7.0`, docking `v0.7.0`, and
   MD `v0.13.0` identify the reviewed public source commits recorded in the
   [version matrix](../plugins/version-matrix.md).
-  Publication was checked on 2026-10-15: all listed component versions
-  except MD `0.13.0` are published on PyPI. MD is tagged and awaiting
-  publication. Documentation `0.3.0` is tagged and awaiting publication;
-  the updated bundle release remains pending.
+  The latest publication check on 2026-10-19 confirms that all these component
+  versions, including MD `0.13.0` and docs `0.3.0`, are available on PyPI.
 
 - Core CI installs the `[test]` extra, including RDKit for hydrogenation
   coverage, and its help assertions handle plain and styled terminal output.
@@ -67,7 +85,8 @@ Documentation source tag: `v0.3.0`. Package-index publication is pending.
 
 - Start new public repositories without earlier development history. New public
   component tags and verified publication status are recorded above. Documentation
-  continues its version sequence at `0.3.0`; the bundle version awaits assignment.
+  continued its version sequence at `0.3.0`; the first public bundle tag was
+  subsequently assigned `v0.23.0`, followed by published patch `v0.23.1`.
 - Declare MIT licensing and ship project and third-party licence texts.
 - Remove ESOL and Glide / Glide WS integrations from the public component sources.
 - Pin the documentation theme to the reviewed assets and reject unreviewed theme

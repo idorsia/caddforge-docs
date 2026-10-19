@@ -8,10 +8,14 @@ is identified by source tag `v0.3.0` and is published on PyPI.
 Release tags identify source revisions; package-index publication is separate.
 See the [release notes](docs/development/release-notes.md) for the packaged changes.
 
+The current source refresh targets docs **0.3.1**, alongside core **0.23.0**,
+MD **0.14.0** and bundle **0.24.0**. These next tags are not yet created;
+see the [next release targets](docs/plugins/version-matrix.md#next-release-targets).
+
 ## View installed documentation
 
 Bundle `0.23.1`, tagged `v0.23.1`, includes `caddforge-docs==0.3.0` automatically;
-bundle package-index publication remains pending. For core-only or selective installations,
+the bundle is published on PyPI. For core-only or selective installations,
 install the published documentation package into the same environment:
 
 ```bash

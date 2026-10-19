@@ -12,7 +12,7 @@ python -m pip install caddforge-docs
 caddforge docs
 ```
 
-The planned public bundle includes this package automatically. Core-only and
+The published public bundle includes this package automatically. Core-only and
 selective plugin installations add it separately. See the
 [version matrix](../plugins/version-matrix.md) for current availability.
 
@@ -111,11 +111,20 @@ caddforge logs <job-id> --follow
 caddforge export <job-id>
 ```
 
-`logs --follow` prints newly synchronized stdout until the job reaches a terminal state. Use
+`logs --follow` prints newly synchronized output until the job reaches a terminal state. Use
 `--poll-interval <seconds>` to change the default one-second check interval. Follow mode tolerates
 temporary log-file and registry outages, handles scratch-synchronized snapshot replacement, and
 suppresses duplicate lines carrying the same `event=<sequence>` identifier. Press Ctrl+C to stop
 following without cancelling the job.
+
+In the planned core `0.23.0`, following a task-graph parent also combines its
+declared child stdout/stderr with source labels while the terminal reducer is
+waiting. Worker events include UTC timestamps and attempt IDs; duplicate event
+IDs are suppressed per source and attempt. Quiet periods emit driver status
+messages, and workflows using the shared progress helpers report stage progress,
+heartbeats and measured ETAs. Stage ETAs exclude scheduler wait and later stages.
+These additions are absent from the published core `0.22.0`; see the
+[next release targets](../plugins/version-matrix.md#next-release-targets).
 
 Workflow results are stored in the job run directory by default. Use `caddforge export <job-id>` to
 copy `results/` back to the submission directory, or set `export_results: true` in the workflow

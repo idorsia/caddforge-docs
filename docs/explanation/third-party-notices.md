@@ -156,3 +156,14 @@ separately in [Method References](references.md).
 When changing the theme, frontend dependencies, or embedded assets, review and
 update these notices and full texts against the actual generated distribution.
 Preserve embedded upstream comments when rebuilding JavaScript and CSS.
+
+## GaMD integrator in the unreleased MD source
+
+The GaMD tool vendors the MIT-licensed scientific integrator subset from
+[MiaoLab20/gamd-openmm, commit fb738c9037a48800ddba726657db3a19e394ebad](https://github.com/MiaoLab20/gamd-openmm/tree/fb738c9037a48800ddba726657db3a19e394ebad).
+Copyright (c) 2020 University of Kansas. The [complete MIT licence](../assets/licenses/gamd-openmm-LICENSE.txt)
+is included here and in MD wheel/sdist artifacts. The vendored NOTICE records
+retained files and corrections to imports, units, first-step thermostat coefficients,
+energy-update ordering, safe denominators, boost truncation, calibration statistics
+and per-step monotonicity tracking. See [Copeland et al. (2022)](https://doi.org/10.1021/acs.jpcb.2c03765)
+and the [GaMD guide](../plugins/md.md#gamd-unreleased). No PyReweighting source is redistributed.

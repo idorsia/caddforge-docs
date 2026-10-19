@@ -42,11 +42,9 @@ For Slurm jobs, the compute node also needs access to this environment. See the
 
 ## Install CADDForge packages
 
-Bundle `0.23.1`, tagged `v0.23.1`, pins the published public components, including
-docs `0.3.0`; bundle package-index publication remains pending. Install published
-components individually for now; the [version matrix](../plugins/version-matrix.md)
-records availability.
-After that bundle release, this command installs the complete toolbox, including
+Bundle `0.23.1`, tagged `v0.23.1`, is published on
+[PyPI](https://pypi.org/project/caddforge/0.23.1/) and pins the public components,
+including docs `0.3.0`. This command installs the complete released toolbox, including
 GUI integrations, MD minimization, ML UI dependencies, and installed documentation:
 
 ```bash
@@ -69,7 +67,8 @@ python -m pip install caddforge-qm==0.3.0
 Plugins depend directly on `caddforge-core` and install it automatically. Python imports
 remain `caddforge` and CLI commands remain `caddforge ...`.
 
-All ten pinned component versions are published on PyPI, checked on 2026-10-15.
+The bundle and all ten pinned component versions are published on PyPI, checked
+on 2026-10-19.
 Full-bundle release validation targets Linux on Python 3.10 and 3.12. Installing
 Python plugins does not install external scientific engines.
 
@@ -92,12 +91,34 @@ git -C ../caddforge-docking switch --detach v0.7.0
 python -m pip install -e "../caddforge-docking[gui]"
 ```
 
-For editable MD development, use a checkout containing `v0.13.0`:
+For the released MD behavior, use a checkout containing `v0.13.0`:
 
 ```bash
 git -C ../caddforge-md switch --detach v0.13.0
 python -m pip install -e ../caddforge-md
 ```
+
+### Unreleased GaMD sources
+
+GaMD and the new task-graph/progress behavior target core `0.23.0` and MD
+`0.14.0`. These tags are planned, not yet available; the published `0.23.1`
+bundle and MD `0.13.0` do not contain GaMD. Install the matching reviewed
+development checkouts together after provisioning AmberTools and OpenMM:
+
+```bash
+SETUPTOOLS_SCM_PRETEND_VERSION=0.23.0+local \
+python -m pip install -e ../caddforge-core
+SETUPTOOLS_SCM_PRETEND_VERSION=0.14.0+local \
+python -m pip install -e '../caddforge-md[gamd]'
+```
+
+Use a clean development environment. These command-scoped overrides mark the
+untagged checkouts as local validation builds and satisfy MD's core `>=0.23.0`
+requirement; they do not assign releases. Never publish these local builds.
+For actual release artifacts, use the planned tags after they exist, without
+version overrides. See the [next release targets](../plugins/version-matrix.md#next-release-targets)
+for docs `0.3.1`, bundle `0.24.0` and release ordering. Reinstall the updated
+packages and rebuild packed Slurm environments after source changes.
 
 Published artifacts must use their actual public release versions. Temporary
 VCS version overrides are only for local validation, never for publishing.

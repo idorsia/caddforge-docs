@@ -9,6 +9,12 @@ Declare `caddforge-core>=0.21.0` in plugin `project.dependencies`; do not depend
 groups under `caddforge`. Adding a public plugin to the bundle requires an explicit,
 exact dependency pin and a newly tested bundle release. Only reviewed public components belong in the public bundle.
 
+Raise the core minimum to the first release containing the APIs the plugin uses.
+For example, the new task-graph, lifecycle and progress helpers require the
+planned core `0.23.0`; the edited MD `0.14.0` source declares that minimum.
+See the [version matrix](../plugins/version-matrix.md#next-release-targets) for
+release availability.
+
 ## Optional CLI commands
 
 An installed package can add a top-level CLI command through the `caddforge.cli_commands`
@@ -34,6 +40,24 @@ the `caddforge.tools` group.
 - Tool metadata class registered through `caddforge.tools` entry points.
 - Canonical `Result` output with metrics and paths.
 - Tests for config validation, workflow setup, and result generation.
+
+## Shared execution and monitoring
+
+For dependent jobs, use `caddforge.core.task_graph` rather than implementing a
+second submission coordinator in the tool. Core owns registered tasks, durable
+attempts and submission handles, backend dependencies, result publication and
+resume reconciliation. The tool supplies preparation, calibration, analysis and
+scientific reuse policies. Schedule the terminal reducer explicitly; do not run
+scientific analysis from status refresh.
+
+Use the backend `RuntimeContext` scratch directory, `LogSync` and
+`ArtifactSyncQueue` for allocated work and retrying publication. Publish only
+closed artifacts and verified commit references. The graph parent is the
+monitoring entry point; core combines its declared child logs. Reuse
+`worker_logging` for UTC events and quiet-stage heartbeats, and `StageProgress`
+for measured stage-local ETA. State when estimates are unavailable or target a
+convergence-driven maximum; exclude scheduler wait. These APIs target core
+`0.23.0` and are documented in the [generated reference](../reference/api.md).
 
 ## Pipeline contracts
 

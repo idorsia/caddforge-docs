@@ -28,7 +28,8 @@ Package metadata declares MIT, and each package includes the project license tex
 The GUI ships React's full notice and MIT text. The docs ship the
 [third-party notices](../explanation/third-party-notices.md) and full licence texts
 with the site; unused language-search libraries are excluded from the English
-site. MD retains the vendored OpenBPMD notice and licence. Preserve these notices
+site. MD retains the vendored OpenBPMD notice and licence; the planned GaMD
+release also includes its pinned integrator's MIT licence and modification notice. Preserve these notices
 and review them when dependencies or generated assets change. Model weights and
 scientific data remain subject to their own terms; the project licence does not
 replace those terms.
@@ -48,8 +49,8 @@ not evidence of a published package.
 
 The current matrix records all ten pinned component source tags and their
 verified PyPI publication, including MD `0.13.0` and documentation `0.3.0`,
-checked on 2026-10-15 at 06:59 UTC. Bundle `0.23.1` pins these published
-versions and has source tag `v0.23.1`; package-index publication remains pending.
+checked on 2026-10-19. Bundle `0.23.1` pins these published
+versions, has source tag `v0.23.1`, and is also published on PyPI.
 All 32 installed-wheel packaging, metadata, and migration tests passed for
 `0.23.1` on Python 3.10 and 3.12. The unchanged component set previously passed
 clean public-PyPI installation checks locally as bundle `0.23.0`. Both environments passed
@@ -57,6 +58,20 @@ clean public-PyPI installation checks locally as bundle `0.23.0`. Both environme
 templates, GUI/docs assets, and local workflow/result persistence. External
 scientific engines and model weights were not exercised. Run the required
 GitHub release checks before publishing.
+
+## Next release set
+
+The next planned tags are core `v0.23.0`, MD `v0.14.0`, docs `v0.3.1` and bundle
+`v0.24.0`; none has been created. Other component and third-party versions remain
+unchanged. The [version matrix](../plugins/version-matrix.md#next-release-targets)
+records the scope, required metadata/pin updates and release ordering.
+
+Local validation on 2026-10-19 passed 305 core tests and 314 MD tests, with
+four MD checks skipped, including unavailable GPU checks. Documentation examples,
+strict builds and local links are checked separately. These tests are implementation
+checks; they do not establish system-specific GaMD sampling quality or a successful
+public-index installation of the new bundle. Publish and test actual component
+artifacts before claiming the updated bundle set is release-ready.
 
 The bundle remains in its `0.x` initial development series. Reserve `1.0.0` for a
 future stable API commitment; the bundle and components have independent version

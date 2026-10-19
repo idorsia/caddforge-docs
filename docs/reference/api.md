@@ -2,6 +2,8 @@
 
 Generated from the reviewed core sources using `scripts/update_reference.py`. Builds consume this checked-in reference and do not import or discover plugins. Version and tag provenance are recorded in the [version matrix](../plugins/version-matrix.md).
 
+This reference includes working-tree additions for the [next release targets](../plugins/version-matrix.md#next-release-targets); they are not all available in the published core version.
+
 Use [plugin contracts](../core/plugins.md) to obtain tool configurations and workflows. Call `submit_workflow` for backend-aware execution; direct workflow calls are intended for tests and custom inline execution. See [the first workflow](../getting-started/first-workflow.md).
 
 `Dataset.from_file()` currently raises `NotImplementedError`. A frozen dataclass prevents field reassignment; it does not make nested molecule objects or lists immutable.
@@ -477,6 +479,410 @@ def load_result_for_job(job: Job) -> Result | None
 Load the canonical result for a job if it exists.
 ```
 
+## `caddforge.core.lifecycle`
+
+### `execute_job`
+
+```python
+def execute_job(job: Job, run: Callable[..., Result], context: RuntimeContext, *, registry_path: Path | None=None) -> Result
+```
+
+```text
+Execute science once, preserve its result, and finish all persistence before cleanup.
+```
+
+### `persist_result`
+
+```python
+def persist_result(job: Job, result: Result, *, registry_path: Path | None=None) -> Result
+```
+
+```text
+Atomically publish canonical/compatibility records, then commit the attempt.
+```
+
+### `JobExecutionError`
+
+```python
+class JobExecutionError(RuntimeError)
+```
+
+```text
+A persisted scientific failure that must produce a nonzero worker exit.
+```
+
+#### `__init__`
+
+```python
+def __init__(self, result: Result) -> None
+```
+
+## `caddforge.core.execution_state`
+
+### `ExecutionUncertainError`
+
+```python
+class ExecutionUncertainError(RuntimeError)
+```
+
+```text
+An attempt may still exist; automatic resubmission would risk duplication.
+```
+
+### `reconcile_submission`
+
+```python
+def reconcile_submission(job: Job, *, handle: dict[str, Any] | None=None, confirmed_absent: bool=False) -> None
+```
+
+```text
+Record an operator-verified handle or confirmed absence after lost acknowledgement.
+
+Absence must be established outside this helper. A failed/unavailable
+scheduler query is never evidence of absence. This operation preserves
+scientific files and allows the normal graph resume policy to run again.
+```
+
+## `caddforge.core.runtime_context`
+
+### `RuntimeContext`
+
+```python
+class RuntimeContext()
+```
+
+```text
+Execution details supplied by a backend without exposing backend identity.
+```
+
+Declared fields and enum values (inherited fields are documented on the base class):
+
+```python
+run_dir: Path
+results_dir: Path
+stdout_path: Path
+stderr_path: Path
+scratch_dir: Path
+cpus_per_task: int = 1
+allocated_runtime: bool = False
+submission_cwd: Path | None = None
+environment: dict[str, str] = field(default_factory=dict)
+managed_execution: bool = False
+```
+
+#### `scratch_subdir`
+
+```python
+def scratch_subdir(self, name: str) -> Path
+```
+
+```text
+Return a backend-provided scratch subdirectory for this job.
+```
+
+#### `retain_scratch`
+
+```python
+def retain_scratch(self, reason: str) -> None
+```
+
+```text
+Protect allocated scratch until its outer execution is safely persisted.
+```
+
+#### `request_scratch_cleanup`
+
+```python
+def request_scratch_cleanup(self) -> None
+```
+
+```text
+Declare tool output persistence complete; managed workers defer release.
+```
+
+#### `finish_persistence`
+
+```python
+def finish_persistence(self) -> None
+```
+
+```text
+Release scratch protection after all framework persistence succeeds.
+```
+
+## `caddforge.core.filesystem`
+
+### `atomic_write_json`
+
+```python
+def atomic_write_json(path: Path, value: Any, *, default: Callable[[Any], Any] | None=None) -> None
+```
+
+```text
+Publish a complete JSON document without exposing truncated records.
+```
+
+### `copy_verified`
+
+```python
+def copy_verified(source: Path, destination: Path) -> None
+```
+
+```text
+Atomically copy an immutable file, verifying SHA-256 before publication.
+```
+
+## `caddforge.core.artifact_sync`
+
+### `ArtifactCopy`
+
+```python
+class ArtifactCopy()
+```
+
+```text
+One immutable artifact file queued for persistent copy-back.
+```
+
+Declared fields and enum values (inherited fields are documented on the base class):
+
+```python
+source: Path
+destination: Path
+group_id: str | None = None
+error: str | None = None
+depends_on: tuple[Path, ...] = ()
+generation: str = field(default_factory=lambda: uuid4().hex, compare=False)
+```
+
+### `ArtifactSyncReport`
+
+```python
+class ArtifactSyncReport()
+```
+
+```text
+Final state returned after an artifact sync queue is stopped.
+```
+
+Declared fields and enum values (inherited fields are documented on the base class):
+
+```python
+copied: tuple[ArtifactCopy, ...]
+pending: tuple[ArtifactCopy, ...]
+```
+
+#### `complete`
+
+```python
+def complete(self) -> bool
+```
+
+```text
+Return whether every queued artifact was copied successfully.
+```
+
+### `ArtifactSyncQueue`
+
+```python
+class ArtifactSyncQueue()
+```
+
+```text
+Copy completed files asynchronously and retry transient failures.
+
+Files are copied to a temporary file in the destination directory and then
+atomically published with :func:`os.replace`. Copy failures remain queued
+and are retried without interrupting the producer. ``finalize`` stops the
+worker, performs one final pass over unresolved files, and returns a report.
+```
+
+#### `__init__`
+
+```python
+def __init__(self, *, interval_seconds: float=5.0) -> None
+```
+
+#### `start`
+
+```python
+def start(self) -> None
+```
+
+```text
+Start the background worker if it is not already running.
+```
+
+#### `enqueue_files`
+
+```python
+def enqueue_files(self, files: Iterable[tuple[Path, Path]], *, group_id: str | None=None, depends_on: Iterable[Path]=(), replace_pending: bool=False) -> None
+```
+
+```text
+Queue immutable sources, optionally after other destination paths.
+
+``replace_pending`` permits newer immutable snapshots to supersede a
+destination's previous snapshot. Producers must never mutate queued
+sources. Dependencies must be registered before their dependants.
+```
+
+#### `enqueue_snapshot`
+
+```python
+def enqueue_snapshot(self, source: Path, destination: Path, *, snapshot_directory: Path, depends_on: Iterable[Path]=()) -> None
+```
+
+```text
+Own an immutable local snapshot until copied or safely superseded.
+
+Only local snapshot I/O occurs in the producer. The worker removes
+acknowledged/superseded snapshots after any in-flight copy completes.
+Pending snapshots remain available for recovery after finalization.
+```
+
+#### `finalize`
+
+```python
+def finalize(self) -> ArtifactSyncReport
+```
+
+```text
+Stop retrying, make one final copy pass, and return queue state.
+```
+
+#### `report`
+
+```python
+def report(self) -> ArtifactSyncReport
+```
+
+```text
+Return a thread-safe snapshot without stopping retries.
+```
+
+## `caddforge.core.task_graph`
+
+### `Task`
+
+```python
+class Task()
+```
+
+```text
+A callable job and its predecessor success/all-done policy.
+```
+
+Declared fields and enum values (inherited fields are documented on the base class):
+
+```python
+job: Job
+config: BaseConfig
+run: Callable[..., Result]
+dependencies: tuple[Job, ...] = ()
+require_success: bool = True
+input_ports: tuple[InputPort, ...] = ()
+```
+
+### `submit_task_graph`
+
+```python
+def submit_task_graph(parent: Job, tasks: list[Task], finalizer: Task, *, backend_options: BackendOptions | None=None, local_async: bool=False, emit: Callable[[str], None] | None=None) -> Job
+```
+
+```text
+Validate, lock and submit all nodes with a backend-owned dependency policy.
+```
+
+### `cancel_task_graph`
+
+```python
+def cancel_task_graph(parent: Job, config: BaseConfig) -> None
+```
+
+```text
+Stop the coordinator first, then cancel every remaining durable child handle.
+```
+
+## `caddforge.core.job_logs`
+
+### `LogCursor`
+
+```python
+class LogCursor()
+```
+
+```text
+Read append/copy-back snapshots, deduplicating events per source and attempt.
+```
+
+Declared fields and enum values (inherited fields are documented on the base class):
+
+```python
+offset: int = 0
+tail: bytes = b''
+pending: bytes = b''
+seen_events: set[tuple[str, int]] = field(default_factory=set)
+```
+
+#### `read`
+
+```python
+def read(self, path: Path, *, final: bool=False) -> list[str]
+```
+
+```text
+Return complete new lines; preserve partial lines until a final read.
+```
+
+### `job_log_sources`
+
+```python
+def job_log_sources(job: Job) -> dict[Path, str]
+```
+
+```text
+Discover graph children from persisted metadata, without tool knowledge.
+```
+
+### `worker_logging`
+
+```python
+def worker_logging(logger_name: str, stream: TextIO, *, heartbeat_seconds: float=30) -> Iterator[None]
+```
+
+```text
+Capture worker events with UTC timestamps and heartbeat during quiet work.
+```
+
+## `caddforge.core.progress`
+
+### `StageProgress`
+
+```python
+class StageProgress()
+```
+
+```text
+Report known work bounds without inventing estimates for scheduler waits.
+```
+
+#### `__init__`
+
+```python
+def __init__(self, stage: str, total: int, *, logger: logging.Logger, initial: int=0, interval_seconds: float=30, unit: str='steps', on_update: Callable[[dict[str, Any]], None] | None=None) -> None
+```
+
+#### `update`
+
+```python
+def update(self, current: int, *, force: bool=False, **details: Any) -> None
+```
+
+```text
+Publish progress on stage entry, wall-clock intervals and completion.
+```
+
 ## `caddforge.core.backend`
 
 ### `Backend`
@@ -530,6 +936,46 @@ Returns:
 
 Raises:
     NotImplementedError: If the backend does not implement shell jobs.
+```
+
+#### `submit_dependent`
+
+```python
+def submit_dependent(self, job: Job, run_callable: Callable[[Job], Result], dependencies: tuple[JobHandle, ...]=(), *, require_success: bool=True) -> JobHandle
+```
+
+```text
+Submit with backend-owned dependency semantics when supported.
+```
+
+#### `restore_handle`
+
+```python
+def restore_handle(self, job: Job) -> JobHandle | None
+```
+
+```text
+Restore an execution handle from durable job evidence.
+```
+
+#### `observe_status`
+
+```python
+def observe_status(self, job: Job) -> JobStatus | None
+```
+
+```text
+Return observed state, preserving uncertainty as None.
+```
+
+#### `cancel_job`
+
+```python
+def cancel_job(self, job: Job) -> None
+```
+
+```text
+Cancel through the backend's durable handle implementation.
 ```
 
 #### `query_status`

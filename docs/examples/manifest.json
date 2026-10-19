@@ -154,5 +154,11 @@
     "tool": "distribution-diagnostics",
     "config": "cadd_datascience.distribution_diagnostics.workflow.DistributionDiagnosticsConfig",
     "path": "tools/datascience-distribution-diagnostics.yaml"
+  },
+  {
+    "section": "md",
+    "tool": "gamd",
+    "config": "cadd_md.gamd.GaMDConfig",
+    "path": "tools/md-gamd.yaml"
   }
 ]

@@ -19,6 +19,7 @@ These templates accompany the public plugin pages. They need prepared inputs and
 | [`md/center-and-align`](../plugins/md.md#center-and-align) | [YAML](tools/md-center-and-align.yaml) | MDAnalysis; matching topology and trajectory, atom selections |
 | [`md/extract-frames`](../plugins/md.md#extract-frames) | [YAML](tools/md-extract-frames.yaml) | MDAnalysis and applicable trajectory readers; frame/time selections |
 | [`md/cluster-representative`](../plugins/md.md#cluster-representative) | [YAML](tools/md-cluster-representative.yaml) | MDAnalysis and clustering stack; matching topology/trajectory and representative criteria |
+| [`md/gamd` (unreleased)](../plugins/md.md#gamd-unreleased) | [YAML](tools/md-gamd.yaml) | Matching development wheels, AmberTools, OpenMM; resolved protein/ligand chemistry |
 | [`md/plain-md`](../plugins/md.md#plain-md) | [YAML](tools/md-plain-md.yaml) | OpenMM and preparation/parameterization stack; authoritative protein/ligand chemistry |
 | [`md/minimize`](../plugins/md.md#minimize) | [YAML](tools/md-minimize.yaml) | OpenMM, ParmEd and AmberTools for automatic preparation; or validated prepared topology and mapping |
 | [`md/openbpmd`](../plugins/md.md#openbpmd) | [YAML](tools/md-openbpmd.yaml) | OpenMM, OpenBPMD preparation stack and AmberTools; complete complex and ligand chemistry |
