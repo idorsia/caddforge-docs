@@ -1,0 +1,23 @@
+backend: local
+sources:
+  - id: replica_1
+    topology_path: runs/example/results/output/topology.json
+    trajectory_path: runs/example/results/output/traj.xtc
+    trajectory_format: xtc
+    state_data_path: runs/example/results/output/state-data.csv
+    source_job_id: null
+    frame_time_segments: []
+    segment_start_frames: []
+source_job_ids: []
+start_frame: 0
+stop_frame: null
+stride: 1
+fit_selection: protein and backbone
+rmsd_selection: protein and backbone
+rmsf_selection: protein and name CA
+reference_path: null
+reconstruct_pbc: true
+preview_selection: not water
+preview_max_frames: 500
+preview_max_bytes: 67108864
+chunk_frames: 100
