@@ -210,3 +210,19 @@ unpublished after the final retry.
 
 Declared receptor, ligand, and reference inputs may use a trailing `.gz`; CADDForge expands
 them in runtime scratch. UniDock indexes can reference `.sdf.gz` ligands.
+
+## Unreleased GUI workbench
+
+The unreleased workbench publishes a common `pose_manifest_csv` artifact for GNINA, UniDock and iDockYa. Batched UniDock output records producer-known ligand IDs before merging, so duplicate display names and sanitized filenames never determine identity. Pose-level scores remain attached to their exact SDF record; flexible receptors require a per-pose match. GUI views use the shared host builder and molecular viewer.
+
+These are coordinated source changes, not a new published release. See the
+[GUI walkthrough](../gui/walkthrough.md) and [tool authoring contract](../gui/plugin-authoring.md).
+
+### Shared monitoring in current source
+
+The GUI-exposed workflows use common activity events, canonical stage snapshots and
+live engine log discovery, also available with `caddforge logs JOB_ID --follow`.
+Use `--registry-path` to select the GUI's registry when it differs from the default.
+Measured percentages/ETAs describe the current stage; unknown engine work remains
+indeterminate. Parent/replica/edge counts do not imply a scientific percentage. See
+the [tool authoring contract](../gui/plugin-authoring.md#mandatory-logging-and-progress-reporting).

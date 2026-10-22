@@ -580,9 +580,13 @@ Generated GAFF2/AM1-BCC charges are checked and, when necessary, normalized
 independently for each organic component. Minimize and OpenBPMD apply a uniform
 per-atom offset only when the total correction is at most **0.005 e** and each
 atom changes by at most **0.0001 e**. These are conservative engineering limits,
-not universal scientific guarantees. Final component charges must sum to the
-authoritative formal charge within **1e-8 e**, and mapped charges are verified
-again after Amber topology construction. Invalid chemistry or larger residuals
+not universal scientific guarantees. Final MOL2 component charges must sum to the
+authoritative formal charge within **1e-8 e**. After Amber topology construction,
+mapped charges are checked using each `CHARGE` token's `E16.8` rounding bound
+(including the Amber charge scale); the total allows the sum of those bounds in
+addition to the strict MOL2 tolerance. This accounts for serialization, changes no
+charges, and still rejects atom mapping errors and charge changes beyond rounding.
+Invalid chemistry or larger generation residuals
 fail preparation; supplied Amber charges are never normalized.
 
 Preparation retains the original `*.raw.mol2`, the final MOL2, and a
@@ -862,6 +866,15 @@ Outputs to inspect: `prep/`, `results/output/`, `results/analysis/results.csv`,
 OpenBPMD streams subprocess output to scratch-first logs and publishes best-effort replica progress
 from the per-replica simulation logs. `log_sync_interval_seconds` controls publication frequency;
 temporary shared-filesystem failures are retried without changing the scientific outcome.
+Current source preserves that CSV fallback and adds production step measurements
+after the vendored engine's existing metadynamics calls. The shared GUI and
+`caddforge logs JOB_ID --follow` expose replica-local measured ETAs, with telemetry
+cadence set by `progress_update_interval_seconds` and scratch publication set by
+`log_sync_interval_seconds`. Stopped measurements invalidate the ETA even while
+worker heartbeats continue. Blocking equilibration and scoring remain explicitly
+indeterminate. Dynamics, trajectories, native CSV/bias writes and scoring are unchanged.
+Install matching updated core and MD workers; existing processes keep their original
+reporting behavior. This is a coordinated source change, not a published release.
 
 ## `grand`
 
@@ -1325,6 +1338,35 @@ closed before their commit is published. Disk use includes both exchange
 trajectories and full-precision chunks/checkpoints; size scratch and persistent
 storage accordingly. Analysis reads one coordinate chunk at a time.
 
+Only the **three most recent native checkpoints per pilot or replica** are
+retained, ordered by simulation advancement. Replica checkpoints follow
+`checkpoint_interval_ps` (and phase boundaries); pilot checkpoints are written
+every 0.5 ns. Trajectory, full-precision coordinate and bias chunks are retained
+in full. The commit journal records the retained checkpoints and drops expired
+checkpoint hashes without dropping scientific data hashes. On Slurm, cleanup
+in scratch and persistent storage follows verified publication of the replacement
+journal and its dependencies. During a storage outage, additional checkpoints
+are kept for recovery and pruned after synchronization succeeds. Commit publication
+cannot be starved by continuously arriving checkpoint updates: one pending journal
+is published before its coalesced latest successor. Deletion errors are retried
+even while dynamics is quiet, with bounded final retries. Cleanup-only failures
+leave scientific success intact and are recorded in `extra.checkpoint_retention`,
+the parent warning summary and `caddforge logs`. Missing required scientific files
+still fail persistence and retain recovery evidence. Older runs are migrated after
+successful resume validation; completed child jobs reused without execution are
+left unchanged. This source change requires matching updated core and MD workers.
+
+With `export_results: true`, only the parent exports when it finishes. Its existing
+named export directory contains combined `gamd/` results and separate `pilot/`,
+`replica_0/`, etc. subdirectories with each child's results and logs. The export
+includes diagnostics from failed children; `export_index.json` identifies each
+component. Canonical records keep their original provenance paths. Copies are verified
+without preserving filesystem metadata. Interrupted exports retry into the same
+reserved directory; the run's `results_export.json` records whether copying completed.
+Refreshing an export removes only obsolete, unmodified files recorded in its inventory,
+so expired checkpoints do not accumulate there. User files and old standalone export
+directories are preserved. Explicit manual child export remains available.
+
 The parent also contains `topology.pdb`, `topology.prmtop`, `trajectory.xtc` and
 `trajectory_manifest.csv`. The trajectory contains **all saved production frames from
 all replicas**, streamed in replica-manifest order. It excludes preparation and
@@ -1373,6 +1415,31 @@ blocks automatic resubmission until execution is reconciled through core's
 confirm a handle or absence; a failed query does not establish absence. Failed attempt results are archived before resubmission.
 Uncommitted orphan chunks are ignored. Outputs are never silently overwritten
 by a new job.
+
+To continue a crashed run, create `resume.yaml` from the original YAML
+configuration (or convert the saved **parent** `config.json` to YAML), keep the
+original scientific settings and inputs, and set:
+
+```yaml
+run_directory: /absolute/path/to/original/parent-run
+resume: true
+```
+
+Then submit it through the same interface:
+
+```bash
+caddforge run md gamd --config resume.yaml
+caddforge status ORIGINAL_PARENT_JOB_ID
+caddforge logs ORIGINAL_PARENT_JOB_ID --follow
+```
+
+The original parent/child identities and persisted seed streams are reused;
+unfinished children load their latest committed native checkpoints. Supply the
+parent directory, not `replica_0/` or a `.chk` filename, and keep the entire run
+directory, including preparation files, journals and scientific chunks. A GUI
+**Restart** creates a fresh run; it does not continue this existing checkpoint
+history. There is no automatic fallback to an older checkpoint if the latest
+committed checkpoint is corrupt or incompatible: validation fails explicitly.
 
 On Slurm, all preparation, dynamics and analysis execute in the scratch directory
 provided by core's `RuntimeContext` (the backend-selected `SLURM_TMPDIR`). Required
@@ -1505,3 +1572,19 @@ interfaces are not exposed wholesale. Cite
 [Miao, Feher and McCammon (2015)](https://doi.org/10.1021/acs.jctc.5b00436)
 for GaMD and [Copeland et al. (2022)](https://doi.org/10.1021/acs.jpcb.2c03765)
 for the OpenMM implementation, along with the force-field and preparation methods.
+
+## Unreleased GUI workbench
+
+The unreleased workbench exposes OpenBPMD through the shared Inputs, Method, Compute and Review flow. Results retain the recorded score metrics and existing analysis plots, with common job monitoring and logs. Missing score measurements are omitted from canonical metrics rather than written as non-finite JSON numbers.
+
+These are coordinated source changes, not a new published release. See the
+[GUI walkthrough](../gui/walkthrough.md) and [tool authoring contract](../gui/plugin-authoring.md).
+
+### Shared monitoring in current source
+
+The GUI-exposed workflows use common activity events, canonical stage snapshots and
+live engine log discovery, also available with `caddforge logs JOB_ID --follow`.
+Use `--registry-path` to select the GUI's registry when it differs from the default.
+Measured percentages/ETAs describe the current stage; unknown engine work remains
+indeterminate. Parent/replica/edge counts do not imply a scientific percentage. See
+the [tool authoring contract](../gui/plugin-authoring.md#mandatory-logging-and-progress-reporting).
