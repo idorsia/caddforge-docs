@@ -9,6 +9,13 @@ Package: `caddforge-gui`
 The GUI package provides a FastAPI server, REST/SSE API, static frontend assets, and a plugin GUI
 extension runtime.
 
+!!! note "Unreleased scientific workbench"
+    Current source adds a redesigned shared job builder and results workspace across
+    core, GUI, docking, MD and FEP. These coordinated changes are not part of the
+    published version named above. The workbench uses complete model schemas, shared
+    local/Slurm settings, retained drafts and explicit pose/receptor manifests. See
+    the [walkthrough](walkthrough.md) and [authoring contract](plugin-authoring.md).
+
 ## Launch the GUI
 
 CLI:
@@ -84,3 +91,39 @@ Shared backend helpers live in:
 ```text
 caddforge_gui.plugin_runtime
 ```
+
+## Bundled molecular viewer licences
+
+The new workbench embeds Mol* 5.11.0 locally, including its MIT licence and bundled
+notices. The legacy viewer helper now uses the same local assets. React's MIT licence
+also ships with the frontend. Preserve `caddforge_gui/static/THIRD_PARTY_LICENSES`
+when redistributing a wheel or source archive; frontend builds do not require a CDN.
+
+## Standard worker reporting (unreleased source)
+
+All six workbench tools now use common worker activity and canonical stage snapshots.
+GaMD is aligned with the same contract without adding it to the GUI catalog.
+Measured work gets a current-stage percentage and ETA; opaque engine work shows its
+stage, live output, heartbeat and an explicit unavailable ETA. Replica/edge/job counts
+remain separate from scientific stage percentages. Heartbeats do not claim advancement.
+
+Use the same registry as the GUI when inspecting work from the CLI:
+
+```bash
+caddforge logs JOB_ID
+caddforge logs JOB_ID --follow
+caddforge logs JOB_ID --registry-path /path/to/job_registry.sqlite --follow
+```
+
+The common source list includes `worker.log`, stdout/stderr, declared engine logs and
+child jobs. Following a submitted campaign continues while children run and does not
+execute scientific aggregation. Progress refresh is independent of backend status
+changes. Stale snapshots lose their ETA, and cancellation does not leave replica/edge
+units presented as live workers.
+
+Runtime settings are `progress_update_interval_seconds: 5`,
+`heartbeat_interval_seconds: 30` and `log_sync_interval_seconds: 30`; explicit existing
+tool settings remain effective. Scratch data is synchronized resiliently and old
+progress/activity/declared engine logs are retained with execution attempts. OpenFE
+edges use the ordinary callable worker lifecycle and live log copy-back. Detailed
+OpenFE iteration estimates are intentionally unavailable without validated counters.

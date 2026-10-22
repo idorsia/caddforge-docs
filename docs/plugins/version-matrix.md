@@ -155,3 +155,25 @@ Docs **0.3.1** is tagged locally, and bundle **0.24.0** remains the associated
 [next release target](#next-release-targets). The published bundle pins above
 remain unchanged pending tested component releases. See the [GaMD guide](md.md#gamd-unreleased) for runtime dependencies,
 scientific qualification limits and the pinned MIT integrator attribution.
+
+## Unreleased GUI workbench compatibility
+
+The approved GUI redesign is current source work after the tags listed above. No new
+release tag, remote push or package-index publication was performed for this work.
+The development dependency floors are `caddforge-core>=0.23.1.dev0` for the GUI and the modified docking, MD and FEP
+source workflows, and
+`caddforge-gui>=0.6.1.dev0` for the docking, MD and FEP GUI extras. These identify the
+coordinated source builds; they are not claims of published releases. The earlier
+core `v0.23.0` source tag does not include the version 2 GUI metadata contracts.
+
+Install these current source checkouts together when testing the workbench. Published
+bundle pins remain unchanged; choose and test released component pins before a future
+bundle publication. Release core before GUI, followed by the plugins that expose the
+new workbench contracts. The locally bundled molecular viewer is Mol* 5.11.0, with its
+MIT licence and bundled upstream notices included in the GUI distribution.
+
+The same coordinated unreleased sources now include standardized worker logging and
+progress for all six exposed tools, plus GaMD reporting alignment. They add inherited
+reporting settings, version 2 stage snapshots, shared CLI/GUI engine-log discovery
+and callable RBFE edge workers. These additions require matching current core and
+plugin source builds; no additional version/tag or package-index release is claimed.
