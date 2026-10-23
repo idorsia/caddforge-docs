@@ -15,6 +15,20 @@ Install optional GUI support with:
 python -m pip install "caddforge-docking[gui]"
 ```
 
+## Optional receptor preparation in the workbench
+
+With the coordinated unreleased workbench and `caddforge-md` installed, GNINA,
+UniDock and iDockYa offer optional **Fix Structure** preparation for a rigid PDB
+receptor. Enable it in Inputs, review the repair chemistry and force fields, and
+submit the reviewed preparation → docking workflow. It defaults to off. Preparation
+inherits the full docking compute profile; Compute allows an explicit separate
+profile. The repaired receptor goes through the existing native docking conversion;
+ligand chemistry and docking parameters are unchanged. Flexible receptors and
+non-PDB inputs keep their existing setup and cannot enable this preparation option.
+If the provider is absent, docking remains usable and the option explains how to
+install it. Standalone Fix Structure results also offer reviewable docking drafts.
+
+
 ## Requirements and example status
 
 The [example library](../examples/index.md) provides downloadable configuration
