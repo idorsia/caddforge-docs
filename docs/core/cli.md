@@ -156,7 +156,8 @@ A failed copy does not suppress other replicas. Family completion requires every
 expected component; committed result/attempt evidence overrides stale child metadata.
 Permission, missing-input, quota and ownership conflicts require attention. Foreign or
 user-modified files are preserved. Export retries never restart scientific work.
-New GUI tools use the common authenticated export API and Result export panel.
+GUI tools use the common authenticated export API. The manual export card is
+currently hidden; automatic exports and background recovery remain available.
 Core `plan_retirement`/`retire_artifacts` provide reusable, checksummed replacement
 commits and optional cleanup; controller maintenance retries pending retirement.
 Allocated workers use durable files without accessing the SQLite registry.

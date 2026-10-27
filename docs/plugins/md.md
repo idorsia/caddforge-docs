@@ -1604,8 +1604,9 @@ pending components, errors and the next retry. Transient failures get five immed
 passes (1, 2, 4, 8 second delays), then the running GUI's shared maintenance worker
 retries in the background (30 seconds to five minutes). Permission/ownership/quota
 errors need attention. `caddforge export JOB_ID --status` only reads state;
-`caddforge export JOB_ID` retries the same destination. The GUI's common Result export
-panel offers status and retry without rerunning science. Older partial exports are
+`caddforge export JOB_ID` retries the same destination without rerunning science.
+The manual GUI export card is currently hidden; automatic exports and background
+recovery remain available. Older partial exports are
 adopted automatically. Unknown child state keeps family export incomplete.
 Refreshing an export removes only obsolete, unmodified files recorded in its inventory,
 so expired checkpoints do not accumulate there. User files and old standalone export

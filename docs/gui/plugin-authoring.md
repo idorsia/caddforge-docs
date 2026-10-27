@@ -219,6 +219,15 @@ shared submission helper persists the final config. It must not submit jobs itse
 `config_preparer(data, state_root=...)` is an optional deterministic normalization hook;
 it runs during validation and must not perform expensive science or submit work.
 
+Source relationships are tool-authored provenance, independent of execution-graph
+ownership. Submission must merge native `source_job_ids` with explicit browser-draft
+source IDs, preserving both. A provenance link alone must not trigger copying large
+scientific inputs; independent input retention is an explicit draft operation.
+Prepared workflow results include analyses linked to their verified primary calculation
+stage. Bounded controller maintenance can restore missing terminal source links from
+explicit recorded `source_job_ids` and per-source `source_job_id` declarations, without
+editing scientific configurations/results or inferring IDs from paths.
+
 ## Results and molecular scenes
 
 Static structure results use the shared molecular viewer, loaded on explicit request.
@@ -385,8 +394,10 @@ indexes pending work, retries transient storage failures and continues other fil
 when one component fails. Slurm workers must not access SQLite. Unknown child state
 keeps a family export incomplete; committed results and execution attempts take
 precedence over stale metadata. Preserve foreign or modified destination files.
-The common job export API/panel and `caddforge export ID --status` expose publication
+The common job export API and `caddforge export ID --status` expose publication
 state independently of calculation status; retrying export never restarts science.
+The manual export card is currently hidden in the workbench. Keep shared export
+services and automatic/background recovery available; do not add per-tool export buttons.
 
 Plugins replacing large artifacts must declare versioned coordinate/artifact sources,
 precision and exact sample mappings. Verify replacements against original scientific
