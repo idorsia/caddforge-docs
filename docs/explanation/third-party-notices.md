@@ -167,3 +167,14 @@ retained files and corrections to imports, units, first-step thermostat coeffici
 energy-update ordering, safe denominators, boost truncation, calibration statistics
 and per-step monotonicity tracking. See [Copeland et al. (2022)](https://doi.org/10.1021/acs.jpcb.2c03765)
 and the [GaMD guide](../plugins/md.md#gamd-unreleased). No PyReweighting source is redistributed.
+
+## OpenFE ABFE reference settings
+
+The unreleased FEP settings editor includes a fallback catalogue generated from
+OpenFE 1.9.1 and GUFE 1.8.0 model metadata, with CADDForge defaults and presentation
+labels. These projects are copyright © 2022 OpenFreeEnergy and licensed under MIT.
+The catalogue contains metadata rather than executable engine code. Installed
+OpenFE models take precedence when available. The FEP wheel retains both licence
+texts alongside the reference catalogue; documentation copies are available here:
+[OpenFE licence](../assets/licenses/openfe-LICENSE.txt) and
+[GUFE licence](../assets/licenses/gufe-LICENSE.txt).
