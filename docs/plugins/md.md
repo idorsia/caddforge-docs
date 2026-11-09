@@ -964,6 +964,51 @@ tests skip with an explicit reason when no usable GPU platform exists.
 
 ## `openbpmd`
 
+### Unreleased coordinate and scoring correctness correction
+
+The bundled implementation preserves continuous solute coordinates through
+minimization, equilibration and production. DCD output explicitly disables
+molecule-wise periodic wrapping and is never re-imaged or overwritten after
+production. Coordinates may lie outside the primary unit cell; this is valid.
+Preparation continues to preserve the supplied coordinate origin. Moving the
+ligand to the nearest protein image on every saved frame would hide dissociation
+and is deliberately avoided.
+
+The metadynamics CV remains a joint, unweighted RMSD fit of ligand heavy atoms and
+protein backbone anchors within 10 Å of the protein centre of mass. PoseScore is
+ligand heavy-atom RMSD in Å after fitting protein N/CA/C/O to the first saved
+production frame. These are different observables. ContactScore selects native
+heavy-atom pairs within 3.5 Å in that frame, counts pairs no farther apart than
+their individual reference distances using periodic distances, normalizes by the
+native early-window average, and caps at one. A zero early average retains the
+unnormalized fraction. Heavy atoms are selected by element, not atom-name patterns.
+Supported protein protonation variants retain their identities.
+
+Scores omit the reference frame. Final means use the last rounded fifth of scored
+frames; SD is the population SD pooled over frames and replicas. All configured
+replicas must have matching timelines. With standard production settings, scored
+times are 0.2–10 ns and the final 20 frames are retained. Engine step mappings,
+units, atom selections, native-contact counts, source/reference checksums and CV
+agreement diagnostics accompany each replica in `scoring_manifest.json` and the
+runtime summary. The shared policy identifier is `openbpmd-continuous-native-1`.
+
+Before scores are accepted, the saved trajectory must reproduce the engine's
+joint CV at the same integration steps (2e-4 nm absolute plus 2e-4 relative
+precision tolerance). Empty contact sets, invalid cells, split initial site images,
+non-finite values and incomplete replicas fail explicitly. Large RMSD with retained
+contacts alone is not a universal error criterion. Existing or partial native
+outputs without compatible checksummed provenance are rejected: start a new run.
+Custom `openbpmd_script_path` overrides remain supported and are explicitly marked
+`scientific_validation: unverified`; bundled validated results are `verified`.
+
+These corrections apply to future runs. Correcting old trajectory analysis cannot
+retroactively establish that its metadynamics bias was correct. No automatic
+rescoring or migration is provided. See the vendored modification notice and
+packaged OpenBPMD MIT licence. Native CUDA validation uses generated fixtures;
+a missing CUDA runtime must be reported as pending external validation.
+
+
+
 Runs OpenBPMD preprocessing, simulations, and averaged multi-replica analysis.
 
 CLI:

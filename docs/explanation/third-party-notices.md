@@ -178,3 +178,8 @@ OpenFE models take precedence when available. The FEP wheel retains both licence
 texts alongside the reference catalogue; documentation copies are available here:
 [OpenFE licence](../assets/licenses/openfe-LICENSE.txt) and
 [GUFE licence](../assets/licenses/gufe-LICENSE.txt).
+
+The unreleased OpenBPMD coordinate/scoring correction is a local adaptation. Its
+vendored NOTICE records continuous-coordinate output, native score definitions,
+selection corrections and validation provenance. The upstream MIT copyright,
+permission and disclaimer are retained in source and built distributions.
