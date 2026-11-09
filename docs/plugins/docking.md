@@ -2,9 +2,9 @@
 
 Package: `caddforge-docking`
 
-!!! info "Public source tag"
-    This page describes `caddforge-docking` `0.7.0`, tagged as `v0.7.0`.
-    Published on PyPI; see the [version matrix](version-matrix.md).
+!!! info "Version 0.8.0"
+    This page describes `caddforge-docking==0.8.0` with core 0.24.0 and GUI 0.7.0.
+    See the [version matrix](version-matrix.md).
 
 The docking plugin provides docking and rescoring workflows through the standard CADDForge
 workflow/job interface.
@@ -17,7 +17,7 @@ python -m pip install "caddforge-docking[gui]"
 
 ## Optional receptor preparation in the workbench
 
-With the coordinated unreleased workbench and `caddforge-md` installed, GNINA,
+With the workbench and `caddforge-md` installed, GNINA,
 UniDock and iDockYa offer optional **Fix Structure** preparation for a rigid PDB
 receptor. Enable it in Inputs, review the repair chemistry and force fields, and
 submit the reviewed preparation → docking workflow. It defaults to off. Preparation
@@ -225,11 +225,11 @@ unpublished after the final retry.
 Declared receptor, ligand, and reference inputs may use a trailing `.gz`; CADDForge expands
 them in runtime scratch. UniDock indexes can reference `.sdf.gz` ligands.
 
-## Unreleased GUI workbench
+## GUI workbench
 
-The unreleased workbench publishes a common `pose_manifest_csv` artifact for GNINA, UniDock and iDockYa. Batched UniDock output records producer-known ligand IDs before merging, so duplicate display names and sanitized filenames never determine identity. Pose-level scores remain attached to their exact SDF record; flexible receptors require a per-pose match. GUI views use the shared host builder and molecular viewer.
+The workbench publishes a common `pose_manifest_csv` artifact for GNINA, UniDock and iDockYa. Batched UniDock output records producer-known ligand IDs before merging, so duplicate display names and sanitized filenames never determine identity. Pose-level scores remain attached to their exact SDF record; flexible receptors require a per-pose match. GUI views use the shared host builder and molecular viewer.
 
-These are coordinated source changes, not a new published release. See the
+See the
 [GUI walkthrough](../gui/walkthrough.md) and [tool authoring contract](../gui/plugin-authoring.md).
 
 ### Shared monitoring in current source

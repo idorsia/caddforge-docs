@@ -2,9 +2,9 @@
 
 Package: `caddforge-descriptors`
 
-!!! info "Public source tag"
-    This page describes `caddforge-descriptors` `0.11.0`, tagged as `v0.11.0`.
-    Published on PyPI; see the [version matrix](version-matrix.md).
+!!! info "Version 0.12.0"
+    This page describes `caddforge-descriptors==0.12.0` with core 0.24.0 and GUI 0.7.0.
+    See the [version matrix](version-matrix.md).
 
 The descriptors plugin provides molecular descriptor, conformer, shape/pharmacophore similarity,
 and clustering workflows.
@@ -191,10 +191,10 @@ Outputs to inspect: `results/results.json`, `results/scores.csv`,
 `results/result_record.json`.
 
 
-### PheSA workbench and progress (unreleased)
+### PheSA workbench and progress
 
-Install the coordinated current core, GUI and descriptors source builds together
-(`caddforge-descriptors[gui]`); update allocated worker environments as well. The
+Install `caddforge-descriptors[gui]==0.12.0` with core 0.24.0 and GUI 0.7.0;
+update allocated worker environments as well. The
 workbench exposes reference SMILES/SDF/encoded descriptors and candidate inline
 SMILES, SMILES files or SDF files through the standard setup and compute controls.
 Existing running jobs do not gain instrumentation retrospectively.

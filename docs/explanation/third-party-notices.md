@@ -157,7 +157,7 @@ When changing the theme, frontend dependencies, or embedded assets, review and
 update these notices and full texts against the actual generated distribution.
 Preserve embedded upstream comments when rebuilding JavaScript and CSS.
 
-## GaMD integrator in the unreleased MD source
+## GaMD integrator in MD 0.15.0
 
 The GaMD tool vendors the MIT-licensed scientific integrator subset from
 [MiaoLab20/gamd-openmm, commit fb738c9037a48800ddba726657db3a19e394ebad](https://github.com/MiaoLab20/gamd-openmm/tree/fb738c9037a48800ddba726657db3a19e394ebad).
@@ -166,11 +166,11 @@ is included here and in MD wheel/sdist artifacts. The vendored NOTICE records
 retained files and corrections to imports, units, first-step thermostat coefficients,
 energy-update ordering, safe denominators, boost truncation, calibration statistics
 and per-step monotonicity tracking. See [Copeland et al. (2022)](https://doi.org/10.1021/acs.jpcb.2c03765)
-and the [GaMD guide](../plugins/md.md#gamd-unreleased). No PyReweighting source is redistributed.
+and the [GaMD guide](../plugins/md.md#gamd). No PyReweighting source is redistributed.
 
 ## OpenFE ABFE reference settings
 
-The unreleased FEP settings editor includes a fallback catalogue generated from
+The FEP 0.8.0 settings editor includes a fallback catalogue generated from
 OpenFE 1.9.1 and GUFE 1.8.0 model metadata, with CADDForge defaults and presentation
 labels. These projects are copyright © 2022 OpenFreeEnergy and licensed under MIT.
 The catalogue contains metadata rather than executable engine code. Installed
@@ -179,7 +179,7 @@ texts alongside the reference catalogue; documentation copies are available here
 [OpenFE licence](../assets/licenses/openfe-LICENSE.txt) and
 [GUFE licence](../assets/licenses/gufe-LICENSE.txt).
 
-The unreleased OpenBPMD coordinate/scoring correction is a local adaptation. Its
+The MD 0.15.0 OpenBPMD coordinate/scoring correction is a local adaptation. Its
 vendored NOTICE records continuous-coordinate output, native score definitions,
 selection corrections and validation provenance. The upstream MIT copyright,
 permission and disclaimer are retained in source and built distributions.

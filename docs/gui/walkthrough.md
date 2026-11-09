@@ -1,7 +1,7 @@
 # Scientific workbench walkthrough
 
-This walkthrough covers the unreleased redesigned workbench in the current coordinated
-core, GUI, docking, MD and FEP source checkouts. Published GUI 0.6.0 has the earlier UI.
+This walkthrough covers GUI 0.7.0 and the core, descriptors, docking, MD and FEP
+versions included in bundle 0.25.0.
 
 ## Start a calculation
 
@@ -91,10 +91,10 @@ toggles light/dark mode, and the molecular viewer follows immediately, including
 canvas, controls and measurement panels. **Settings** manages browser compute profiles and
 an optional session API token. For tool integration, use the [authoring contract](plugin-authoring.md).
 
-## Standard worker reporting (unreleased source)
+## Standard worker reporting
 
-All six workbench tools now use common worker activity and canonical stage snapshots.
-GaMD is aligned with the same contract without adding it to the GUI catalog.
+Workbench tools use common worker activity and canonical stage snapshots, including
+PheSA, docking, OpenFE, plain MD, GaMD, structure preparation and trajectory analysis.
 Measured work gets a current-stage percentage and ETA; opaque engine work shows its
 stage, live output, heartbeat and an explicit unavailable ETA. Replica/edge/job counts
 remain separate from scientific stage percentages. Heartbeats do not claim advancement.

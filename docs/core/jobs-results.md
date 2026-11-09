@@ -43,7 +43,7 @@ Composite and repeat workflows record parent-child relationships. Released repea
 parents may be refreshed through their children and publish `replicas_manifest.json`
 plus aggregate completion metrics once all children become terminal.
 
-In the locally tagged core `0.23.0`, dependent workflows use registered task graphs with
+In core `0.24.0`, dependent workflows use registered task graphs with
 an explicitly scheduled terminal reducer. Slurm submits nodes with native
 dependencies; local execution can use one detached coordinator. Status refresh
 reconciles execution evidence without running scientific analysis. Resume verifies
@@ -55,8 +55,7 @@ paths rather than assuming one manifest filename for every tool.
 Monitor the parent with `caddforge logs <parent-job-id> -f` to combine its declared
 child stdout/stderr. Workers use backend scratch, core log synchronization and
 retrying artifact publication; unresolved final copy-back retains recovery data
-instead of reporting success. The [version matrix](../plugins/version-matrix.md#next-release-targets)
-distinguishes these source APIs from published core `0.22.0`.
+instead of reporting success. See the [version matrix](../plugins/version-matrix.md#component-versions) for compatible components.
 
 ## Loading results
 

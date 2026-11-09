@@ -2,12 +2,9 @@
 
 Package: `caddforge-md`
 
-!!! info "Public source tag"
-    Released MD `0.13.0`, tagged `v0.13.0`, is published on PyPI. This source
-    page also covers MD `0.14.0` with core `0.23.0`, identified by annotated
-    local tags `v0.14.0` and `v0.23.0`. They have not been pushed or published
-    by this work. See the [version matrix](version-matrix.md) for source and
-    published versions.
+!!! info "Version 0.15.0"
+    This page describes `caddforge-md==0.15.0` with core 0.24.0, GUI 0.7.0,
+    descriptors 0.12.0 and docking 0.8.0. See the [version matrix](version-matrix.md).
 
 The MD plugin provides molecular dynamics preparation, simulation, and analysis workflows.
 
@@ -23,7 +20,7 @@ validation does not establish scientific validity or engine availability. See th
 
 ### Workbench repair and optional preparation
 
-The coordinated, unreleased workbench source exposes **Fix Structure** as a standalone
+The workbench exposes **Fix Structure** as a standalone
 tool. Inputs selects the exact PDB; Method makes protein protonation/pH, independent
 terminal treatment and required OpenMM force fields explicit. Advanced controls keep
 the native normalization, membrane and validation policies available. Repair adds
@@ -53,7 +50,7 @@ Required missing, malformed or mismatched records fail preparation and retain re
 evidence. Publication verifies the persistent copies before exposing result paths.
 Standalone repairs without recognized protein do not fabricate protein records;
 automatic MD preparation still requires the pair and reports why it is unavailable.
-These artifact-contract checks are coordinated unreleased source changes.
+These artifact-contract checks are included in MD 0.15.0.
 
 Checkpoint or prebuilt Amber starts, existing chemistry records/mappings and conflicting
 hydrogen/custom-script settings disable automatic repair with an explanation. No
@@ -490,13 +487,13 @@ The standardized result exposes `prepared_structure`, `minimized_structure`, `tr
 
 Set `repeats` above one to submit independent simulations with distinct reproducible seeds. The
 parent records child IDs and publishes `replicas_manifest.json` with aggregate completion metrics
-when every child reaches a terminal state. In the locally tagged MD 0.14.0 source, repeats use
+when every child reaches a terminal state. In MD 0.15.0, repeats use
 core's shared execution graph: Slurm submits all repeat children and an `afterany` finalizer
 without waiting between submissions; local execution runs children serially and can detach
 one coordinator with `local_async=True`. Status queries do not trigger finalization for these
 new jobs. Released repeat-parent records remain readable.
 
-In current unreleased source, plain MD uses the shared GUI setup and compute profiles.
+Plain MD uses the shared GUI setup and compute profiles.
 Solvation/prepared and membrane settings appear conditionally while retaining their
 values. Production progress and stage-local ETA observe native OpenMM state/checkpoint
 callbacks without changing reporter schedules, integration calls, seeds or forces.
@@ -542,7 +539,7 @@ barostat_frequency: 25
 
 ## `trajectory-analysis`
 
-This reusable tool is part of the coordinated **unreleased source changes**. It analyzes
+This tool analyzes
 explicit topology/trajectory pairs from plain MD or other compatible producers. It is
 available in the GUI catalog and through the CLI/Python API; it does not change a source
 simulation or its status. From a completed plain-MD result, choose **Analyze trajectory**
@@ -563,7 +560,6 @@ sources:
     topology_path: runs/example/results/output/topology.json
     trajectory_path: runs/example/results/output/traj.xtc
     trajectory_format: xtc
-coordinate_storage: trajectory
     state_data_path: runs/example/results/output/state-data.csv
     source_job_id: null
     frame_time_segments: []
@@ -964,7 +960,7 @@ tests skip with an explicit reason when no usable GPU platform exists.
 
 ## `openbpmd`
 
-### Unreleased coordinate and scoring correctness correction
+### Coordinate and scoring correctness correction
 
 The bundled implementation preserves continuous solute coordinates through
 minimization, equilibration and production. DCD output explicitly disables
@@ -1072,7 +1068,7 @@ cadence set by `progress_update_interval_seconds` and scratch publication set by
 worker heartbeats continue. Blocking equilibration and scoring remain explicitly
 indeterminate. Dynamics, trajectories, native CSV/bias writes and scoring are unchanged.
 Install matching updated core and MD workers; existing processes keep their original
-reporting behavior. This is a coordinated source change, not a published release.
+reporting behavior.
 
 ## `grand`
 
@@ -1262,6 +1258,11 @@ paths. Plain inputs retain their existing behavior.
 
 ## `inducia`
 
+Inherited worker reporting uses `progress_update_interval_seconds` (5 seconds),
+`heartbeat_interval_seconds` (30 seconds) and `log_sync_interval_seconds`
+(30 seconds). These settings remain separate from the method-specific `progress`
+mapping and are included in the complete configuration examples.
+
 Inducia is a composite induced-fit docking and pose-stability workflow built from PheSA, GNINA,
 GRAND, and OpenBPMD. One job accepts one three-dimensional query ligand; use pipeline scatter for a
 multi-record query library.
@@ -1338,23 +1339,20 @@ Primary outputs are `best_complex`, `best_protein`, `best_ligand`, `ranking_tabl
 manifest retains PheSA scores, cluster membership, flexible residues, all child jobs and statuses,
 CNNscore shortlist rank, GRAND/OpenBPMD artifacts, CompScore, and failure provenance.
 
-The current MD source, including Inducia, requires `caddforge-core>=0.23.0`,
-`caddforge-descriptors>=0.8.0`, and
-`caddforge-docking>=0.3.0`, plus the external scientific runtimes required by PheSA, GNINA, GRAND,
+MD 0.15.0, including Inducia, requires `caddforge-core>=0.24.0`,
+`caddforge-descriptors>=0.12.0`, and
+`caddforge-docking>=0.8.0`, plus the external scientific runtimes required by PheSA, GNINA, GRAND,
 OpenMM, AmberTools, and OpenBPMD.
 
-## `gamd` (unreleased)
+## `gamd`
 
 `md/gamd` prepares solvated proteins and ordinary noncovalent protein–ligand
 complexes, runs independent GaMD replicas, and analyzes production samples.
-This feature is in MD **0.14.0** with core **0.23.0**. Annotated local tags
-`v0.14.0` and `v0.23.0` identify the source releases; neither has been pushed or
-published by this work. Install matching tagged source wheels together; the
-published bundle retains its existing component pins.
+GaMD is included in MD **0.15.0** with core **0.24.0** and bundle **0.25.0**.
 
 ### Installation and inputs
 
-Install `caddforge-md[gamd]` from the matching source/wheel and provide AmberTools
+Install `caddforge-md[gamd]==0.15.0` and provide AmberTools
 (`tleap`, and for ligands `antechamber`, `parmchk2`, `sqm`) on the worker PATH.
 OpenMM 8.2–8.x, ParmEd, RDKit, MDTraj, NumPy, SciPy and Matplotlib are used.
 CUDA requires a compatible OpenMM installation and driver. `platform: CUDA`
@@ -1389,8 +1387,8 @@ scientist to know how those parameters were generated.
 ### GaMD workbench setup, monitoring and analysis
 
 The workbench exposes **GaMD** (`md/gamd`) and the independent **GaMD analysis**
-(`md/gamd-analysis`) tool. These are coordinated unreleased core/MD/GUI source
-changes; use matching controller and worker installations. Existing CLI/Python
+(`md/gamd-analysis`) tool. Use core 0.24.0, MD 0.15.0 and GUI 0.7.0 in matching
+controller and worker installations. Existing CLI/Python
 `md/gamd` configurations, including `mode: analyze`, remain supported.
 
 Choose Protein or Protein–ligand complex in Inputs. Complexes require an
@@ -1658,7 +1656,7 @@ leave scientific success intact and are recorded in `extra.checkpoint_retention`
 the parent warning summary and `caddforge logs`. Missing required scientific files
 still fail persistence and retain recovery evidence. Older runs are migrated after
 successful resume validation; completed child jobs reused without execution are
-left unchanged. This source change requires matching updated core and MD workers.
+left unchanged. This reporting capability requires matching updated core and MD workers.
 
 With `export_results: true`, only the parent exports when it finishes. Its existing
 named export directory contains combined `gamd/` results and separate `pilot/`,
@@ -1885,11 +1883,11 @@ interfaces are not exposed wholesale. Cite
 for GaMD and [Copeland et al. (2022)](https://doi.org/10.1021/acs.jpcb.2c03765)
 for the OpenMM implementation, along with the force-field and preparation methods.
 
-## Unreleased GUI workbench
+## GUI workbench
 
-The unreleased workbench exposes OpenBPMD, plain MD and reusable trajectory analysis through the shared Inputs, Method, Compute and Review flow. Results retain the recorded score metrics and existing analysis plots, with common job monitoring and logs. Missing score measurements are omitted from canonical metrics rather than written as non-finite JSON numbers.
+The workbench exposes OpenBPMD, plain MD and reusable trajectory analysis through the shared Inputs, Method, Compute and Review flow. Results retain the recorded score metrics and existing analysis plots, with common job monitoring and logs. Missing score measurements are omitted from canonical metrics rather than written as non-finite JSON numbers.
 
-These are coordinated source changes, not a new published release. See the
+See the
 [GUI walkthrough](../gui/walkthrough.md) and [tool authoring contract](../gui/plugin-authoring.md).
 
 ### Shared monitoring in current source

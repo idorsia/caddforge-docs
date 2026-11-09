@@ -2,25 +2,17 @@
 
 Central documentation site for the CADDForge toolbox.
 
-These sources describe the reviewed public snapshots in the
-[version matrix](docs/plugins/version-matrix.md). Documentation release `0.3.0`
-is identified by source tag `v0.3.0` and is published on PyPI.
-Release tags identify source revisions; package-index publication is separate.
-See the [release notes](docs/development/release-notes.md) for the packaged changes.
-
-The source refresh has annotated local tag **v0.3.1**, alongside core **v0.23.0**
-and MD **v0.14.0**. These tags have not been pushed or published by this work;
-bundle **v0.24.0** remains planned. See the
-[source tags and next release targets](docs/plugins/version-matrix.md#next-release-targets).
+Documentation **0.4.0** describes bundle **0.25.0** and its compatible core,
+GUI and scientific plugins. See the [version matrix](docs/plugins/version-matrix.md)
+and [release notes](docs/development/release-notes.md).
 
 ## View installed documentation
 
-Bundle `0.23.1`, tagged `v0.23.1`, includes `caddforge-docs==0.3.0` automatically;
-the bundle is published on PyPI. For core-only or selective installations,
-install the published documentation package into the same environment:
+Bundle 0.25.0 installs `caddforge-docs==0.4.0` automatically. For a selective
+installation, add the documentation package in the same environment:
 
 ```bash
-python -m pip install caddforge-docs
+python -m pip install caddforge-docs==0.4.0
 caddforge docs
 ```
 

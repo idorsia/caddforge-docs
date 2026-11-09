@@ -15,7 +15,7 @@ pages.
 | --- | --- |
 | Docking | `unidock`, `idockya`, `gnina` |
 | Descriptors | `ani-psa`, `phesa`, `ani-conformers`, `cluster-molecules` |
-| MD | [`fix-structure`](md.md#fix-structure), `center-and-align`, `extract-frames`, `cluster-representative`, `plain-md`, [`minimize`](md.md#minimize), `openbpmd`, `grand`, `inducia` |
+| MD | [`fix-structure`](md.md#fix-structure), `center-and-align`, `extract-frames`, `cluster-representative`, `plain-md`, `trajectory-analysis`, `gamd`, `gamd-analysis`, [`minimize`](md.md#minimize), `openbpmd`, `grand`, `inducia` |
 | FEP | `openfe-abfe`, `openfe-rbfe-septop` |
 | QM | `transfer-free-energy` |
 | ML | `simple-gp`, `pca`, `model-zoo`, `model-factory`, `explore-classifier` |

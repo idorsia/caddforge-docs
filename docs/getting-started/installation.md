@@ -30,7 +30,7 @@ conda activate caddforge
 conda install -c conda-forge openfe openff-toolkit rdkit pdbfixer openmm
 
 # Install published CADDForge components after the conda environment is complete.
-python -m pip install caddforge-core==0.22.0 caddforge-fep==0.7.0
+python -m pip install caddforge-core==0.24.0 caddforge-fep==0.8.0
 ```
 
 Installing conda packages after pip packages have already populated the environment can replace or
@@ -42,91 +42,59 @@ For Slurm jobs, the compute node also needs access to this environment. See the
 
 ## Install CADDForge packages
 
-Bundle `0.23.1`, tagged `v0.23.1`, is published on
-[PyPI](https://pypi.org/project/caddforge/0.23.1/) and pins the public components,
-including docs `0.3.0`. This command installs the complete released toolbox, including
-GUI integrations, MD minimization, ML UI dependencies, and installed documentation:
+Bundle **0.25.0** installs the complete toolbox with GUI integrations, MD minimization
+and GaMD, ML UI dependencies and docs 0.4.0:
 
 ```bash
-python -m pip install caddforge
+python -m pip install caddforge==0.25.0
+python -m pip check
+caddforge list-tools
+caddforge docs
 ```
 
-The metadata-only `caddforge` bundle installs no modules or commands itself.
-Bundle `0.23.1` pins core `0.22.0`, data science `0.5.0`, descriptors `0.11.0`,
-docking `0.7.0`, FEP `0.7.0`, GUI `0.6.0`, MD `0.13.0`, ML `0.4.0`, QM `0.3.0`,
-and docs `0.3.0`. These component versions are tagged and published on PyPI.
-Documentation authoring and test extras are excluded from the runtime bundle.
+The metadata-only bundle owns no modules or commands. It pins core 0.24.0,
+GUI 0.7.0, descriptors 0.12.0, docking 0.8.0, MD 0.15.0, FEP 0.8.0,
+docs 0.4.0, data science 0.5.0, ML 0.4.0 and QM 0.3.0.
+Documentation authoring and test extras remain outside runtime installations.
 
 For core alone or selected plugins:
 
 ```bash
-python -m pip install caddforge-core==0.22.0
+python -m pip install caddforge-core==0.24.0
 python -m pip install caddforge-qm==0.3.0
 ```
 
-Plugins depend directly on `caddforge-core` and install it automatically. Python imports
-remain `caddforge` and CLI commands remain `caddforge ...`.
+Plugins depend directly on `caddforge-core`; Python imports remain `caddforge`.
+The [version matrix](../plugins/version-matrix.md) lists compatible components.
+The bundle and components use independent `0.x` version sequences; `1.0.0` is
+reserved for a stable public API commitment. Release CI targets Linux/Python
+3.10 and 3.12; external scientific runtimes require their own validation.
 
-The bundle and all ten pinned component versions are published on PyPI, checked
-on 2026-10-19.
-Full-bundle release validation targets Linux on Python 3.10 and 3.12. Installing
-Python plugins does not install external scientific engines.
+Core includes `conda-pack` for `caddforge pack-env`, which creates managed Slurm
+environment archives and checksum sidecars. Update controller and compute-node
+environments together and rebuild packs after upgrades. Running processes retain
+their original code.
 
-The bundle's `0.x` series remains initial development: its public API and supported
-component set may change. Version `1.0.0` is reserved for a future stable API commitment.
-The [version matrix](../plugins/version-matrix.md) records tags and publication status.
-
-The core package includes `conda-pack` as a dependency. This provides `caddforge pack-env`, which
-creates managed Slurm environment archives and checksum sidecars without a separate `conda-pack`
-installation step.
-
-For editable installs from checkouts containing the public tags, select the
-versions in the [version matrix](../plugins/version-matrix.md) and install
-without version overrides:
+For editable installs, select the release tags before installing the sources:
 
 ```bash
-git -C ../caddforge-core switch --detach v0.22.0
+git -C ../caddforge-core switch --detach v0.24.0
 python -m pip install -e ../caddforge-core
-git -C ../caddforge-docking switch --detach v0.7.0
-python -m pip install -e "../caddforge-docking[gui]"
+git -C ../caddforge-docking switch --detach v0.8.0
+python -m pip install -e '../caddforge-docking[gui]'
 ```
 
-For the released MD behavior, use a checkout containing `v0.13.0`:
+### GaMD
+
+Install GaMD with its supported OpenMM range after provisioning AmberTools:
 
 ```bash
-git -C ../caddforge-md switch --detach v0.13.0
-python -m pip install -e ../caddforge-md
+python -m pip install 'caddforge-md[gui,gamd]==0.15.0'
 ```
 
-### Unreleased GaMD sources
-
-GaMD and the new task-graph/progress behavior are in core `0.23.0` and MD
-`0.14.0`, identified by annotated local tags `v0.23.0` and `v0.14.0`.
-These tags have not been pushed or published by this work; the published
-`0.23.1` bundle and MD `0.13.0` do not contain GaMD. In checkouts containing
-the new tags, install the matching sources after provisioning AmberTools and
-OpenMM:
-
-```bash
-git -C ../caddforge-core switch --detach v0.23.0
-git -C ../caddforge-md switch --detach v0.14.0
-python -m pip install -e ../caddforge-core -e '../caddforge-md[gamd]'
-```
-
-Use a clean environment and the actual tags, without version overrides.
-Remote users must wait for the tag pushes or published packages. See the
-[source tags and next release targets](../plugins/version-matrix.md#next-release-targets)
-for locally tagged docs `0.3.1`, planned bundle `0.24.0` and release ordering. Reinstall the updated
-packages and rebuild packed Slurm environments after source changes.
-
-Published artifacts must use their actual public release versions. Temporary
-VCS version overrides are only for local validation, never for publishing.
-
-After installation, verify plugin discovery:
-
-```bash
-caddforge list-tools
-```
+MD also installs compatible descriptors and docking packages. GUI 0.7.0 provides
+GaMD setup, monitoring, checkpoint recovery and independent analysis. See the
+[GaMD guide](../plugins/md.md#gamd) for scientific inputs and qualification limits.
 
 ## External software
 
@@ -155,12 +123,11 @@ Java runtime; see [troubleshooting](../how-to/troubleshooting.md#pyocl-or-java-f
 
 ## Documentation package
 
-Bundle `0.23.1` includes docs automatically. Documentation `0.3.0` is
-tagged and published on PyPI. Core-only and selective plugin installations can
+Bundle `0.25.0` includes docs `0.4.0` automatically. Core-only and selective plugin installations can
 install it separately:
 
 ```bash
-python -m pip install caddforge-docs
+python -m pip install caddforge-docs==0.4.0
 caddforge docs
 ```
 
@@ -175,12 +142,13 @@ the listening address, or `--no-browser` to open the printed URL manually. See t
 ## GUI extras
 
 The complete bundle includes GUI extras. For selective installations,
-install the published plugin's GUI extra:
+install the plugin's GUI extra:
 
 ```bash
-python -m pip install "caddforge-docking[gui]"
-python -m pip install "caddforge-md[gui]"
-python -m pip install "caddforge-fep[gui]"
+python -m pip install "caddforge-descriptors[gui]==0.12.0"
+python -m pip install "caddforge-docking[gui]==0.8.0"
+python -m pip install "caddforge-md[gui]==0.15.0"
+python -m pip install "caddforge-fep[gui]==0.8.0"
 ```
 
 ## Migrating an existing installation

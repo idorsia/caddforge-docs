@@ -2,19 +2,16 @@
 
 Package: `caddforge-gui`
 
-!!! info "Public source tag"
-    This page describes `caddforge-gui` `0.6.0`, tagged as `v0.6.0`.
-    Published on PyPI; see the [version matrix](../plugins/version-matrix.md).
+!!! info "Version 0.7.0"
+    GUI 0.7.0 uses core 0.24.0 and the compatible plugin versions in the
+    [version matrix](../plugins/version-matrix.md).
 
 The GUI package provides a FastAPI server, REST/SSE API, static frontend assets, and a plugin GUI
 extension runtime.
 
-!!! note "Unreleased scientific workbench"
-    Current source adds a redesigned shared job builder and results workspace across
-    core, GUI, docking, MD and FEP. These coordinated changes are not part of the
-    published version named above. The workbench uses complete model schemas, shared
-    local/Slurm settings, retained drafts and explicit pose/receptor manifests. See
-    the [walkthrough](walkthrough.md) and [authoring contract](plugin-authoring.md).
+The workbench uses complete model schemas, shared Local/Slurm settings, retained
+drafts and explicit molecular manifests. See the [walkthrough](walkthrough.md)
+and [authoring contract](plugin-authoring.md).
 
 ## Launch the GUI
 
@@ -54,10 +51,8 @@ python -m pip install "caddforge-fep[gui]"
 ```
 
 Install the GUI package, core package, and plugin extras in the same environment so extension entry
-points can be discovered. Check the [version matrix](../plugins/version-matrix.md) first;
-MD `0.13.0` is tagged and published on PyPI. The locally tagged MD `0.14.0` /
-core `0.23.0` changes require matching source installs until they are published;
-see [installation](../getting-started/installation.md#unreleased-gamd-sources).
+points can be discovered. Bundle 0.25.0 selects the compatible component versions;
+see [installation](../getting-started/installation.md).
 
 GUI submissions forward each plugin's declared runtime input contracts to core. This allows the
 same transparent gzip staging and nested input behavior as CLI and pipeline submission.
@@ -99,10 +94,10 @@ notices. The legacy viewer helper now uses the same local assets. React's MIT li
 also ships with the frontend. Preserve `caddforge_gui/static/THIRD_PARTY_LICENSES`
 when redistributing a wheel or source archive; frontend builds do not require a CDN.
 
-## Standard worker reporting (unreleased source)
+## Standard worker reporting
 
-All six workbench tools now use common worker activity and canonical stage snapshots.
-GaMD is aligned with the same contract without adding it to the GUI catalog.
+Workbench tools use common worker activity and canonical stage snapshots, including
+PheSA, docking, OpenFE, plain MD, GaMD, structure preparation and trajectory analysis.
 Measured work gets a current-stage percentage and ETA; opaque engine work shows its
 stage, live output, heartbeat and an explicit unavailable ETA. Replica/edge/job counts
 remain separate from scientific stage percentages. Heartbeats do not claim advancement.

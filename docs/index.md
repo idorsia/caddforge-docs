@@ -36,9 +36,8 @@ The project is split into a lightweight core package and tool-specific plugin pa
 - Python users: consult the [public API](reference/api.md) and [example library](examples/index.md).
 - Contributors: read [development guidance](development/contributing.md).
 
-The planned `caddforge` distribution installs the complete public bundle, including
-`caddforge-docs` and its offline viewer. Its updated public release is still pending;
-install published components individually in the meantime. `caddforge-core` owns
+The `caddforge==0.25.0` distribution installs the complete public bundle, including
+`caddforge-docs==0.4.0` and its offline viewer. `caddforge-core` owns
 Python imports and the CLI, and docs remain optional for selective installations.
 These pages describe the tagged public component set; check the
 [version matrix](plugins/version-matrix.md) and [release prerequisites](development/release-readiness.md)
