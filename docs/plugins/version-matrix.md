@@ -177,3 +177,8 @@ progress for all six exposed tools, plus GaMD reporting alignment. They add inhe
 reporting settings, version 2 stage snapshots, shared CLI/GUI engine-log discovery
 and callable RBFE edge workers. These additions require matching current core and
 plugin source builds; no additional version/tag or package-index release is claimed.
+
+The unreleased descriptors PheSA integration also requires coordinated core, GUI and
+descriptors source builds with the same development dependency floors. It adds
+candidate SMILES files, stage progress/ETA and exact molecular alignment views.
+No new release tags or published artifacts are claimed; published bundle pins remain unchanged.
