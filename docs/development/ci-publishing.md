@@ -72,6 +72,13 @@ Each selection is recorded
 in `scripts/ci_tests.json`. These profiles do not claim GPU or complete
 scientific-engine validation.
 
+GUI host tests use lightweight tool declarations without scientific plugins, so GUI
+can be validated and published before MD and docking. Integrations using actual
+GaMD/preparation metadata run when MD >=0.15.0 and docking >=0.8.0 are installed;
+older or absent plugins produce explicit integration skips. The host preparation
+tests still check compute inheritance, coupled artifact bindings, checksum-verified
+reuse and authenticated validation in the minimal release environment.
+
 Docs additionally validates source examples, assets, links and distribution
 rebuilding, tests the installed viewer, and requires successful execution of
 the CLI/Python tutorials using published core and data science. The docs wheel
