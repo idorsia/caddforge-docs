@@ -20,6 +20,10 @@ See the [version matrix](../plugins/version-matrix.md#component-versions).
   XTC archives and independent analysis; plain MD and reusable trajectory analysis;
   strict structure-preparation chemistry records; and continuous-coordinate OpenBPMD
   dynamics/scoring with checksummed CV agreement and native score definitions.
+- MD compatibility: periodic trajectory reconstruction uses shared explicit-bond
+  traversal across supported MDTraj versions. Scientific output scans prune private
+  snapshot/input directories before descent, preventing cleanup races on Python 3.10
+  while preserving errors for inaccessible scientific outputs.
 - FEP: ABFE/RBFE workbench setup and monitored execution, reviewed engine settings,
   recorded convergence/matrix diagnostics and capability-qualified OpenFE reporting.
 - Packaging: explicit release versions are declared before branch CI and must match
