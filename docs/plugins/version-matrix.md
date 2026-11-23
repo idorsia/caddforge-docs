@@ -155,3 +155,21 @@ Docs **0.3.1** is tagged locally, and bundle **0.24.0** remains the associated
 [next release target](#next-release-targets). The published bundle pins above
 remain unchanged pending tested component releases. See the [GaMD guide](md.md#gamd-unreleased) for runtime dependencies,
 scientific qualification limits and the pinned MIT integrator attribution.
+
+## Unreleased Dimorphite-DL development
+
+Working-tree changes in `caddforge-descriptors` add the `descriptors/dimorphite`
+protonation-state enumerator (pH-window ionization states with per-input
+provenance, scatter split contracts and streamed outputs). The last published
+`caddforge-descriptors` release remains **0.11.0** at `v0.11.0`; **no new version
+has been chosen and no tag has been created, pushed or published by this work**,
+so the published bundle pins above are unchanged.
+
+The tool adds one runtime dependency to `caddforge-descriptors`:
+`dimorphite-dl>=2.1.0,<3` (Apache-2.0), which itself requires only `rdkit` and
+`loguru`, so the dependency footprint grows marginally. The bundle pin should be
+updated only once a tested release is cut.
+
+No GUI integration is included; the tool is CLI, Python API and pipeline only.
+See the [descriptors guide](descriptors.md#dimorphite-unreleased) for the
+pH-window semantics, provenance columns and scientific limitations.

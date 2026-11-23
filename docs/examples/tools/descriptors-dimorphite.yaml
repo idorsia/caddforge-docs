@@ -1,0 +1,12 @@
+# Configuration template: supply a prepared SMILES library.
+# Pinning ph_min == ph_max with precision 0.0 asks for the single predicted
+# state at that pH. Widen the window to enumerate microstates instead.
+smiles_file: data/library.smi
+smiles_column: smiles
+ph_min: 7.4
+ph_max: 7.4
+precision: 0.0
+max_variants: 128
+validate_output: true
+canonicalize_output: true
+ignore_failed_inputs: false

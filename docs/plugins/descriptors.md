@@ -9,6 +9,10 @@ Package: `caddforge-descriptors`
 The descriptors plugin provides molecular descriptor, conformer, shape/pharmacophore similarity,
 and clustering workflows.
 
+The page also documents the unreleased `dimorphite` protonation-state tool, which
+exists in the working tree only; the version callout above covers the released
+tools.
+
 ## Requirements and example status
 
 PheSA imports `pyocl`, supplied by `pyocl-idor>=0.8.3`. Its OpenChemLib runtime
@@ -286,6 +290,130 @@ if result is not None:
 
 Outputs to inspect: `results/assignments.csv`, `results/centroids.csv`,
 `results/summary.json`, `results/result_record.json`.
+
+## `dimorphite` (unreleased)
+
+Enumerates small-molecule ionization states for a pH window with
+[Dimorphite-DL](https://github.com/durrantlab/dimorphite_dl) (Ropp et al.,
+*J Cheminform* 2019, 11:14; Apache-2.0). This tool is present in the
+`caddforge-descriptors` working tree only; no version has been chosen and no tag
+created or published. See the [version matrix](version-matrix.md#unreleased-dimorphite-dl-development).
+
+!!! warning "Predicted, not measured"
+    Output states are predictions from substructure pKa statistics. They are not
+    measurements and not pKa calculations, they ignore the wider molecular
+    environment, and they do not enumerate tautomers. Protonation changes
+    hydrogen counts, so no 3D coordinates are produced or carried over.
+
+The default window (pH 6.4-8.4, `precision: 1.0`, i.e. one pKa standard deviation
+on each side) deliberately returns **several microstates per molecule**. For one
+predicted state per molecule, pin the window:
+
+```yaml
+ph_min: 7.4
+ph_max: 7.4
+precision: 0.0
+```
+
+CLI:
+
+```bash
+caddforge run descriptors dimorphite --config dimorphite.yaml
+```
+
+YAML:
+
+```yaml
+smiles_file: data/library.smi
+smiles_column: smiles
+ph_min: 7.4
+ph_max: 7.4
+precision: 0.0
+max_variants: 128
+validate_output: true
+canonicalize_output: true
+ignore_failed_inputs: false
+```
+
+Omitting `ph_min`, `ph_max` and `precision` keeps the engine defaults (6.4, 8.4
+and 1.0) and enumerates every microstate the widened window covers.
+
+Choose exactly one of `smiles`, `smiles_list`, `smiles_file`, and `structure_file`.
+A `structure_file` SDF contributes each record's SMILES and record name.
+
+Python:
+
+```python
+from caddforge.core.execution import load_result_for_job, submit_workflow
+from caddforge.plugins import get_tool
+
+spec = get_tool("descriptors", "dimorphite")
+cfg = spec.config_cls.at_ph(7.4, smiles_file="data/library.smi", backend="local")
+workflow = spec.workflow_cls(cfg)
+job = submit_workflow(
+    workflow, cfg, backend_name=cfg.backend,
+    input_ports=tuple(getattr(spec.plugin, "input_ports", ())),
+)
+result = load_result_for_job(job)
+if result is not None:
+    print(result.metrics)
+```
+
+Pipeline stage, scattered over a large library and filtered downstream:
+
+```yaml
+stages:
+  - id: protonate
+    tool: descriptors/dimorphite
+    config:
+      smiles_file: data/library.smi
+      ph_min: 7.4
+      ph_max: 7.4
+      precision: 0.0
+    scatter:
+      by: smiles_file
+      chunk_size: 5000
+    outputs:
+      states: protonation_csv
+      protonated: protonated_smi
+
+  - id: anions
+    type: filter.tabular
+    inputs:
+      table: protonate.states
+    config:
+      where: "formal_charge < 0"
+```
+
+Pipeline ports:
+
+| Direction | Name | Kind | Config/result key |
+| --- | --- | --- | --- |
+| Input | `smiles_file` | file | `smiles_file` |
+| Input | `structure_file` | molecule collection | `structure_file` |
+| Output | `protonated_smiles` | molecule collection | `protonated_smi` |
+| Output | `protonation_table` | tabular scores | `protonation_csv` |
+| Output | `summary` | file | `summary_json` |
+
+Both inputs declare a split contract, so `scatter` works with `strategy: auto`.
+Scattered `protonation_csv` outputs are merged into one table; `protonated_smi`
+shards reduce to a path collection with a manifest.
+
+Outputs to inspect: `results/protonated.smi` (tab-delimited SMILES and state ID),
+`results/protonation_states.csv`, `results/summary.json`,
+`results/result_record.json`, `stdout.log`.
+
+`protonation_states.csv` keeps one row per predicted state and one row per failed
+input, with `input_source`, `input_index`, `input_id`, `variant_id`,
+`protonation_states`, `formal_charge`, `has_ionizable_site`, `engine_fallback`,
+`status` and `error`. Named inputs keep their names as `input_id`; unnamed inputs
+get a digest of their SMILES, so identifiers survive scatter. `engine_fallback:
+true` means the engine returned the molecule unchanged without predicting its
+state; that is not the same as `has_ionizable_site: false`.
+
+By default any failed input fails the job, so a partially protonated library is
+not mistaken for a complete one. Set `ignore_failed_inputs: true` to accept
+recorded failures; a run where every input fails always fails.
 
 ## Compressed inputs
 
