@@ -1,0 +1,34 @@
+# Configuration template: supply a seed molecule and the ANNalog runtime.
+input_smiles: "CC(C)Cc1ccc(cc1)C(C)C(=O)O"   # or input_path: seeds.smi
+mode: balanced
+
+targets:
+  target_molecules: 100
+  strict: false            # true = reach exactly target_molecules or fail the seed
+  min_fraction: 0.8        # non-strict runs may stop at 80 of a 100 target
+  max_rounds: 5
+  seeds: [42]
+
+exclude:
+  path: null               # optional .smi/.csv/.tsv of structures to suppress
+
+closeness:
+  strategy: mapped
+
+size:
+  enforce: true
+  min_absolute_delta: 3
+  min_heavy_atoms: 6         # absolute artifact bounds; survive physchem.enabled: false
+  max_heavy_atoms: 70
+
+physchem:
+  enabled: true              # false skips descriptors and physchem gating entirely
+
+checks:
+  enabled: true
+  database: chembl         # chembl (literature) | surechembl (patent precedent)
+
+output:
+  table_format: tsv
+  include_seed_column: false
+  write_sdf: false
