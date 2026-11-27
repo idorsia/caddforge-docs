@@ -2,7 +2,7 @@
 
 Generated from the reviewed core sources using `scripts/update_reference.py`. Builds consume this checked-in reference and do not import or discover plugins. Version and tag provenance are recorded in the [version matrix](../plugins/version-matrix.md).
 
-This reference describes core 0.24.0 in the [bundle 0.25.0 component set](../plugins/version-matrix.md#component-versions).
+This reference describes core 0.25.0 in the [bundle 0.26.0 component set](../plugins/version-matrix.md#component-versions).
 
 Use [plugin contracts](../core/plugins.md) to obtain tool configurations and workflows. Call `submit_workflow` for backend-aware execution; direct workflow calls are intended for tests and custom inline execution. See [the first workflow](../getting-started/first-workflow.md).
 
@@ -26,7 +26,9 @@ Declared fields and enum values (inherited fields are documented on the base cla
 run_directory: Path | None = None
 registry_path: Path | None = None
 backend: str = 'local'
+distribution: DistributionConfig = Field(default_factory=DistributionConfig)
 slurm_partition: str | None = None
+slurm_python_executable: str | None = None
 slurm_time: str | None = None
 slurm_account: str | None = None
 sbatch_options: list[str] = Field(default_factory=list)
@@ -89,6 +91,36 @@ Return a dict with defaults or placeholders for required fields.
 
 Returns:
     dict[str, Any]: Example config mapping.
+```
+
+## `caddforge.config.distribution`
+
+### `DistributionConfig`
+
+```python
+class DistributionConfig(BaseModel)
+```
+
+```text
+Split independent inputs into tasks and collect their results.
+```
+
+Declared fields and enum values (inherited fields are documented on the base class):
+
+```python
+enabled: bool = False
+by: str | None = None
+chunks: int | None = Field(default=None, ge=1)
+chunk_size: int | None = Field(default=None, ge=1)
+submission: Literal['auto', 'individual', 'array'] = 'auto'
+max_concurrent: int | None = Field(default=None, ge=1, description='Maximum running array tasks. Local chunks execute serially.')
+array_task_limit: int = Field(default=1000, ge=1)
+```
+
+#### `validate_partition`
+
+```python
+def validate_partition(self) -> 'DistributionConfig'
 ```
 
 ## `caddforge.core.dataset`
@@ -465,7 +497,7 @@ extra_sbatch_options: list[str] = field(default_factory=list)
 ### `submit_workflow`
 
 ```python
-def submit_workflow(workflow, cfg: BaseConfig, *, backend_name: str, runs_root: Path | str=Path('runs'), registry_path: Path | None=None, job_name: str | None=None, submission_cwd: Path | None=None, local_async: bool=False, backend_options: BackendOptions | None=None, emit: EmitFn | None=None, prepared_job_callback: Callable[[Job], None] | None=None, input_ports: tuple[InputPort, ...]=()) -> Job
+def submit_workflow(workflow, cfg: BaseConfig, *, backend_name: str, runs_root: Path | str=Path('runs'), registry_path: Path | None=None, job_name: str | None=None, submission_cwd: Path | None=None, local_async: bool=False, backend_options: BackendOptions | None=None, emit: EmitFn | None=None, prepared_job_callback: Callable[[Job], None] | None=None, input_ports: tuple[InputPort, ...]=(), defer_submission: bool=False) -> Job
 ```
 
 ```text
@@ -797,7 +829,7 @@ input_ports: tuple[InputPort, ...] = ()
 ### `submit_task_graph`
 
 ```python
-def submit_task_graph(parent: Job, tasks: list[Task], finalizer: Task, *, backend_options: BackendOptions | None=None, local_async: bool=False, emit: Callable[[str], None] | None=None) -> Job
+def submit_task_graph(parent: Job, tasks: list[Task], finalizer: Task, *, backend_options: BackendOptions | None=None, local_async: bool=False, emit: Callable[[str], None] | None=None, bulk_options: dict[str, Any] | None=None) -> Job
 ```
 
 ```text
@@ -968,6 +1000,16 @@ def submit_dependent(self, job: Job, run_callable: Callable[[Job], Result], depe
 
 ```text
 Submit with backend-owned dependency semantics when supported.
+```
+
+#### `submit_bulk`
+
+```python
+def submit_bulk(self, entries: list[tuple[Job, Callable[[Job], Result]]], *, max_concurrent: int | None=None, task_limit: int=1000) -> dict[str, JobHandle]
+```
+
+```text
+Submit independent work; backends may optimize its transport.
 ```
 
 #### `restore_handle`
@@ -1179,6 +1221,11 @@ kind: ArtifactKind | str = ArtifactKind.MOLECULE_COLLECTION
 strategy: Literal['sdf', 'csv', 'tsv', 'lines', 'auto'] = 'auto'
 merge_outputs: dict[str, Literal['csv', 'tsv', 'sdf', 'jsonl', 'manifest', 'auto']] = field(default_factory=dict)
 item_path_field: str | None = None
+prepare: Callable[[Any, Path, Any], Iterable[Any]] | None = None
+collect: Callable[[Any, Any, list[Any]], Any] | None = None
+verify: Callable[[Any, Any, Any], None] | None = None
+retains_inputs: bool = False
+legacy_scatter: bool = True
 ```
 
 ## `caddforge.core.tool`
@@ -1279,6 +1326,7 @@ Declared fields and enum values (inherited fields are documented on the base cla
 ```python
 version: int = 1
 name: str = 'pipeline'
+orchestration: OrchestrationConfig = Field(default_factory=OrchestrationConfig)
 defaults: PipelineDefaults = Field(default_factory=PipelineDefaults)
 stages: list[PipelineStageSpec]
 ```
@@ -1343,6 +1391,26 @@ by: str
 chunks: int | None = Field(default=None, ge=1)
 chunk_size: int | None = Field(default=None, ge=1)
 strategy: Literal['auto', 'sdf', 'csv', 'tsv', 'lines'] = 'auto'
+submission: Literal['auto', 'individual', 'array'] | None = None
+max_concurrent: int | None = Field(default=None, ge=1)
+array_task_limit: int = Field(default=1000, ge=1)
+```
+
+### `OrchestrationConfig`
+
+```python
+class OrchestrationConfig(BaseModel)
+```
+
+```text
+Independent coordinator compute policy; scientific stages retain theirs.
+```
+
+Declared fields and enum values (inherited fields are documented on the base class):
+
+```python
+backend: Literal['auto', 'local', 'slurm'] = 'auto'
+compute: CoordinatorCompute = Field(default_factory=CoordinatorCompute)
 ```
 
 ### `load_pipeline_spec`

@@ -1,6 +1,6 @@
 # CADDForge Version Matrix
 
-Bundle **0.25.0** installs the component versions below. The bundle is a metadata-only
+Candidate bundle **0.26.0** selects the component versions below. The bundle is a metadata-only
 installer; `caddforge-core` owns the Python package and CLI. Component versions evolve
 independently. The `0.x` series permits API changes; `1.0.0` is reserved for a stable
 public API commitment.
@@ -9,33 +9,37 @@ public API commitment.
 
 | Distribution | Release version | Source tag | Bundle extras |
 | --- | --- | --- | --- |
-| `caddforge-core` | **`0.24.0`** | `v0.24.0` | None |
-| `caddforge-gui` | **`0.7.0`** | `v0.7.0` | None |
-| `caddforge-descriptors` | **`0.12.0`** | `v0.12.0` | `gui` |
+| `caddforge-core` | **`0.25.0`** | `v0.25.0` | None |
+| `caddforge-gui` | **`0.8.0`** | `v0.8.0` | None |
+| `caddforge-descriptors` | **`0.13.0`** | `v0.13.0` | `gui` |
 | `caddforge-docking` | **`0.8.0`** | `v0.8.0` | `gui` |
 | `caddforge-md` | **`0.15.0`** | `v0.15.0` | `gui,minimize,gamd` |
 | `caddforge-fep` | **`0.8.0`** | `v0.8.0` | `gui` |
-| `caddforge-docs` | **`0.4.0`** | `v0.4.0` | None |
+| `caddforge-docs` | **`0.5.0`** | `v0.5.0` | None |
 | `caddforge-datascience` | **`0.5.0`** | `v0.5.0` | None |
 | `caddforge-ml` | **`0.4.0`** | `v0.4.0` | `ui` |
 | `caddforge-qm` | **`0.3.0`** | `v0.3.0` | None |
-| `caddforge` / `caddforge-bundle` | **`0.25.0`** | `v0.25.0` | Component extras above |
+| `caddforge` / `caddforge-bundle` | **`0.26.0`** | `v0.26.0` | Component extras above |
 
 The exact installation contract is `project.dependencies` in
 [`caddforge-bundle/pyproject.toml`](https://github.com/idorsia/caddforge-bundle/blob/main/pyproject.toml).
-Install the complete set with `python -m pip install caddforge==0.25.0`.
+Install the complete set with `python -m pip install caddforge==0.26.0`.
 The bundle enables descriptors, docking, FEP and MD GUI integrations, MD minimization
 and GaMD, ML UI support, and the offline documentation viewer. It excludes authoring
 and test extras and the separately installed private plugin.
 
 ## Compatibility
 
-GUI 0.7.0, descriptors 0.12.0, docking 0.8.0, MD 0.15.0 and FEP 0.8.0 require
-**core >=0.24.0**. Their GUI integrations require **GUI >=0.7.0**.
-MD also requires **descriptors >=0.12.0** and **docking >=0.8.0**.
-Docs retains its lightweight runtime minimum of core >=0.21.0 for CLI extension
-registration; bundle 0.25.0 selects core 0.24.0. Data science, ML and QM retain their
-existing release versions.
+GUI 0.8.0 and descriptors 0.13.0 require **core >=0.25.0**.
+Descriptors' GUI extra requires **GUI >=0.8.0**. Unchanged docking 0.8.0,
+MD 0.15.0 and FEP 0.8.0 retain their declared core >=0.24.0 and GUI >=0.7.0
+minimums. MD retains descriptors >=0.12.0 and docking >=0.8.0.
+Docs retains core >=0.21.0 for CLI extension registration. Bundle 0.26.0
+selects core 0.25.0 and the exact component versions above.
+
+The five new versions and their source tags in this table are **prepared candidates**;
+they are not yet tagged or published. Existing component tags remain published.
+Publication requires approval of the validated release plan and successful CI.
 
 Update controller and allocated worker environments together and rebuild Slurm
 environment packs. Existing processes keep their original code and reporting.
@@ -44,26 +48,18 @@ runtime prerequisites; package installation does not establish scientific validi
 
 ## Changes in this component set
 
-- Core 0.24.0 adds the shared scientific workbench contracts, reporting, durable
-  recovery, optional preparation pipelines, verified publication and artifact retirement.
-- GUI 0.7.0 provides schema-driven setup, Local/Slurm compute profiles, durable
-  drafts, job operations, exact molecular scenes, trajectory and matrix diagnostics,
-  native settings controls and candidate/reference alignment views.
-- Descriptors 0.12.0 adds PheSA workbench setup, candidate SMILES files, measured
-  candidate progress and exact per-candidate reference pairs.
-- Docking 0.8.0 exposes GNINA, UniDock and iDockYa through the shared workbench,
-  with exact pose manifests and optional rigid-PDB receptor preparation.
-- MD 0.15.0 integrates GaMD setup, calibration, analysis and checkpoint recovery;
-  plain MD and reusable trajectory analysis; verified structure-preparation handoffs;
-  and continuous-coordinate OpenBPMD scoring with checksummed CV validation.
-- FEP 0.8.0 adds shared ABFE/RBFE workbench execution, reviewed native protocol
-  settings, recorded diagnostics and capability-qualified OpenFE progress observation.
-- Docs 0.4.0 covers this complete set, including APIs, installation, examples,
-  attribution and the common tool-authoring contract.
+- Core 0.25.0 adds declared distribution, Slurm array submission and collection,
+  execution-family reconciliation, reviewed recovery and cluster pipeline coordinators.
+- GUI 0.8.0 exposes distribution and coordinator compute settings with durable
+  submission preparation and acknowledgement.
+- Descriptors 0.13.0 partitions PhESa candidates while preserving exact candidate,
+  reference and source-record identities and verified reusable inputs.
+- Docs 0.5.0 covers this set and updates the generated public API reference.
+- Docking, MD, FEP, data science, ML and QM retain their published versions.
 
 ## Release order and validation
 
-Release core → GUI → descriptors → docking → MD → FEP → docs → bundle.
+Release core → GUI → descriptors → docs → bundle. Unchanged components are reused from PyPI.
 For each repository, push `main` first and wait for branch CI. Create an annotated
 version tag on that reviewed commit only after CI passes, then push that individual
 tag. Wait for its publication before testing the next package, whose dependencies

@@ -1,5 +1,26 @@
 # Documentation Release Notes
 
+## 0.5.0 — bundle 0.26.0 release candidate
+
+Prepared candidates: core 0.25.0, GUI 0.8.0, descriptors 0.13.0,
+docs 0.5.0 and bundle 0.26.0. Tags and PyPI publication are pending approval
+and successful branch and tag CI. Docking 0.8.0, MD 0.15.0, FEP 0.8.0,
+data science 0.5.0, ML 0.4.0 and QM 0.3.0 retain their published versions.
+
+- Core adds opt-in tool-declared distribution, immutable chunk plans, Slurm arrays,
+  verified collection and reviewed recovery. Pipeline coordinators can run on
+  Slurm with file-only execution-family declarations; scientific workers do not
+  access the central registry. Legacy scatter remains available.
+- GUI adds distribution controls for declared tools, pipeline coordinator settings
+  and a distinct submission-preparation phase before scheduler acknowledgement.
+- Descriptors adds distributed PhESa for all candidate sources and reference modes,
+  retaining exact candidate/reference pairs, source indices and verified inputs.
+- GUI and descriptors require core >=0.25.0; descriptors' GUI extra requires
+  GUI >=0.8.0. The bundle pins this component set.
+- Documentation updates configuration, authoring, installation and public API
+  references. Packaging tests and native scientific qualification are recorded
+  separately in the release audit.
+
 ## 0.4.0 — bundle 0.25.0 component set
 
 This release documents core 0.24.0, GUI 0.7.0, descriptors 0.12.0, docking 0.8.0,

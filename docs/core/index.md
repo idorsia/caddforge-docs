@@ -1,7 +1,7 @@
 # Core
 
-!!! info "Version 0.24.0"
-    This page describes `caddforge-core==0.24.0`, included in bundle 0.25.0.
+!!! info "Version 0.25.0"
+    This page describes `caddforge-core==0.25.0`, included in bundle 0.26.0.
     See the [version matrix](../plugins/version-matrix.md).
 
 `caddforge-core` provides the shared runtime that all tool plugins build on:
@@ -19,7 +19,7 @@ in plugin packages.
 
 For HPC usage, see the [Slurm backend guide](slurm.md).
 
-Core `0.24.0` provides shared task graphs, durable worker attempts and
+Core `0.25.0` provides shared task graphs, durable worker attempts and
 submission reconciliation, verified artifact publication, graph-wide logs and
 stage progress helpers. Tools supply their scientific policies; core owns the
 execution lifecycle. See [jobs and results](jobs-results.md),

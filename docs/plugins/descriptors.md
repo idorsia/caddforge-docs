@@ -2,8 +2,8 @@
 
 Package: `caddforge-descriptors`
 
-!!! info "Version 0.12.0"
-    This page describes `caddforge-descriptors==0.12.0` with core 0.24.0 and GUI 0.7.0.
+!!! info "Version 0.13.0"
+    This page describes `caddforge-descriptors==0.13.0` with core 0.25.0 and GUI 0.8.0.
     See the [version matrix](version-matrix.md).
 
 The descriptors plugin provides molecular descriptor, conformer, shape/pharmacophore similarity,
@@ -193,7 +193,7 @@ Outputs to inspect: `results/results.json`, `results/scores.csv`,
 
 ### PheSA workbench and progress
 
-Install `caddforge-descriptors[gui]==0.12.0` with core 0.24.0 and GUI 0.7.0;
+Install `caddforge-descriptors[gui]==0.13.0` with core 0.25.0 and GUI 0.8.0;
 update allocated worker environments as well. The
 workbench exposes reference SMILES/SDF/encoded descriptors and candidate inline
 SMILES, SMILES files or SDF files through the standard setup and compute controls.
@@ -237,6 +237,53 @@ The `results_json` result path now points to `results/phesa_results.json`, avoid
 collision with core's canonical `results/results.json`; `result_record.json` remains
 the canonical result record. Existing score CSV, aligned candidate and merged SDF
 artifacts remain available.
+
+
+### Distributed PhESa execution (release candidate)
+
+Enable automatic candidate partitioning through the ordinary CLI, Python
+`submit_workflow` API, or shared workbench Compute settings:
+
+```yaml
+distribution:
+  enabled: true
+  chunk_size: 1000
+  submission: auto
+  max_concurrent: 20
+  array_task_limit: 1000
+```
+
+Choose exactly one of `chunk_size` (molecules per task) and `chunks`.
+All candidate sources and reference modes are supported. SDF collections are
+partitioned by valid molecule record, retaining original candidate IDs and record
+indices. The same reference and scientific settings apply to every chunk.
+Local execution remains serial; Slurm uses arrays with `auto` or `array`, or
+separate jobs with `individual`. Set `array_task_limit` to your site's permitted
+array size. Array groups run in order to keep the concurrency limit global.
+
+One parent job owns coordination, registered tasks and collection. Parent score
+and alignment tables reference the exact paired files in task directories;
+retain the entire run directory together. `aligned_candidates_dir` is unavailable
+for distributed results: use the `aligned_candidates` path-collection manifest.
+Optional merged SDF output is still explicit. Candidate failures make the parent
+unsuccessful and block downstream stages. Direct `Workflow.run` stays inline;
+use `submit_workflow` to request distribution.
+
+Pipeline stages can enable the same tool configuration, or select explicit
+contract-based scatter:
+
+```yaml
+scatter:
+  by: candidate_sdf_files
+  chunk_size: 1000
+  submission: array
+  max_concurrent: 20
+```
+
+Do not combine stage scatter and enabled tool distribution. Legacy scatter
+without `submission` retains its existing behavior. Recovery uses the shared
+reviewed resume flow; completed chunks are retained, and uncertain execution must
+be reconciled before retrying. No status request performs scientific collection.
 
 ## `ani-conformers`
 
@@ -340,3 +387,9 @@ Outputs to inspect: `results/assignments.csv`, `results/centroids.csv`,
 File-based SMILES, SDF, CSV, and TSV inputs may use a trailing `.gz`. This includes nested
 cluster-molecule inputs. CADDForge expands wrappers in runtime scratch; plain inputs and native tool
 formats remain unchanged.
+
+
+Standalone distributed Slurm PhESa submissions now retain the PhESa parent identity
+and schedule collection directly on Slurm. The CLI returns after all arrays and
+the collector are acknowledged; no local completion monitor is needed. Retain the
+shared run directory and its owned tasks for pooled alignment references.
