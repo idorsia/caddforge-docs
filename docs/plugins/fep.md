@@ -22,6 +22,29 @@ refer to inputs you must prepare; these are not bundled research datasets. Schem
 validation does not establish scientific validity or engine availability. See the
 [version matrix](version-matrix.md) for release tags and publication status.
 
+## `rbfe`
+
+The OpenFE Hybrid RBFE workbench builds and edits ligand transformation networks
+for one prepared receptor state. It uses OpenFE 1.13.0 in the same scientific
+environment on the planning host and workers. Start with a prepared PDB and
+receptor-frame ligand SDFs. In **Network**, build, extend or merge a network,
+inspect atom mappings and any proposed intermediates, then save the reviewed
+bundle before selecting simulation and compute settings.
+
+Use `operation_mode: plan` to build a network from CLI inputs, then pass its bundle
+to `operation_mode: run`. The [downloadable example](../examples/tools/fep-rbfe.yaml)
+runs an already reviewed bundle.
+
+```bash
+caddforge show-config fep rbfe
+caddforge run fep rbfe --config rbfe.yaml
+```
+
+Results pair the complex and solvent legs by directed edge, with repeat-level
+MBAR errors, repeat spreads, quality flags, and cycle closure residuals. The
+network links to native diagnostics for each leg and repeat. Relative affinity
+rankings have an independent zero for each connected component.
+
 ## `openfe-abfe`
 
 Prepares and optionally runs OpenFE absolute binding free energy calculations.
