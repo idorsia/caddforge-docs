@@ -120,3 +120,15 @@ installation examples and release notes together. Keep source tags immutable.
 Release metadata checks require the annotated tag version to match the version
 already declared in the reviewed source. No version or documentation edits are
 needed between a successful branch build and tagging that commit.
+
+## Unreleased ANNalog development
+
+The `caddforge-ml` source adds `ml/annalog` for mapped structural
+classification and analogue generation in Close, Balanced and Exploratory
+modes. The workflow supports local execution and CADDForge SLURM workers.
+See the [ANNalog guide](ml.md#annalog) for the configuration and filters.
+
+Runtime dependencies include `annalog==1.0.6`, `torch==2.8.0`,
+`chembl-gen-check==0.1.3` and `dimorphite-dl==2.1.0`.
+The published ML release remains **0.4.0**. The bundle pins continue to
+reference the published versions above.
