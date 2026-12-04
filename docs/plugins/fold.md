@@ -341,7 +341,9 @@ poses stay in the audit manifest but are excluded from the usable manifest, and
 the job finishes `FAILED` while completed microstates remain committed. Set
 `allow_partial_ensemble: true` to accept incomplete microstates explicitly;
 missing members are still reported. The job also fails when no microstate has a
-usable pose. Microstates whose poses are all `fatal` are reported scientific
+usable pose, unless `fail_without_usable_pose: false` (campaign coordinators set
+this, because fatal-QC-only outcomes are scientific results). Microstates whose
+poses are all `fatal` are reported scientific
 outcomes and do not make the job fail on their own.
 
 Manifests are the commit point. All referenced files are published first and
@@ -478,8 +480,16 @@ Recovery uses core resume (`ToolResumeSpec`, coordinator only). It is available
 through the GUI and the core resume API; `caddforge restart` creates a new
 campaign instead. The coordinator reloads `cofoldia_state.json`, where every
 phase's child configs and job identities were persisted before submission. It
-reuses completed children and resubmits only failed or missing ones, then runs the
-downstream phases of the affected chunks.
+reuses completed children and resubmits only failed or missing ones. Downstream
+phases record a fingerprint of their input manifests. When a resumed prediction
+chunk changes them, the affected phases are superseded by a new generation
+(`phases/<phase>-g2`, listed under `superseded` in the state file); unaffected
+chunks are reused.
+
+Submission validates `docking.gnina` and the clustering settings with the tools'
+own validators, so invalid combinations fail immediately. Each phase's array and
+collector use the phase's compute profile. `docking.max_concurrent` is shared
+across the per-chunk docking graphs.
 
 ### Outputs to inspect
 
@@ -490,7 +500,8 @@ Under `results/cofoldia/`:
   `microstate_id`, `source` (`cofold` or `gnina`), `engine`, `seed`, `sample`,
   `qc_class`, `cluster_pre_docking_id`, `cluster_post_docking_id`, `cluster_size`,
   `cluster_support`, native ranking and GNINA scores, and `pose_file` with
-  `source_record_index`, `receptor_file` and `complex_file`. Paths are relative to
+  `source_record_index`, `receptor_file`, `complex_file`, `atom_map_file` and
+  `qc_file`. Paths are relative to
   the manifest and checksummed in `manifest_checksums.json`.
 - `microstates.csv`: per microstate `completed`, `no_valid_pose` or `failed`, with
   the failure cause and the number of hypotheses.
