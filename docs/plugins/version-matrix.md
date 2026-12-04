@@ -128,3 +128,10 @@ states over a pH window. It requires `dimorphite-dl>=2.1.0,<3` (Apache-2.0)
 and uses the existing core 0.25.0 distribution APIs. The published descriptor
 and bundle versions in the table above remain current.
 See the [Dimorphite guide](descriptors.md#dimorphite-unreleased).
+
+## Unreleased ANNalog development
+
+The ML source adds `ml/annalog` and uses the distribution APIs in
+`caddforge-core>=0.25.0`. Install the model runtime through
+`caddforge-ml[annalog]`. Published component and bundle versions are listed
+above. See the [ANNalog guide](ml.md#annalog).

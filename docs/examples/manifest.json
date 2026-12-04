@@ -157,6 +157,12 @@
   },
   {
     "section": "ml",
+    "tool": "annalog",
+    "config": "cadd_ml.analogs.config.AnnalogConfig",
+    "path": "tools/ml-annalog.yaml"
+  },
+  {
+    "section": "ml",
     "tool": "explore-classifier",
     "config": "cadd_ml.explore_classifier.workflow.ExploreClassifierConfig",
     "path": "tools/ml-explore-classifier.yaml"
