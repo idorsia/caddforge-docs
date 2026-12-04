@@ -432,7 +432,10 @@ Method, per group (`group_by`, default `ligand_id`; use `microstate_id` for Cofo
    mapped to the reference receptor by chain, number and insertion code
    (`residue_mapping: numbering`, exact for predictions of one sequence and receptors
    derived from them) or by per-chain global sequence alignment
-   (`sequence_alignment`, for renumbered or external structures).
+   (`sequence_alignment`, for renumbered or external structures). A pose whose mapped
+   pocket residues match the reference residue names less often than
+   `min_pocket_residue_identity` (0.9) is `unprocessable`, which catches shifted
+   numbering; the identity is reported per pose.
 2. The pocket is the union of residues with a heavy atom within
    `pocket.cutoff_angstrom` (6 Å) of any pose's ligand, evaluated in each complex's own
    frame, or an explicit `pocket.residues` list in reference numbering.
@@ -446,7 +449,11 @@ Method, per group (`group_by`, default `ligand_id`; use `microstate_id` for Cofo
    fingerprints.
 5. `d = max(metric / threshold)` over the enabled criteria; complete linkage at
    `d ≤ 1`, so every pair inside a cluster satisfies every criterion.
-6. The representative is the cluster medoid (smallest summed `d`; ties by `pose_id`).
+6. The representative is the member ranked first by the `representative.prefer` rules
+   (ordered column preferences, for example `qc_class: [plausible, repairable]`), then
+   by smallest summed `d` (the medoid), then by `pose_id`. Without rules it is the
+   medoid, which `clusters.csv` always reports as `medoid_pose_id`. Do not prefer by
+   native confidence scores across engines; they are not comparable.
    Value counts of `support_columns` (default `source`, `engine`, `seed`) record which
    models, sources and seeds support each cluster.
 
@@ -465,6 +472,7 @@ pose_manifest_paths:
   - runs/<predict-job>/results/predict/usable_pose_manifest.csv
 group_by: [microstate_id]
 residue_mapping: numbering          # numbering | sequence_alignment
+min_pocket_residue_identity: 0.9
 pocket:
   mode: auto                        # auto | residues
   residues: []                      # e.g. ["A:194", "A:195"] with mode: residues
@@ -485,6 +493,10 @@ contacts:
   polar_cutoff_angstrom: 3.5
   hydrophobic_cutoff_angstrom: 4.0
   ionic_cutoff_angstrom: 4.0
+representative:
+  prefer:                           # empty: medoid
+    - {column: qc_class, values: [plausible, repairable]}
+cluster_id_prefix: null             # e.g. c1 / c2 for two clustering stages
 max_symmetry_matches: 10000
 support_columns: [source, engine, seed]
 allow_excluded_poses: false
@@ -521,7 +533,9 @@ Pipelines bind a `POSE_MANIFEST` artifact to the `pose_manifest` input; outputs 
 the representatives. Bind the manifest when consumers need paired structures; do not
 join the path collections by position.
 
-Rows with an `execution_error` or `scene_error`, a `qc_class` of `fatal` or
+`source_record_index` is a required column and must be set for every row that is
+clustered; the first record of a multi-record SDF is never assumed. Rows with an
+`execution_error` or `scene_error`, a `qc_class` of `fatal` or
 `not_assessed`, or no pose or receptor file are not clustered and are reported as
 `input_rejected`; they never fail the job. Poses that cannot be processed (missing or
 unparsable files, a ligand graph different from the group's majority graph, fewer than
@@ -544,19 +558,29 @@ Outputs to inspect, under `results/cluster_complexes/`:
 - `membership.csv`: every input row with `group_id`, `cluster_id`, `cluster_size`,
   `is_representative`, the metrics to its representative, or `exclusion_kind` and
   `excluded_reason`.
-- `clusters.csv`: members, maximum within-cluster `d` and support counts per cluster.
+- `clusters.csv`: members, representative and medoid, maximum within-cluster `d` and
+  support counts per cluster.
 - `pockets.json`: reference pose, pocket residues, ligand automorphism count per group.
 - `pairwise_metrics.csv.gz`: every pairwise metric, for threshold benchmarking.
 - `results/result_record.json`: `groups`, `groups_failed`, `poses_clustered`,
   `poses_input_rejected`, `poses_unprocessable`, `clusters`.
 
-Group and cluster ids are derived from the group values, so they are stable across
-reruns and across jobs that each process part of a campaign.
+Group ids are derived from the group values, so they are stable across reruns and
+unique across jobs that each process part of a campaign. Cluster ids
+(`<group_id>_c<n>`) are stable only for identical inputs; when the same groups are
+clustered more than once (for example before and after docking), set distinct
+`cluster_id_prefix` values so the ids never collide.
 
 Scientific limitations:
 
 - The thresholds are starting points that require benchmarking (near-native retention
   before and after clustering); they are not validated defaults.
+- With `pocket.mode: auto` the pocket is the union over all poses of the group, so
+  adding poses (for example docked poses) can change the pocket and therefore the
+  metrics of the same pair.
+- Flip-equivalent atoms cover Asp, Glu, Phe, Tyr, Arg, Leu and Val. Asn/Gln amide and
+  His ring orientations are compared as written, because their flips change hydrogen
+  bonding.
 - Pooled side-chain RMSD dilutes a single residue's rotamer change by the pocket size.
   `sidechain_aggregate: max_residue` is sensitive to one residue, including flexible
   rim residues. Both values are always reported. When no side-chain atom pair is

@@ -4,6 +4,7 @@ pose_manifest_paths:
   - runs/<predict-job>/results/predict/usable_pose_manifest.csv
 group_by: [microstate_id]
 residue_mapping: numbering          # numbering | sequence_alignment
+min_pocket_residue_identity: 0.9
 pocket:
   mode: auto                        # auto | residues
   residues: []                      # e.g. ["A:194", "A:195"] with mode: residues
@@ -24,6 +25,10 @@ contacts:
   polar_cutoff_angstrom: 3.5
   hydrophobic_cutoff_angstrom: 4.0
   ionic_cutoff_angstrom: 4.0
+representative:
+  prefer:                           # empty: medoid
+    - {column: qc_class, values: [plausible, repairable]}
+cluster_id_prefix: null             # e.g. c1 / c2 for two clustering stages
 max_symmetry_matches: 10000
 support_columns: [source, engine, seed]
 allow_excluded_poses: false

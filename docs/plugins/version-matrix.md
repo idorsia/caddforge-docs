@@ -149,7 +149,7 @@ last published core release is unchanged (**0.25.0**). `caddforge-fold` declares
 chosen formally, tagged or published**; until that release exists the package
 installs only against an editable core checkout.
 
-Working-tree changes in `caddforge-md` add `md/cluster-complexes`, generic joint
+Branch `feature/cofoldia` of `caddforge-md` adds `md/cluster-complexes`, generic joint
 receptor–ligand clustering of pose manifests from any producer (Cofoldia
 predictions, GNINA poses, crystal structures). The last published `caddforge-md`
 release is unchanged; **no new version has been chosen and no tag has been
