@@ -120,3 +120,43 @@ installation examples and release notes together. Keep source tags immutable.
 Release metadata checks require the annotated tag version to match the version
 already declared in the reviewed source. No version or documentation edits are
 needed between a successful branch build and tagging that commit.
+
+## Unreleased Cofoldia development
+
+A new local package, `caddforge-fold` (import `cadd_fold`), adds the
+`fold/databases` provisioning tool, the `fold/colabfold-search` MSA tool and the
+`fold/predict` cofolding pilot with an OpenFold3 0.5.1 / OpenBind-0 adapter. The
+repository has no commits, tags or releases yet; **no version has been chosen and
+nothing has been pushed or published**, and the package is not part of the
+bundle. Its dependencies are `caddforge-core`, `caddforge-md`, `gemmi==0.7.5`
+(MPL-2.0), `posebusters==0.6.5` (BSD-3-Clause), `numpy`, `pyyaml` and `rdkit`.
+Cofolding engines are not Python dependencies; each runs from a verified
+conda-pack environment. The `colabfold` search environment (ColabFold 1.6.3,
+MIT; MMseqs2 release `20-ae60e`, MIT) is likewise an environment pack, not a
+Python dependency.
+
+Working-tree changes in `caddforge-core` add `caddforge.core.env_cache`
+(node-local acquisition of verified environment packs with optional enforcement
+of a reviewed digest, sharing the Slurm worker
+environment cache layout) and change `caddforge pack-env` to build archives in a
+private directory under `TMPDIR` and publish them with a verified, content-only
+copy, so CIFS/SMB destinations that reject `chmod`/`utime` are supported. When a
+Slurm job activates an environment pack, inherited variables that point into the
+submitting environment prefix (for example `RDBASE`) are now dropped and
+`CONDA_PREFIX` names the unpacked environment. The
+last published core release is unchanged (**0.25.0**). `caddforge-fold` declares
+`caddforge-core>=0.26.0`, the planned next core version, which has **not been
+chosen formally, tagged or published**; until that release exists the package
+installs only against an editable core checkout.
+
+Working-tree changes in `caddforge-md` add `md/cluster-complexes`, generic joint
+receptor–ligand clustering of pose manifests from any producer (Cofoldia
+predictions, GNINA poses, crystal structures). The last published `caddforge-md`
+release is unchanged; **no new version has been chosen and no tag has been
+created, pushed or published by this work**, so the bundle pins above are
+unchanged. The tool adds `gemmi==0.7.5` (MPL-2.0) and an explicit `scipy>=1.11`
+(already present through `scikit-learn`) to the `caddforge-md` runtime
+dependencies, and works with the declared core floor (`>=0.24.0`). See the
+[MD guide](md.md#cluster-complexes) for criteria, outputs and limitations.
+
+See the [Fold guide](fold.md) for configuration, QC classes and outputs.

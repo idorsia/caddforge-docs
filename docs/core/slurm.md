@@ -84,6 +84,16 @@ The sidecar is written in standard `sha256sum` format. During a long build, `pac
 `conda-pack` percentage bar on one updating terminal line, streams normal messages, reports elapsed
 time and the growing archive size during quiet periods, and displays hashing progress.
 
+The archive is built in a private directory under `TMPDIR` and then published to `--output` with
+a verified, content-only copy, so shared filesystems that reject permission or timestamp changes
+(for example CIFS/SMB) are supported. `TMPDIR` needs free space for one complete archive; point it
+at a local scratch disk when `/tmp` is small.
+
+When a job activates the pack, environment variables inherited from the submitting shell that point
+into the submitting environment prefix (for example `RDBASE` set by RDKit activation) are removed,
+and `CONDA_PREFIX` is set to the unpacked environment, so packed libraries never read data from a
+prefix the worker cannot see.
+
 Existing output is protected by default. Use `--force` for a deliberate fixed-name replacement:
 
 ```bash

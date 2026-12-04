@@ -67,6 +67,12 @@
   },
   {
     "section": "md",
+    "tool": "cluster-complexes",
+    "config": "cadd_md.cluster_complexes.config.ClusterComplexesConfig",
+    "path": "tools/md-cluster-complexes.yaml"
+  },
+  {
+    "section": "md",
     "tool": "plain-md",
     "config": "cadd_md.plain_md.workflow.PlainMDConfig",
     "path": "tools/md-plain-md.yaml"

@@ -15,8 +15,9 @@ pages.
 | --- | --- |
 | Docking | `unidock`, `idockya`, `gnina` |
 | Descriptors | `ani-psa`, `phesa`, `ani-conformers`, `cluster-molecules` |
-| MD | [`fix-structure`](md.md#fix-structure), `center-and-align`, `extract-frames`, `cluster-representative`, `plain-md`, `trajectory-analysis`, `gamd`, `gamd-analysis`, [`minimize`](md.md#minimize), `openbpmd`, `grand`, `inducia` |
+| MD | [`fix-structure`](md.md#fix-structure), `center-and-align`, `extract-frames`, `cluster-representative`, [`cluster-complexes`](md.md#cluster-complexes), `plain-md`, `trajectory-analysis`, `gamd`, `gamd-analysis`, [`minimize`](md.md#minimize), `openbpmd`, `grand`, `inducia` |
 | FEP | `openfe-abfe`, `openfe-rbfe-septop` |
 | QM | `transfer-free-energy` |
 | ML | `simple-gp`, `pca`, `model-zoo`, `model-factory`, `explore-classifier` |
+| [Fold](fold.md) (unreleased pilot) | [`databases`](fold.md#databases), [`colabfold-search`](fold.md#colabfold-search), [`predict`](fold.md#predict) |
 | Data Science | CSV scatter, distribution diagnostics |
