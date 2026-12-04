@@ -1,7 +1,7 @@
 # Scientific workbench walkthrough
 
-This walkthrough covers GUI 0.8.0 and the core, descriptors, docking, MD and FEP
-versions included in bundle 0.26.0.
+This walkthrough covers GUI 0.9.0 and the core, descriptors, docking, MD and FEP
+versions included in bundle 0.27.0.
 
 ## Start a calculation
 

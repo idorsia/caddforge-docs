@@ -2,16 +2,12 @@
 
 Package: `caddforge-descriptors`
 
-!!! info "Version 0.13.0"
-    This page describes `caddforge-descriptors==0.13.0` with core 0.25.0 and GUI 0.8.0.
+!!! info "Version 0.14.0"
+    This page describes `caddforge-descriptors==0.14.0` with core 0.25.0 and GUI 0.8.0.
     See the [version matrix](version-matrix.md).
 
 The descriptors plugin provides molecular descriptor, conformer, shape/pharmacophore similarity,
 and clustering workflows.
-
-The page also documents the unreleased `dimorphite` protonation-state tool, which
-exists in the working tree only; the version callout above covers the released
-tools.
 
 ## Requirements and example status
 
@@ -197,7 +193,7 @@ Outputs to inspect: `results/results.json`, `results/scores.csv`,
 
 ### PheSA workbench and progress
 
-Install `caddforge-descriptors[gui]==0.13.0` with core 0.25.0 and GUI 0.8.0;
+Install `caddforge-descriptors[gui]==0.14.0` with core 0.25.0 and GUI 0.8.0;
 update allocated worker environments as well. The
 workbench exposes reference SMILES/SDF/encoded descriptors and candidate inline
 SMILES, SMILES files or SDF files through the standard setup and compute controls.
@@ -386,13 +382,11 @@ if result is not None:
 Outputs to inspect: `results/assignments.csv`, `results/centroids.csv`,
 `results/summary.json`, `results/result_record.json`.
 
-## `dimorphite` (unreleased)
+## `dimorphite`
 
 Enumerates small-molecule ionization states for a pH window with
 [Dimorphite-DL](https://github.com/durrantlab/dimorphite_dl) (Ropp et al.,
-*J Cheminform* 2019, 11:14; Apache-2.0). This tool is present in the
-`caddforge-descriptors` working tree only; no version has been chosen and no tag
-created or published. See the [version matrix](version-matrix.md#unreleased-dimorphite-dl-development).
+*J Cheminform* 2019, 11:14; Apache-2.0). Descriptors 0.14.0 introduces this tool. See the [version matrix](version-matrix.md#component-versions).
 
 !!! warning "Predicted, not measured"
     Output states are predictions from substructure pKa statistics. They are not

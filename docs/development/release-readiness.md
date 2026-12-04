@@ -1,6 +1,6 @@
 # Public Release Checklist
 
-The [version matrix](../plugins/version-matrix.md) describes candidate bundle 0.26.0 and
+The [version matrix](../plugins/version-matrix.md) describes candidate bundle 0.27.0 and
 its exact component versions. Use this checklist when preparing a release.
 
 ## Freeze the complete source set
@@ -15,16 +15,16 @@ requires no edits to source files. Preserve all historical tags.
 
 | Order | Repository | Candidate version |
 | --- | --- | --- |
-| 1 | `caddforge-core` | `0.25.0` |
-| 2 | `caddforge-gui` | `0.8.0` |
-| 3 | `caddforge-descriptors` | `0.13.0` |
-| 4 | `caddforge-docs` | `0.5.0` |
-| 5 | `caddforge-bundle` | `0.26.0` |
+| 1 | `caddforge-core` | `0.26.1` |
+| 2 | `caddforge-gui` | `0.9.0` |
+| 3 | `caddforge-ml` | `0.5.0` |
+| 4 | `caddforge-descriptors` | `0.14.0` |
+| 5 | `caddforge-fep` | `0.9.0` |
+| 6 | `caddforge-docs` | `0.6.0` |
+| 7 | `caddforge-bundle` | `0.27.0` |
 
-These candidates are pending validation, approval, tags and publication.
-Docking 0.8.0, MD 0.15.0, FEP 0.8.0, data science 0.5.0, ML 0.4.0 and QM 0.3.0
-retain their published versions. Derive the order from current metadata and workflow
-validation requirements using the workspace caddforge-release helper.
+These candidates are pending approval and publication. Reuse the published
+docking, MD, data science and QM wheels listed in the matrix.
 
 For each repository:
 

@@ -1,10 +1,28 @@
 # Documentation Release Notes
 
-## 0.5.0 — bundle 0.26.0 release candidate
+## 0.6.0 — bundle 0.27.0 candidate
 
-Prepared candidates: core 0.25.0, GUI 0.8.0, descriptors 0.13.0,
-docs 0.5.0 and bundle 0.26.0. Tags and PyPI publication are pending approval
-and successful branch and tag CI. Docking 0.8.0, MD 0.15.0, FEP 0.8.0,
+The candidate bundle selects core 0.26.1, GUI 0.9.0, FEP 0.9.0,
+descriptors 0.14.0, ML 0.5.0, and docs 0.6.0. Docking, MD, data science,
+and QM retain their published versions.
+
+- Core waits for worker exit before a pipeline recovery can retry or reuse a
+  terminal child. The earlier core `v0.26.0` tag failed its Python 3.12 tag
+  validation and was not published.
+- Dimorphite-DL predicts protonation states with record-level provenance,
+  reproducible distributed collection, and a separate audit for failed inputs.
+- ANNalog generates analogues with mapped structural classification, optional
+  LOMAP scoring, verified distributed reports, and partial SMILES snapshots.
+  Install its runtime with the ML `annalog` extra. The bundle enables it.
+- Hybrid RBFE runs reviewed ligand networks with OpenFE 1.13.0, publishes
+  per-repeat diagnostics, and supports deferred Slurm submission. The GUI adds
+  setup warnings, ligand mapping, and network diagnostics.
+- Documentation covers the three new workflows and their runtime requirements.
+
+## 0.5.0 — bundle 0.26.0
+
+Published component set: core 0.25.0, GUI 0.8.0, descriptors 0.13.0,
+docs 0.5.0 and bundle 0.26.0. Docking 0.8.0, MD 0.15.0, FEP 0.8.0,
 data science 0.5.0, ML 0.4.0 and QM 0.3.0 retain their published versions.
 
 - Core adds opt-in tool-declared distribution, immutable chunk plans, Slurm arrays,

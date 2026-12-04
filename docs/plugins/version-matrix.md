@@ -1,6 +1,6 @@
 # CADDForge Version Matrix
 
-Candidate bundle **0.26.0** selects the component versions below. The bundle is a metadata-only
+Candidate bundle **0.27.0** selects the component versions below. The bundle is a metadata-only
 installer; `caddforge-core` owns the Python package and CLI. Component versions evolve
 independently. The `0.x` series permits API changes; `1.0.0` is reserved for a stable
 public API commitment.
@@ -9,37 +9,38 @@ public API commitment.
 
 | Distribution | Release version | Source tag | Bundle extras |
 | --- | --- | --- | --- |
-| `caddforge-core` | **`0.25.0`** | `v0.25.0` | None |
-| `caddforge-gui` | **`0.8.0`** | `v0.8.0` | None |
-| `caddforge-descriptors` | **`0.13.0`** | `v0.13.0` | `gui` |
+| `caddforge-core` | **`0.26.1`** | `v0.26.1` | None |
+| `caddforge-gui` | **`0.9.0`** | `v0.9.0` | None |
+| `caddforge-descriptors` | **`0.14.0`** | `v0.14.0` | `gui` |
 | `caddforge-docking` | **`0.8.0`** | `v0.8.0` | `gui` |
 | `caddforge-md` | **`0.15.0`** | `v0.15.0` | `gui,minimize,gamd` |
-| `caddforge-fep` | **`0.8.0`** | `v0.8.0` | `gui` |
-| `caddforge-docs` | **`0.5.0`** | `v0.5.0` | None |
+| `caddforge-fep` | **`0.9.0`** | `v0.9.0` | `gui` |
+| `caddforge-docs` | **`0.6.0`** | `v0.6.0` | None |
 | `caddforge-datascience` | **`0.5.0`** | `v0.5.0` | None |
-| `caddforge-ml` | **`0.4.0`** | `v0.4.0` | `ui` |
+| `caddforge-ml` | **`0.5.0`** | `v0.5.0` | `annalog,ui` |
 | `caddforge-qm` | **`0.3.0`** | `v0.3.0` | None |
-| `caddforge` / `caddforge-bundle` | **`0.26.0`** | `v0.26.0` | Component extras above |
+| `caddforge` / `caddforge-bundle` | **`0.27.0`** | `v0.27.0` | Component extras above |
 
 The exact installation contract is `project.dependencies` in
 [`caddforge-bundle/pyproject.toml`](https://github.com/idorsia/caddforge-bundle/blob/main/pyproject.toml).
-Install the complete set with `python -m pip install caddforge==0.26.0`.
+Install the complete set with `python -m pip install caddforge==0.27.0`.
 The bundle enables descriptors, docking, FEP and MD GUI integrations, MD minimization
-and GaMD, ML UI support, and the offline documentation viewer. It excludes authoring
+and GaMD, ANNalog and ML UI support, and the offline documentation viewer. It excludes authoring
 and test extras and the separately installed private plugin.
 
 ## Compatibility
 
-GUI 0.8.0 and descriptors 0.13.0 require **core >=0.25.0**.
-Descriptors' GUI extra requires **GUI >=0.8.0**. Unchanged docking 0.8.0,
-MD 0.15.0 and FEP 0.8.0 retain their declared core >=0.24.0 and GUI >=0.7.0
-minimums. MD retains descriptors >=0.12.0 and docking >=0.8.0.
-Docs retains core >=0.21.0 for CLI extension registration. Bundle 0.26.0
-selects core 0.25.0 and the exact component versions above.
+GUI 0.9.0 and FEP 0.9.0 require **core >=0.26.1**. FEP's GUI extra
+requires **GUI >=0.9.0**. Descriptors and ML require **core >=0.25.0**.
+Descriptors' GUI extra requires **GUI >=0.8.0**. Docking 0.8.0 and MD 0.15.0
+retain their declared core >=0.24.0 and GUI >=0.7.0 minimums. MD retains
+descriptors >=0.12.0 and docking >=0.8.0. Docs retains core >=0.21.0
+for CLI extension registration.
 
-The five new versions and their source tags in this table are **prepared candidates**;
-they are not yet tagged or published. Existing component tags remain published.
-Publication requires approval of the validated release plan and successful CI.
+Core 0.26.1, GUI 0.9.0, FEP 0.9.0, descriptors 0.14.0, ML 0.5.0,
+docs 0.6.0, and bundle 0.27.0 are prepared candidates. Their planned tags
+identify the versions intended for publication after validated release
+approval and CI. Other rows identify existing published releases.
 
 Update controller and allocated worker environments together and rebuild Slurm
 environment packs. Existing processes keep their original code and reporting.
@@ -48,18 +49,20 @@ runtime prerequisites; package installation does not establish scientific validi
 
 ## Changes in this component set
 
-- Core 0.25.0 adds declared distribution, Slurm array submission and collection,
-  execution-family reconciliation, reviewed recovery and cluster pipeline coordinators.
-- GUI 0.8.0 exposes distribution and coordinator compute settings with durable
-  submission preparation and acknowledgement.
-- Descriptors 0.13.0 partitions PhESa candidates while preserving exact candidate,
-  reference and source-record identities and verified reusable inputs.
-- Docs 0.5.0 covers this set and updates the generated public API reference.
-- Docking, MD, FEP, data science, ML and QM retain their published versions.
+- Core 0.26.1 adds opt-in deferred Slurm submission and shared setup warnings.
+  GUI 0.9.0 displays those warnings and expands RBFE views.
+- FEP 0.9.0 adds [Hybrid RBFE](fep.md#rbfe) with the OpenFE 1.13.0 runtime.
+- Descriptors 0.14.0 adds [Dimorphite-DL](descriptors.md#dimorphite) for predicted
+  protonation states, retaining input provenance through scatter and auditing failures.
+- ML 0.5.0 adds [ANNalog](ml.md#annalog) for analogue generation with mapped
+  structural gating, verified scatter collection, and partial SMILES output.
+  It requires core >=0.25.0. The bundle enables the ANNalog runtime extra.
+- Docs 0.6.0 includes examples and guidance for both tools.
 
 ## Release order and validation
 
-Release core → GUI → descriptors → docs → bundle. Unchanged components are reused from PyPI.
+Release core first, then GUI and ML, then descriptors and FEP. Release docs
+next and the bundle last.
 For each repository, push `main` first and wait for branch CI. Create an annotated
 version tag on that reviewed commit only after CI passes, then push that individual
 tag. Wait for its publication before testing the next package, whose dependencies
@@ -120,18 +123,3 @@ installation examples and release notes together. Keep source tags immutable.
 Release metadata checks require the annotated tag version to match the version
 already declared in the reviewed source. No version or documentation edits are
 needed between a successful branch build and tagging that commit.
-
-## Unreleased Dimorphite-DL development
-
-The descriptors source adds `descriptors/dimorphite` for predicted protonation
-states over a pH window. It requires `dimorphite-dl>=2.1.0,<3` (Apache-2.0)
-and uses the existing core 0.25.0 distribution APIs. The published descriptor
-and bundle versions in the table above remain current.
-See the [Dimorphite guide](descriptors.md#dimorphite-unreleased).
-
-## Unreleased ANNalog development
-
-The ML source adds `ml/annalog` and uses the distribution APIs in
-`caddforge-core>=0.25.0`. Install the model runtime through
-`caddforge-ml[annalog]`. Published component and bundle versions are listed
-above. See the [ANNalog guide](ml.md#annalog).
