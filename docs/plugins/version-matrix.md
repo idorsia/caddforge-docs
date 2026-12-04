@@ -124,18 +124,23 @@ needed between a successful branch build and tagging that commit.
 ## Unreleased Cofoldia development
 
 A new local package, `caddforge-fold` (import `cadd_fold`), adds the
-`fold/databases` provisioning tool, the `fold/colabfold-search` MSA tool and the
+`fold/databases` provisioning tool, the `fold/colabfold-search` MSA tool, the
+`fold/cofoldia` campaign workflow (prediction, clustering, GNINA docking and
+clustering as registered child jobs; minimization not yet implemented) and the
 `fold/predict` cofolding pilot with an OpenFold3 0.5.1 / OpenBind-0 adapter. The
-repository has no commits, tags or releases yet; **no version has been chosen and
-nothing has been pushed or published**, and the package is not part of the
-bundle. Its dependencies are `caddforge-core`, `caddforge-md`, `gemmi==0.7.5`
-(MPL-2.0), `posebusters==0.6.5` (BSD-3-Clause), `numpy`, `pyyaml` and `rdkit`.
+source is on branch `feature/cofoldia` of the private GitHub repository
+`idorsia/caddforge-fold` (pull request into `main` open); **no version has been
+chosen and no tag, release or package has been published**, and the package is not
+part of the bundle. Its dependencies are `caddforge-core`, `caddforge-docking>=0.8.0`,
+`caddforge-md>=0.16.0` (the planned next MD release with `md/cluster-complexes`,
+**not yet tagged or published**), `gemmi==0.7.5` (MPL-2.0), `posebusters==0.6.5`
+(BSD-3-Clause), `numpy`, `pyyaml` and `rdkit`.
 Cofolding engines are not Python dependencies; each runs from a verified
 conda-pack environment. The `colabfold` search environment (ColabFold 1.6.3,
 MIT; MMseqs2 release `20-ae60e`, MIT) is likewise an environment pack, not a
 Python dependency.
 
-Working-tree changes in `caddforge-core` add `caddforge.core.env_cache`
+Branch `feature/cofoldia` of `caddforge-core` (pull request open) adds `caddforge.core.env_cache`
 (node-local acquisition of verified environment packs with optional enforcement
 of a reviewed digest, sharing the Slurm worker
 environment cache layout) and change `caddforge pack-env` to build archives in a

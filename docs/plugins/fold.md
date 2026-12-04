@@ -3,10 +3,11 @@
 Package: `caddforge-fold` (import `cadd_fold`), **unreleased development pilot**.
 
 Protein–ligand cofolding (Cofoldia). The pilot provides `fold/databases` (database
-and parameter provisioning), `fold/colabfold-search` (cached local MSAs) and
-`fold/predict` with one engine: OpenFold3 0.5.1 with OpenBind-0 parameters. Joint
-receptor–ligand clustering, GNINA docking and minimization stages are planned; see
-the [version matrix](version-matrix.md#unreleased-cofoldia-development) for status.
+and parameter provisioning), `fold/colabfold-search` (cached local MSAs),
+`fold/predict` with one engine (OpenFold3 0.5.1 with OpenBind-0 parameters) and the
+campaign workflow `fold/cofoldia` (MSA → prediction → clustering → GNINA →
+clustering). Minimization of the final hypotheses is planned; see the
+[version matrix](version-matrix.md#unreleased-cofoldia-development) for status.
 
 Cofolding outputs are structural hypotheses. Native confidences are engine-specific
 and are not binding affinities; they are never averaged across engines.
@@ -372,3 +373,134 @@ Under `results/predict/`:
 - `provenance.json`: reviewed input digests, engine version, environment pack
   digest, staged checkpoint and digest, staged MSA digests, seeds and samples.
 - `results/result_record.json`: canonical result with coverage and QC counts.
+
+## `cofoldia`
+
+A cofolding campaign for one receptor and a prepared ligand library:
+
+```text
+MSA (cache first) → fold/predict chunks → md/cluster-complexes #1 → docking/gnina → md/cluster-complexes #2 → hypotheses
+```
+
+The coordinator always runs locally and in the background as a registered job
+(`orchestration.backend: local`); scientific work runs as registered child jobs
+on the configured worker backend. Each phase is one core execution graph: the
+independent child jobs (a Slurm array when there are several) plus a collector
+that runs on a worker. Downstream phases run per prediction chunk.
+
+| Phase | Tool | Jobs |
+| --- | --- | --- |
+| MSA | `fold/colabfold-search` | Only for chains without explicit MSAs. A full cache hit runs locally and submits no search job |
+| Prediction | `fold/predict` | One per chunk of `prediction.chunk_size` microstates (microstates of one ligand stay together); GPU |
+| Cluster #1 | `md/cluster-complexes` | One per chunk on the usable cofolded poses; `cluster_id_prefix: c1` |
+| Docking | `docking/gnina` | One per cluster-#1 representative: receptor of the prediction, authoritative microstate as ligand, autobox around the cofolded pose; CPU by default |
+| Cluster #2 | `md/cluster-complexes` | One per chunk on all usable cofolded poses plus the docked poses; `cluster_id_prefix: c2` |
+
+The docking collector maps every GNINA pose onto the authoritative microstate
+exactly like cofolded poses (bond orders, charges and hydrogens restored,
+stereochemistry checked) and runs the same QC, so docked and cofolded poses share
+one ligand graph in cluster #2. Identity failures are fatal QC results; GNINA
+crashes are execution errors of that representative.
+
+### Configuration
+
+```bash
+caddforge show-config fold cofoldia > cofoldia.yaml
+caddforge run fold cofoldia --config cofoldia.yaml      # returns; the coordinator runs in the background
+caddforge logs <job-id> --follow
+```
+
+```yaml
+backend: slurm                        # default for scientific workers
+slurm_partition: cpu
+slurm_env_pack_path: /path/to/envs/cadd-fold-worker.tar.gz
+protein_chains:
+  - {chain_ids: [A], sequence: MKTAYIAKQRQISFVKSHFSRQLEERLGLIEVQAPILSRVGDGTQDNLSGAEKAVQ}
+ligands_path: ligands.sdf
+pocket_residues: ["A:12", "A:15"]
+engines:
+  - {engine: openfold3, env_pack_path: /path/to/envs/cadd-fold-openfold3-0.5.1.tar.gz,
+     checkpoint_path: /path/to/weights/of3-ob-2025-06-30-174k.pt, seeds: [42], diffusion_samples: 5}
+msa:
+  on_missing: search                  # search | single_sequence | fail
+  databases_dir: /path/to/colabfold/databases
+  colabfold_env_pack_path: /path/to/envs/cadd-fold-colabfold-1.6.3.tar.gz
+  msa_cache_dir: /path/to/colabfold/msa_cache
+  compute: {slurm_cpus_per_task: 32, sbatch_options: []}
+prediction:
+  chunk_size: 50
+  compute: {slurm_partition: gpu, slurm_cpus_per_task: 8, sbatch_options: ["--gres=gpu:1"]}
+clustering_pre_docking:
+  enabled: true
+  settings: {representative: {prefer: [{column: qc_class, values: [plausible, repairable]}]}}
+  compute: {slurm_cpus_per_task: 4, sbatch_options: []}
+docking:
+  enabled: true
+  gnina: {gnina_executable: /path/to/gnina, no_gpu: true, num_modes: 3, autobox_add: 4.0}
+  run_posebusters: true
+  compute: {slurm_cpus_per_task: 8, sbatch_options: []}
+clustering_post_docking:
+  enabled: true
+campaign: {min_coverage: 1.0, allow_partial_ensemble: false}
+orchestration: {backend: local, poll_interval_seconds: 30}
+```
+
+- **Compute:** top-level `BaseConfig` fields are the worker defaults. Each phase's
+  `compute` block overrides them; `sbatch_options` never inherit. On Slurm the
+  prediction phase must request a GPU; CPU phases (clustering, `docking.gnina.no_gpu:
+  true`) reject GPU requests.
+- **Generated settings:** `clustering_*.settings` and `docking.gnina` are generated
+  from `ClusterComplexesConfig` and `GninaConfig`. Only the inputs Cofoldia binds
+  are left out (manifests, grouping and id prefix; receptor, ligand and box), so new
+  tool options appear automatically.
+- **Disabling phases:** clustering and docking can be disabled independently. The
+  hypotheses then come from the last enabled phase.
+
+```python
+from caddforge.core.execution import submit_workflow
+from cadd_fold.cofoldia import CofoldiaConfig, CofoldiaWorkflow
+
+config = CofoldiaConfig.from_yaml("cofoldia.yaml")
+job = submit_workflow(CofoldiaWorkflow(config), config, backend_name=config.backend)
+print(job.id, job.run_directory)
+```
+
+### Coverage, failures and resume
+
+Every microstate proceeds independently. A failed prediction chunk, clustering
+job or GNINA job marks only its own microstates as failed (execution failure).
+Microstates whose poses are all fatal QC are reported as `no_valid_pose`; they
+count as executed. If coverage falls below `campaign.min_coverage` (default 1.0),
+the job finishes `FAILED`. The completed microstates are still committed, and
+`failed_microstates` lists the causes.
+
+Recovery uses core resume (`ToolResumeSpec`, coordinator only). It is available
+through the GUI and the core resume API; `caddforge restart` creates a new
+campaign instead. The coordinator reloads `cofoldia_state.json`, where every
+phase's child configs and job identities were persisted before submission. It
+reuses completed children and resubmits only failed or missing ones, then runs the
+downstream phases of the affected chunks.
+
+### Outputs to inspect
+
+Under `results/cofoldia/`:
+
+- `hypotheses.csv` (port `hypotheses`): cluster #2 representatives. Each row has
+  `pose_id`, `parent_id` (the cofolded pose a docked pose came from), `ligand_id`,
+  `microstate_id`, `source` (`cofold` or `gnina`), `engine`, `seed`, `sample`,
+  `qc_class`, `cluster_pre_docking_id`, `cluster_post_docking_id`, `cluster_size`,
+  `cluster_support`, native ranking and GNINA scores, and `pose_file` with
+  `source_record_index`, `receptor_file` and `complex_file`. Paths are relative to
+  the manifest and checksummed in `manifest_checksums.json`.
+- `microstates.csv`: per microstate `completed`, `no_valid_pose` or `failed`, with
+  the failure cause and the number of hypotheses.
+- `cofoldia_state.json` (run directory): retained inputs, chunks and phase ledger.
+- `phases/<phase>/`: each phase graph with its children and the collector's
+  `results/phase_record.json`. The docking collector also writes
+  `docking_pose_manifest.csv` and the normalized poses.
+- `results/result_record.json`: `coverage`, `microstates_failed`,
+  `microstates_without_valid_pose`, `hypotheses`, `hypotheses_cofolded`,
+  `hypotheses_docked`.
+
+Not yet implemented: minimization of the hypotheses (`md/minimize`), presets, and
+per-engine compute profiles. All engines run in each prediction job.
