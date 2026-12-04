@@ -24,7 +24,7 @@ validation does not establish scientific validity or engine availability. See th
 
 ## `rbfe`
 
-The OpenFE Hybrid RBFE workbench builds and edits ligand transformation networks
+Hybrid RBFE is available on the feature branch. The workbench builds and edits ligand transformation networks
 for one prepared receptor state. It uses OpenFE 1.13.0 in the same scientific
 environment on the planning host and workers. Start with a prepared PDB and
 receptor-frame ligand SDFs. In **Network**, build, extend or merge a network,
@@ -34,6 +34,15 @@ bundle before selecting simulation and compute settings.
 Use `operation_mode: plan` to build a network from CLI inputs, then pass its bundle
 to `operation_mode: run`. The [downloadable example](../examples/tools/fep-rbfe.yaml)
 runs an already reviewed bundle.
+
+```yaml
+operation_mode: run
+network_bundle: reviewed-rbfe.zip
+backend: local
+settings_overrides:
+  protocol_repeats: 3
+  simulation_settings.production_length: 5 ns
+```
 
 ```bash
 caddforge show-config fep rbfe
