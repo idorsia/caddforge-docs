@@ -1,0 +1,8 @@
+# First build and save a network in the workbench, or run with operation_mode: plan
+# and supply protein_pdb plus ligand_sdfs. Then point this config at the bundle.
+operation_mode: run
+network_bundle: reviewed-rbfe.zip
+backend: local
+settings_overrides:
+  protocol_repeats: 3
+  simulation_settings.production_length: 5 ns

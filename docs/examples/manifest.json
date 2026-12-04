@@ -103,6 +103,12 @@
   },
   {
     "section": "fep",
+    "tool": "rbfe",
+    "config": "cadd_fep.openfe_rbfe.settings.RbfeConfig",
+    "path": "tools/fep-rbfe.yaml"
+  },
+  {
+    "section": "fep",
     "tool": "openfe-abfe",
     "config": "cadd_fep.openfe_abfe.workflow.OpenfeAbfeConfig",
     "path": "tools/fep-openfe-abfe.yaml"
