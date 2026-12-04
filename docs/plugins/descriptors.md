@@ -2,9 +2,9 @@
 
 Package: `caddforge-descriptors`
 
-!!! info "Public source tag"
-    This page describes `caddforge-descriptors` `0.11.0`, tagged as `v0.11.0`.
-    Published on PyPI; see the [version matrix](version-matrix.md).
+!!! info "Version 0.13.0"
+    This page describes `caddforge-descriptors==0.13.0` with core 0.25.0 and GUI 0.8.0.
+    See the [version matrix](version-matrix.md).
 
 The descriptors plugin provides molecular descriptor, conformer, shape/pharmacophore similarity,
 and clustering workflows.
@@ -194,6 +194,101 @@ Outputs to inspect: `results/results.json`, `results/scores.csv`,
 `results/aligned/manifest.csv`, optional `results/aligned/aligned_candidates.sdf`,
 `results/result_record.json`.
 
+
+### PheSA workbench and progress
+
+Install `caddforge-descriptors[gui]==0.13.0` with core 0.25.0 and GUI 0.8.0;
+update allocated worker environments as well. The
+workbench exposes reference SMILES/SDF/encoded descriptors and candidate inline
+SMILES, SMILES files or SDF files through the standard setup and compute controls.
+Existing running jobs do not gain instrumentation retrospectively.
+
+For a candidate file, use:
+
+```yaml
+reference_smiles: "CCO"
+candidate_smiles_file: candidates.smi
+candidate_smiles_column: smiles
+max_confs: 200
+pp_weight: 0.5
+```
+
+Run with `caddforge run descriptors phesa --config phesa.yaml`. Choose exactly one
+candidate source. `.smi`, `.smiles` and `.txt` accept one SMILES per line plus an
+optional whitespace-separated name; blank lines and comments beginning with `#`
+are ignored. CSV/TSV require a header, the configured SMILES column and optionally
+`name`. Duplicate names receive deterministic unique candidate IDs. Standard core
+gzip handling applies to declared file inputs.
+
+Both GUI monitoring and `caddforge logs <job_id> --follow` show stages, activity
+heartbeats and completed candidate attempts. The measured scoring-stage ETA starts
+after the first completed attempt, includes failed attempts, varies with molecular
+complexity and excludes scheduler waiting and later stages. Native reference and
+conformer operations have no internal work counter; activity is separate from
+scientific advancement. Reporting intervals use inherited configuration settings.
+
+The results table supports numeric similarity sorting and paginated selection.
+Each overlay loads the exact recorded candidate/reference pair with separate SDF
+record indices, retained chemistry and original alignment coordinates. SDF-reference
+mode restores the input reference frame; other modes retain the native PheSA frame.
+The representative shared reference SDF remains available, while pair-specific
+references live under `aligned/references/`. `alignment_manifest_csv` identifies
+these pairs and candidate failures. Partial success retains the existing FAILED job
+status and is displayed as incomplete diagnostics. Legacy results retain scores and
+downloads without guessing missing pair provenance.
+
+The `results_json` result path now points to `results/phesa_results.json`, avoiding
+collision with core's canonical `results/results.json`; `result_record.json` remains
+the canonical result record. Existing score CSV, aligned candidate and merged SDF
+artifacts remain available.
+
+
+### Distributed PhESa execution (release candidate)
+
+Enable automatic candidate partitioning through the ordinary CLI, Python
+`submit_workflow` API, or shared workbench Compute settings:
+
+```yaml
+distribution:
+  enabled: true
+  chunk_size: 1000
+  submission: auto
+  max_concurrent: 20
+  array_task_limit: 1000
+```
+
+Choose exactly one of `chunk_size` (molecules per task) and `chunks`.
+All candidate sources and reference modes are supported. SDF collections are
+partitioned by valid molecule record, retaining original candidate IDs and record
+indices. The same reference and scientific settings apply to every chunk.
+Local execution remains serial; Slurm uses arrays with `auto` or `array`, or
+separate jobs with `individual`. Set `array_task_limit` to your site's permitted
+array size. Array groups run in order to keep the concurrency limit global.
+
+One parent job owns coordination, registered tasks and collection. Parent score
+and alignment tables reference the exact paired files in task directories;
+retain the entire run directory together. `aligned_candidates_dir` is unavailable
+for distributed results: use the `aligned_candidates` path-collection manifest.
+Optional merged SDF output is still explicit. Candidate failures make the parent
+unsuccessful and block downstream stages. Direct `Workflow.run` stays inline;
+use `submit_workflow` to request distribution.
+
+Pipeline stages can enable the same tool configuration, or select explicit
+contract-based scatter:
+
+```yaml
+scatter:
+  by: candidate_sdf_files
+  chunk_size: 1000
+  submission: array
+  max_concurrent: 20
+```
+
+Do not combine stage scatter and enabled tool distribution. Legacy scatter
+without `submission` retains its existing behavior. Recovery uses the shared
+reviewed resume flow; completed chunks are retained, and uncertain execution must
+be reconciled before retrying. No status request performs scientific collection.
+
 ## `ani-conformers`
 
 Generates RDKit conformers, re-ranks representatives with ANI, and writes selected conformers to
@@ -372,6 +467,7 @@ stages:
       precision: 0.0
     scatter:
       by: smiles_file
+      submission: individual
       chunk_size: 5000
     outputs:
       states: protonation_csv
@@ -395,21 +491,20 @@ Pipeline ports:
 | Output | `protonation_table` | tabular scores | `protonation_csv` |
 | Output | `summary` | file | `summary_json` |
 
-Both inputs declare a split contract, so `scatter` works with `strategy: auto`.
-Scattered `protonation_csv` outputs are merged into one table; `protonated_smi`
-shards reduce to a path collection with a manifest.
+File inputs support the workflow's `distribution` settings and pipeline scatter
+with explicit `submission`. The coordinator collects one table and one SMILES
+file in original input order.
 
-Outputs to inspect: `results/protonated.smi` (tab-delimited SMILES and state ID),
-`results/protonation_states.csv`, `results/summary.json`,
-`results/result_record.json`, `stdout.log`.
+Inspect `results/protonated.smi`, `results/protonation_states.csv`,
+`results/summary.json`, and the canonical `results/result_record.json`.
+Follow worker activity through `caddforge logs <job-id> --follow`.
 
-`protonation_states.csv` keeps one row per predicted state and one row per failed
-input, with `input_source`, `input_index`, `input_id`, `variant_id`,
-`protonation_states`, `formal_charge`, `has_ionizable_site`, `engine_fallback`,
-`status` and `error`. Named inputs keep their names as `input_id`; unnamed inputs
-get a digest of their SMILES, so identifiers survive scatter. `engine_fallback:
-true` means the engine returned the molecule unchanged without predicting its
-state; that is not the same as `has_ionizable_site: false`.
+The table keeps one row per predicted state and an audit row for every failed
+record. `input_index` is the original one-based record position and determines
+`input_id`. The original name is kept in `input_name`. Malformed inputs and
+engine fallbacks are excluded from the successful SMILES file. Labels such as
+`BOTH` describe a site across the selected pH window. Each state's actual
+structure and formal charge are shown separately.
 
 By default any failed input fails the job, so a partially protonated library is
 not mistaken for a complete one. Set `ignore_failed_inputs: true` to accept
@@ -420,3 +515,9 @@ recorded failures; a run where every input fails always fails.
 File-based SMILES, SDF, CSV, and TSV inputs may use a trailing `.gz`. This includes nested
 cluster-molecule inputs. CADDForge expands wrappers in runtime scratch; plain inputs and native tool
 formats remain unchanged.
+
+
+Standalone distributed Slurm PhESa submissions now retain the PhESa parent identity
+and schedule collection directly on Slurm. The CLI returns after all arrays and
+the collector are acknowledged; no local completion monitor is needed. Retain the
+shared run directory and its owned tasks for pooled alignment references.

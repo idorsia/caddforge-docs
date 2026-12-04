@@ -14,7 +14,7 @@ Use the same environment for installation and execution. Plugins install core
 automatically but may need external executables or conda-managed dependencies.
 `pip check` checks Python dependency metadata; it cannot verify an engine or GPU.
 See [installation](../getting-started/installation.md) and the selected plugin page.
-Candidate versions are not necessarily published; use compatible source tags until release.
+Use the compatible versions in the [version matrix](../plugins/version-matrix.md), and update worker environments together.
 
 If discovery raises an import error, inspect its first failing module and install
 the plugin's declared requirements. Ordinary tool discovery loads installed entry

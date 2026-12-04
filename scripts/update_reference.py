@@ -10,6 +10,7 @@ from pathlib import Path
 # Do not discover installed entry points or recursively export modules.
 PUBLIC_API: dict[str, tuple[str, ...]] = {
     "config/base.py": ("BaseConfig",),
+    "config/distribution.py": ("DistributionConfig",),
     "core/dataset.py": ("Dataset", "MoleculeSet"),
     "core/model.py": ("Model",),
     "core/job.py": ("JobStatus", "Job"),
@@ -28,7 +29,7 @@ PUBLIC_API: dict[str, tuple[str, ...]] = {
     "core/artifacts.py": ("ArtifactKind", "ArtifactRef", "InputPort", "OutputPort", "SplitContract"),
     "core/tool.py": ("ToolPlugin", "ToolSpec"),
     "plugins.py": ("get_tool",),
-    "pipeline/spec.py": ("PipelineSpec", "PipelineStageSpec", "PipelineDefaults", "ScatterSpec", "load_pipeline_spec"),
+    "pipeline/spec.py": ("PipelineSpec", "PipelineStageSpec", "PipelineDefaults", "ScatterSpec", "OrchestrationConfig", "load_pipeline_spec"),
     "pipeline/executor.py": ("PipelineExecutionResult", "run_pipeline"),
 }
 
@@ -74,9 +75,8 @@ def render(core_source: Path) -> str:
         "Generated from the reviewed core sources using `scripts/update_reference.py`. "
         "Builds consume this checked-in reference and do not import or discover plugins. "
         "Version and tag provenance are recorded in the [version matrix](../plugins/version-matrix.md).\n",
-        "This reference includes the new APIs in the "
-        "[locally tagged source releases](../plugins/version-matrix.md#next-release-targets); "
-        "they are not all available in the published core version.\n",
+        "This reference describes core 0.25.0 in the "
+        "[bundle 0.26.0 component set](../plugins/version-matrix.md#component-versions).\n",
         "Use [plugin contracts](../core/plugins.md) to obtain tool configurations and workflows. "
         "Call `submit_workflow` for backend-aware execution; direct workflow calls are intended "
         "for tests and custom inline execution. See [the first workflow](../getting-started/first-workflow.md).\n",

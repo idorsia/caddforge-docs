@@ -79,6 +79,12 @@
   },
   {
     "section": "md",
+    "tool": "trajectory-analysis",
+    "config": "cadd_md.trajectory_analysis.config.TrajectoryAnalysisConfig",
+    "path": "tools/md-trajectory-analysis.yaml"
+  },
+  {
+    "section": "md",
     "tool": "minimize",
     "config": "cadd_md.minimize.MinimizeConfig",
     "path": "tools/md-minimize.yaml"
@@ -100,6 +106,12 @@
     "tool": "inducia",
     "config": "cadd_md.inducia.workflow.InduciaConfig",
     "path": "tools/md-inducia.yaml"
+  },
+  {
+    "section": "fep",
+    "tool": "rbfe",
+    "config": "cadd_fep.openfe_rbfe.settings.RbfeConfig",
+    "path": "tools/fep-rbfe.yaml"
   },
   {
     "section": "fep",

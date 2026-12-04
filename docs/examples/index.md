@@ -4,7 +4,7 @@ Start with the [local workflow](../getting-started/first-workflow.md) and [small
 
 ## Scientific configuration templates
 
-These templates accompany the public plugin pages. They need prepared inputs and the scientific runtimes listed below. They are schema-checked against the tagged components in the [version matrix](../plugins/version-matrix.md); engine execution is not part of the docs-only CI. Replace placeholders, check molecular preparation, and scale compute settings before running a scientific job. They do not download experimental data.
+These templates accompany the public plugin pages. They need prepared inputs and the scientific runtimes listed below. For released tools, schema checks use the tagged components in the [version matrix](../plugins/version-matrix.md). The Hybrid RBFE template uses the configuration schema from the feature branch. Replace placeholders, check molecular preparation, and scale compute settings before running a scientific job.
 
 | Workflow | Configuration | Runtime / preparation |
 | --- | --- | --- |
@@ -19,12 +19,13 @@ These templates accompany the public plugin pages. They need prepared inputs and
 | [`md/center-and-align`](../plugins/md.md#center-and-align) | [YAML](tools/md-center-and-align.yaml) | MDAnalysis; matching topology and trajectory, atom selections |
 | [`md/extract-frames`](../plugins/md.md#extract-frames) | [YAML](tools/md-extract-frames.yaml) | MDAnalysis and applicable trajectory readers; frame/time selections |
 | [`md/cluster-representative`](../plugins/md.md#cluster-representative) | [YAML](tools/md-cluster-representative.yaml) | MDAnalysis and clustering stack; matching topology/trajectory and representative criteria |
-| [`md/gamd` (publication pending)](../plugins/md.md#gamd-unreleased) | [YAML](tools/md-gamd.yaml) | Matching locally tagged core/MD source wheels, AmberTools, OpenMM; resolved protein/ligand chemistry |
+| [`md/gamd`](../plugins/md.md#gamd) | [YAML](tools/md-gamd.yaml) | Core 0.24.0 and MD 0.15.0, AmberTools, OpenMM; resolved protein/ligand chemistry |
 | [`md/plain-md`](../plugins/md.md#plain-md) | [YAML](tools/md-plain-md.yaml) | OpenMM and preparation/parameterization stack; authoritative protein/ligand chemistry |
 | [`md/minimize`](../plugins/md.md#minimize) | [YAML](tools/md-minimize.yaml) | OpenMM, ParmEd and AmberTools for automatic preparation; or validated prepared topology and mapping |
 | [`md/openbpmd`](../plugins/md.md#openbpmd) | [YAML](tools/md-openbpmd.yaml) | OpenMM, OpenBPMD preparation stack and AmberTools; complete complex and ligand chemistry |
 | [`md/grand`](../plugins/md.md#grand) | [YAML](tools/md-grand.yaml) | grand, OpenMM, OpenMMTools/force fields and OpenFF; ligand-centered pocket and parameterized complex |
 | [`md/inducia`](../plugins/md.md#inducia) | [YAML](tools/md-inducia.yaml) | Public descriptor/docking dependencies, GNINA, grand, OpenMM, AmberTools and OpenBPMD; prepared inputs |
+| [`fep/rbfe`](../plugins/fep.md#rbfe) | [YAML](tools/fep-rbfe.yaml) | Hybrid RBFE feature branch, OpenFE 1.13.0, and a reviewed network bundle |
 | [`fep/openfe-abfe`](../plugins/fep.md#openfe-abfe) | [YAML](tools/fep-openfe-abfe.yaml) | OpenFE, OpenFF and parameterization stack; prepared complex, convergence assessment |
 | [`fep/openfe-rbfe-septop`](../plugins/fep.md#openfe-rbfe-septop) | [YAML](tools/fep-openfe-rbfe-septop.yaml) | OpenFE/SepTop runtime, ligand mapping and parameterization; scientifically suitable paired systems |
 | [`qm/transfer-free-energy`](../plugins/qm.md#transfer-free-energy) | [YAML](tools/qm-transfer-free-energy.yaml) | PySCF/openCOSMO-RS stack; conformers, solvent structures, and standard state |

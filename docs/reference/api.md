@@ -2,7 +2,7 @@
 
 Generated from the reviewed core sources using `scripts/update_reference.py`. Builds consume this checked-in reference and do not import or discover plugins. Version and tag provenance are recorded in the [version matrix](../plugins/version-matrix.md).
 
-This reference includes the new APIs in the [locally tagged source releases](../plugins/version-matrix.md#next-release-targets); they are not all available in the published core version.
+This reference describes core 0.25.0 in the [bundle 0.26.0 component set](../plugins/version-matrix.md#component-versions).
 
 Use [plugin contracts](../core/plugins.md) to obtain tool configurations and workflows. Call `submit_workflow` for backend-aware execution; direct workflow calls are intended for tests and custom inline execution. See [the first workflow](../getting-started/first-workflow.md).
 
@@ -26,13 +26,18 @@ Declared fields and enum values (inherited fields are documented on the base cla
 run_directory: Path | None = None
 registry_path: Path | None = None
 backend: str = 'local'
+distribution: DistributionConfig = Field(default_factory=DistributionConfig)
 slurm_partition: str | None = None
+slurm_python_executable: str | None = None
 slurm_time: str | None = None
 slurm_account: str | None = None
 sbatch_options: list[str] = Field(default_factory=list)
 slurm_setup_commands: list[str] = Field(default_factory=list)
 job_name: str | None = None
 export_results: bool = False
+progress_update_interval_seconds: float = Field(5, gt=0, description='Minimum interval between measured stage reports.')
+heartbeat_interval_seconds: float = Field(30, gt=0, description='Quiet-worker activity heartbeat interval.')
+log_sync_interval_seconds: float = Field(30, gt=0, description='Scratch log and progress copy-back interval.')
 slurm_nodes: int = 1
 slurm_ntasks: int = 1
 slurm_cpus_per_task: int = 1
@@ -86,6 +91,36 @@ Return a dict with defaults or placeholders for required fields.
 
 Returns:
     dict[str, Any]: Example config mapping.
+```
+
+## `caddforge.config.distribution`
+
+### `DistributionConfig`
+
+```python
+class DistributionConfig(BaseModel)
+```
+
+```text
+Split independent inputs into tasks and collect their results.
+```
+
+Declared fields and enum values (inherited fields are documented on the base class):
+
+```python
+enabled: bool = False
+by: str | None = None
+chunks: int | None = Field(default=None, ge=1)
+chunk_size: int | None = Field(default=None, ge=1)
+submission: Literal['auto', 'individual', 'array'] = 'auto'
+max_concurrent: int | None = Field(default=None, ge=1, description='Maximum running array tasks. Local chunks execute serially.')
+array_task_limit: int = Field(default=1000, ge=1)
+```
+
+#### `validate_partition`
+
+```python
+def validate_partition(self) -> 'DistributionConfig'
 ```
 
 ## `caddforge.core.dataset`
@@ -462,7 +497,7 @@ extra_sbatch_options: list[str] = field(default_factory=list)
 ### `submit_workflow`
 
 ```python
-def submit_workflow(workflow, cfg: BaseConfig, *, backend_name: str, runs_root: Path | str=Path('runs'), registry_path: Path | None=None, job_name: str | None=None, submission_cwd: Path | None=None, local_async: bool=False, backend_options: BackendOptions | None=None, emit: EmitFn | None=None, prepared_job_callback: Callable[[Job], None] | None=None, input_ports: tuple[InputPort, ...]=()) -> Job
+def submit_workflow(workflow, cfg: BaseConfig, *, backend_name: str, runs_root: Path | str=Path('runs'), registry_path: Path | None=None, job_name: str | None=None, submission_cwd: Path | None=None, local_async: bool=False, backend_options: BackendOptions | None=None, emit: EmitFn | None=None, prepared_job_callback: Callable[[Job], None] | None=None, input_ports: tuple[InputPort, ...]=(), defer_submission: bool=False) -> Job
 ```
 
 ```text
@@ -695,12 +730,16 @@ Files are copied to a temporary file in the destination directory and then
 atomically published with :func:`os.replace`. Copy failures remain queued
 and are retried without interrupting the producer. ``finalize`` stops the
 worker, performs one final pass over unresolved files, and returns a report.
+``on_published`` runs in that worker after each verified atomic copy, before
+its immutable source snapshot is removed. Use idempotent callbacks for
+policy-specific cleanup; callback failures are logged without undoing the
+successful publication or stopping other copies.
 ```
 
 #### `__init__`
 
 ```python
-def __init__(self, *, interval_seconds: float=5.0) -> None
+def __init__(self, *, interval_seconds: float=5.0, on_published: Callable[[ArtifactCopy], None] | None=None, on_maintenance: Callable[[], bool] | None=None) -> None
 ```
 
 #### `start`
@@ -716,7 +755,7 @@ Start the background worker if it is not already running.
 #### `enqueue_files`
 
 ```python
-def enqueue_files(self, files: Iterable[tuple[Path, Path]], *, group_id: str | None=None, depends_on: Iterable[Path]=(), replace_pending: bool=False) -> None
+def enqueue_files(self, files: Iterable[tuple[Path, Path]], *, group_id: str | None=None, depends_on: Iterable[Path]=(), replace_pending: bool=False, preserve_pending: bool=False) -> None
 ```
 
 ```text
@@ -725,12 +764,14 @@ Queue immutable sources, optionally after other destination paths.
 ``replace_pending`` permits newer immutable snapshots to supersede a
 destination's previous snapshot. Producers must never mutate queued
 sources. Dependencies must be registered before their dependants.
+``preserve_pending`` pins that snapshot until publication and coalesces
+newer updates into one successor, preventing publication starvation.
 ```
 
 #### `enqueue_snapshot`
 
 ```python
-def enqueue_snapshot(self, source: Path, destination: Path, *, snapshot_directory: Path, depends_on: Iterable[Path]=()) -> None
+def enqueue_snapshot(self, source: Path, destination: Path, *, snapshot_directory: Path, depends_on: Iterable[Path]=(), preserve_pending: bool=False) -> None
 ```
 
 ```text
@@ -739,6 +780,7 @@ Own an immutable local snapshot until copied or safely superseded.
 Only local snapshot I/O occurs in the producer. The worker removes
 acknowledged/superseded snapshots after any in-flight copy completes.
 Pending snapshots remain available for recovery after finalization.
+``preserve_pending`` keeps one pinned generation and its latest successor.
 ```
 
 #### `finalize`
@@ -748,7 +790,7 @@ def finalize(self) -> ArtifactSyncReport
 ```
 
 ```text
-Stop retrying, make one final copy pass, and return queue state.
+Drain finite queued generations and retry optional final maintenance.
 ```
 
 #### `report`
@@ -787,7 +829,7 @@ input_ports: tuple[InputPort, ...] = ()
 ### `submit_task_graph`
 
 ```python
-def submit_task_graph(parent: Job, tasks: list[Task], finalizer: Task, *, backend_options: BackendOptions | None=None, local_async: bool=False, emit: Callable[[str], None] | None=None) -> Job
+def submit_task_graph(parent: Job, tasks: list[Task], finalizer: Task, *, backend_options: BackendOptions | None=None, local_async: bool=False, emit: Callable[[str], None] | None=None, bulk_options: dict[str, Any] | None=None) -> Job
 ```
 
 ```text
@@ -822,13 +864,15 @@ Declared fields and enum values (inherited fields are documented on the base cla
 offset: int = 0
 tail: bytes = b''
 pending: bytes = b''
-seen_events: set[tuple[str, int]] = field(default_factory=set)
+seen_events: set[tuple[str, str, int]] = field(default_factory=set)
+max_seen_events: int = 20000
+max_pending_bytes: int = 65536
 ```
 
 #### `read`
 
 ```python
-def read(self, path: Path, *, final: bool=False) -> list[str]
+def read(self, path: Path, *, final: bool=False, max_bytes: int | None=None) -> list[str]
 ```
 
 ```text
@@ -842,13 +886,13 @@ def job_log_sources(job: Job) -> dict[Path, str]
 ```
 
 ```text
-Discover graph children from persisted metadata, without tool knowledge.
+Compatibility mapping over the shared typed log discovery API.
 ```
 
 ### `worker_logging`
 
 ```python
-def worker_logging(logger_name: str, stream: TextIO, *, heartbeat_seconds: float=30) -> Iterator[None]
+def worker_logging(logger_name: str, stream: TextIO, *, heartbeat_seconds: float=30, job_id: str='unknown', attempt_id: str | None=None, session_id: str | None=None, on_heartbeat: Callable[[], None] | None=None, event_filter: Callable[[logging.LogRecord], bool] | None=None, stage_name: Callable[[], str] | None=None) -> Iterator[logging.Handler]
 ```
 
 ```text
@@ -864,23 +908,33 @@ class StageProgress()
 ```
 
 ```text
-Report known work bounds without inventing estimates for scheduler waits.
+Report known work bounds, or explicit indeterminate work, without queue ETAs.
 ```
 
 #### `__init__`
 
 ```python
-def __init__(self, stage: str, total: int, *, logger: logging.Logger, initial: int=0, interval_seconds: float=30, unit: str='steps', on_update: Callable[[dict[str, Any]], None] | None=None) -> None
+def __init__(self, stage: str, total: float | None, *, logger: logging.Logger, initial: float=0, interval_seconds: float | None=None, unit: str='steps', on_update: Callable[[dict[str, Any]], None] | None=None, summary: str='', **details: Any) -> None
+```
+
+#### `snapshot`
+
+```python
+def snapshot(self, now: float | None=None) -> dict[str, Any]
+```
+
+```text
+Calculate an estimate without claiming that heartbeat advanced work.
 ```
 
 #### `update`
 
 ```python
-def update(self, current: int, *, force: bool=False, **details: Any) -> None
+def update(self, current: float, *, force: bool=False, measured_elapsed_seconds: float | None=None, measurement_timeout_seconds: float | None=None, measurement_age_seconds: float=0, **details: Any) -> None
 ```
 
 ```text
-Publish progress on stage entry, wall-clock intervals and completion.
+Publish stage entry, bounded monotonic counters, and terminal outcomes.
 ```
 
 ## `caddforge.core.backend`
@@ -946,6 +1000,16 @@ def submit_dependent(self, job: Job, run_callable: Callable[[Job], Result], depe
 
 ```text
 Submit with backend-owned dependency semantics when supported.
+```
+
+#### `submit_bulk`
+
+```python
+def submit_bulk(self, entries: list[tuple[Job, Callable[[Job], Result]]], *, max_concurrent: int | None=None, task_limit: int=1000) -> dict[str, JobHandle]
+```
+
+```text
+Submit independent work; backends may optimize its transport.
 ```
 
 #### `restore_handle`
@@ -1157,6 +1221,11 @@ kind: ArtifactKind | str = ArtifactKind.MOLECULE_COLLECTION
 strategy: Literal['sdf', 'csv', 'tsv', 'lines', 'auto'] = 'auto'
 merge_outputs: dict[str, Literal['csv', 'tsv', 'sdf', 'jsonl', 'manifest', 'auto']] = field(default_factory=dict)
 item_path_field: str | None = None
+prepare: Callable[[Any, Path, Any], Iterable[Any]] | None = None
+collect: Callable[[Any, Any, list[Any]], Any] | None = None
+verify: Callable[[Any, Any, Any], None] | None = None
+retains_inputs: bool = False
+legacy_scatter: bool = True
 ```
 
 ## `caddforge.core.tool`
@@ -1187,6 +1256,8 @@ workflow_cls: Type[Workflow]
 input_ports: tuple[InputPort, ...] = ()
 output_ports: tuple[OutputPort, ...] = ()
 split_contracts: tuple[SplitContract, ...] = ()
+resume_spec: ToolResumeSpec | None = None
+input_fingerprint: Callable[[BaseConfig], dict[str, str]] | None = None
 ```
 
 ### `ToolSpec`
@@ -1255,6 +1326,7 @@ Declared fields and enum values (inherited fields are documented on the base cla
 ```python
 version: int = 1
 name: str = 'pipeline'
+orchestration: OrchestrationConfig = Field(default_factory=OrchestrationConfig)
 defaults: PipelineDefaults = Field(default_factory=PipelineDefaults)
 stages: list[PipelineStageSpec]
 ```
@@ -1319,6 +1391,26 @@ by: str
 chunks: int | None = Field(default=None, ge=1)
 chunk_size: int | None = Field(default=None, ge=1)
 strategy: Literal['auto', 'sdf', 'csv', 'tsv', 'lines'] = 'auto'
+submission: Literal['auto', 'individual', 'array'] | None = None
+max_concurrent: int | None = Field(default=None, ge=1)
+array_task_limit: int = Field(default=1000, ge=1)
+```
+
+### `OrchestrationConfig`
+
+```python
+class OrchestrationConfig(BaseModel)
+```
+
+```text
+Independent coordinator compute policy; scientific stages retain theirs.
+```
+
+Declared fields and enum values (inherited fields are documented on the base class):
+
+```python
+backend: Literal['auto', 'local', 'slurm'] = 'auto'
+compute: CoordinatorCompute = Field(default_factory=CoordinatorCompute)
 ```
 
 ### `load_pipeline_spec`

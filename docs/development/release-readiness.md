@@ -1,90 +1,66 @@
 # Public Release Checklist
 
-These docs describe the reviewed public component set. They do not assert that
-tagged packages have already been published or that the full bundle currently
-resolves from a public package index.
+The [version matrix](../plugins/version-matrix.md) describes candidate bundle 0.26.0 and
+its exact component versions. Use this checklist when preparing a release.
 
-## Documentation and package checks
+## Freeze the complete source set
 
-- Run strict builds and local-link/anchor checks. Verify rendered pages, search
-  indexes, and assets in wheels, and rebuild from source distributions.
-- Run lightweight tutorials and validate the supplied scientific templates against
-  the intended public plugin versions. Record external-engine validation separately.
-- Review examples, screenshots, scientific data provenance, and repository history
-  before exposing an existing repository. A clean current tree does not clean history.
-- Set public repository/site URLs and monitored support and security-reporting routes.
-- Add reviewed contributor/community policies to public package repositories.
+Update package versions, dependency floors, bundle pins, release notes,
+installation examples and generated API references together. Build and validate
+wheels and source distributions before the first branch push. Keep each reviewed
+commit fixed while its branch and tag workflows run; creating an annotated tag
+requires no edits to source files. Preserve all historical tags.
 
-## Deferred GUI security work
+## Release order
 
-The focused GUI security fix remains a follow-up: apply authentication consistently
-to plugin extension routes, support authenticated browser requests, and ensure
-uploaded filenames cannot escape their staging directory. Validate these together
-before exposing the GUI to untrusted clients.
+| Order | Repository | Candidate version |
+| --- | --- | --- |
+| 1 | `caddforge-core` | `0.25.0` |
+| 2 | `caddforge-gui` | `0.8.0` |
+| 3 | `caddforge-descriptors` | `0.13.0` |
+| 4 | `caddforge-docs` | `0.5.0` |
+| 5 | `caddforge-bundle` | `0.26.0` |
 
-## Licensing and distribution prerequisites
+These candidates are pending validation, approval, tags and publication.
+Docking 0.8.0, MD 0.15.0, FEP 0.8.0, data science 0.5.0, ML 0.4.0 and QM 0.3.0
+retain their published versions. Derive the order from current metadata and workflow
+validation requirements using the workspace caddforge-release helper.
 
-Package metadata declares MIT, and each package includes the project license text.
-The GUI ships React's full notice and MIT text. The docs ship the
-[third-party notices](../explanation/third-party-notices.md) and full licence texts
-with the site; unused language-search libraries are excluded from the English
-site. MD retains the vendored OpenBPMD notice and licence; the planned GaMD
-release also includes its pinned integrator's MIT licence and modification notice. Preserve these notices
-and review them when dependencies or generated assets change. Model weights and
-scientific data remain subject to their own terms; the project licence does not
-replace those terms.
+For each repository:
 
-The edited QM and docking sources use the published maintained distributions
-`caddforge-opencosmors==0.0.1` and `caddforge-unidock-tools==1.1.3`,
-respectively, replacing the previous direct Git dependencies.
-PyOCL is published as `pyocl-idor`; the edited component sources require
-`pyocl-idor>=0.8.3` and Java 21 or newer. Python imports remain `pyocl`.
-The inherited CADDForge releases do not contain these dependency changes. Release
-updated components and test the resulting bundle pins against public indexes.
-Verify the full installation before enabling package publication. Create
-the public release repositories, record reviewed commits, and create release tags
-once the packages are clean. Update the [version matrix](../plugins/version-matrix.md)
-with those actual versions, commits, tags, and publication status; a Git tag is
-not evidence of a published package.
+1. Push only the reviewed branch commit: `git push --no-follow-tags origin main`.
+2. Wait for all required GitHub Actions branch checks to pass on that exact commit.
+3. Create an annotated `v<version>` tag on the reviewed commit, then push only that
+   tag: `git push --no-follow-tags origin tag v<version>`.
+4. Wait for tag CI and PyPI publication before proceeding to the next repository.
 
-The current matrix records all ten pinned component source tags and their
-verified PyPI publication, including MD `0.13.0` and documentation `0.3.0`,
-checked on 2026-10-19. Bundle `0.23.1` pins these published
-versions, has source tag `v0.23.1`, and is also published on PyPI.
-All 32 installed-wheel packaging, metadata, and migration tests passed for
-`0.23.1` on Python 3.10 and 3.12. The unchanged component set previously passed
-clean public-PyPI installation checks locally as bundle `0.23.0`. Both environments passed
-`pip check`, discovery of all 26 tools and three GUI extensions, configuration
-templates, GUI/docs assets, and local workflow/result persistence. External
-scientific engines and model weights were not exercised. Run the required
-GitHub release checks before publishing.
+Avoid `--tags` and `--follow-tags`: existing local tags are independent of this
+release sequence. Branch pushes and manual workflows validate but never publish.
+If CI exposes a defect, stop the sequence and review the required correction
+before proceeding; never tag a failed commit or silently move a release tag.
 
-## Next release set
+## Validation gates
 
-Annotated local source tags now identify core `v0.23.0`, MD `v0.14.0` and docs
-`v0.3.1`; no pushes or publications have been performed by this work. Bundle
-`v0.24.0` remains planned. Other component and third-party versions remain
-unchanged. The [version matrix](../plugins/version-matrix.md#next-release-targets)
-records the scope, required metadata/pin updates and release ordering.
+- Build one wheel/source archive pair, validate public metadata and confirm that
+  both artifacts and the intended tag match the explicit source version.
+- Test the installed wheel on Linux/Python 3.10 and 3.12, excluding checkout runtime
+  imports. Run frontend tests, typechecking and asset-reproducibility checks for GUI.
+- Build docs strictly, check local links/anchors, validate examples and API-reference
+  freshness, rebuild from the sdist and exercise installed CLI/Python tutorials.
+- Validate the complete bundle's pins, extras, import/CLI ownership and discovery.
+  Bundle CI must pass the public-index ownership-migration test and full clean
+  installation before publication. Local candidate wheels are separate evidence.
+- Record external-engine/CUDA validation and scientific qualification separately.
+  Package CI does not establish target-system convergence or free-energy accuracy.
 
-Local validation on 2026-10-19 passed 305 core tests and 314 MD tests, with
-four MD checks skipped, including unavailable GPU checks. Documentation examples,
-strict builds and local links are checked separately. These tests are implementation
-checks; they do not establish system-specific GaMD sampling quality or a successful
-public-index installation of the new bundle. Publish and test actual component
-artifacts before claiming the updated bundle set is release-ready.
+## Distribution and hosting
 
-The bundle remains in its `0.x` initial development series. Reserve `1.0.0` for a
-future stable API commitment; the bundle and components have independent version
-sequences.
+Retain project licences and bundled dependency notices, including React, Mol*,
+the documentation theme/search assets, OpenBPMD, the GaMD integrator and OpenFE/GUFE
+reference settings. Recheck attribution when dependencies or assets change.
+External engines, model weights and scientific data retain their own terms.
 
-Release core, then GUI before FEP and docking, then descriptors and docking
-before MD. Publish data science before docs, and publish the bundle last with
-exact tested pins.
-The bundle includes docs as a default dependency; the docs wheel
-must be available on the chosen package index before that bundle is installed.
-Component versions remain independent. Update documented versions and migration
-instructions with each release. Before pushing a release tag, configure the
-project's PyPI Trusted Publisher for `release.yml` and the `pypi` environment.
-Pushing a matching `v*` tag publishes after validation; ordinary documentation
-changes and manual runs do not publish. Site deployment remains separately opt-in.
+Configure each PyPI project's Trusted Publisher for GitHub owner `idorsia`, its
+repository, workflow `release.yml` and environment `pypi` before pushing release
+tags. The bundle's PyPI project is `caddforge`. Repository workflows do not
+configure PyPI account permissions. Pages deployment is separate and opt-in.

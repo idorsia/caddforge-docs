@@ -1,7 +1,6 @@
-# Configuration template: supply prepared inputs and required runtime.
+# Choose one candidate source; run with caddforge run descriptors phesa --config this.yaml
 reference_smiles: "CCO"
-candidate_smiles:
-  - "CCCO"
-  - "CCCCO"
+candidate_smiles_file: candidates.smi
+candidate_smiles_column: smiles
 max_confs: 200
 pp_weight: 0.5

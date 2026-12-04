@@ -1,34 +1,65 @@
 # Documentation Release Notes
 
-## 0.3.1 — tagged locally, publication pending
+## 0.5.0 — bundle 0.26.0 release candidate
 
-Annotated documentation source tag: `v0.3.1`. The associated source tags are
-core `v0.23.0` at `7b8fa521d0a3` and MD `v0.14.0` at `aa876ef0f1b1`.
-All three tags are local; they have not been pushed or published by this work.
-Bundle `v0.24.0` remains planned, not created. See the
-[version matrix](../plugins/version-matrix.md#next-release-targets).
+Prepared candidates: core 0.25.0, GUI 0.8.0, descriptors 0.13.0,
+docs 0.5.0 and bundle 0.26.0. Tags and PyPI publication are pending approval
+and successful branch and tag CI. Docking 0.8.0, MD 0.15.0, FEP 0.8.0,
+data science 0.5.0, ML 0.4.0 and QM 0.3.0 retain their published versions.
 
-- Document `md/gamd` for solvated proteins and protein–ligand complexes, including
-  the shared conventional NPT volume pilot, independent replicas, protocol
-  phases, scientific checks and fixed-bias reweighting limits.
-- Explain verified pilot parameter reuse, scratch staging, resilient log/artifact
-  synchronization, checkpoint resume and the terminal analysis job.
-- Document combined parent logs with UTC timestamps, progress, heartbeats and
-  measured stage-local ETAs. Refresh the generated core API reference for the
-  shared lifecycle, task-graph and observability helpers.
-- Document `trajectory_format: xtc` as the default, optional DCD, topology and
-  complete production exports, replica boundaries and analysis-only conversion.
-  Explain the existing downstream DCD timing limitations; those fixes remain
-  follow-up work.
-- Explain sparse RMSD free-energy profiles and the separate raw CV time traces
-  and distributions. Preserve sampling thresholds and scientific qualifications.
-- Add the GaMD example and integrator licence/attribution within the existing MD
-  package page. Distinguish the annotated local source tags from published
-  packages and the still-planned next bundle.
-- Recheck release pages on 2026-10-19: bundle `0.23.1` and its ten pinned
-  components are published. Correct the stale pending-publication guidance in
-  installation instructions and release pages. The published `0.3.0` docs retain
-  the older snapshot embedded in their wheel.
+- Core adds opt-in tool-declared distribution, immutable chunk plans, Slurm arrays,
+  verified collection and reviewed recovery. Pipeline coordinators can run on
+  Slurm with file-only execution-family declarations; scientific workers do not
+  access the central registry. Legacy scatter remains available.
+- GUI adds distribution controls for declared tools, pipeline coordinator settings
+  and a distinct submission-preparation phase before scheduler acknowledgement.
+- Descriptors adds distributed PhESa for all candidate sources and reference modes,
+  retaining exact candidate/reference pairs, source indices and verified inputs.
+- GUI and descriptors require core >=0.25.0; descriptors' GUI extra requires
+  GUI >=0.8.0. The bundle pins this component set.
+- Documentation updates configuration, authoring, installation and public API
+  references. Packaging tests and native scientific qualification are recorded
+  separately in the release audit.
+
+## 0.4.0 — bundle 0.25.0 component set
+
+This release documents core 0.24.0, GUI 0.7.0, descriptors 0.12.0, docking 0.8.0,
+MD 0.15.0 and FEP 0.8.0. Data science 0.5.0, ML 0.4.0 and QM 0.3.0 are unchanged.
+See the [version matrix](../plugins/version-matrix.md#component-versions).
+
+- Core: shared workbench metadata, reporting and measured progress, durable
+  submission/recovery, preparation pipelines, verified publication, optional exports
+  and artifact retirement.
+- GUI: complete schema-based setup, compute profiles, durable drafts, job actions,
+  exact molecular scenes, interactive trajectory/time-series/matrix views, native
+  settings controls and paired PheSA alignment results.
+- Descriptors: candidate SMILES-file inputs, standard lifecycle reporting and exact
+  candidate/reference alignment provenance with separate SDF record indices.
+- Docking: common GNINA, UniDock and iDockYa pose manifests, shared result handling
+  and optional preparation for rigid PDB receptors.
+- MD: GaMD GUI setup, checkpoint continuation, calibration diagnostics, verified
+  XTC archives and independent analysis; plain MD and reusable trajectory analysis;
+  strict structure-preparation chemistry records; and continuous-coordinate OpenBPMD
+  dynamics/scoring with checksummed CV agreement and native score definitions.
+- MD compatibility: periodic trajectory reconstruction uses shared explicit-bond
+  traversal across supported MDTraj versions. Scientific output scans prune private
+  snapshot/input directories before descent, preventing cleanup races on Python 3.10
+  while preserving errors for inaccessible scientific outputs.
+- FEP: ABFE/RBFE workbench setup and monitored execution, reviewed engine settings,
+  recorded convergence/matrix diagnostics and capability-qualified OpenFE reporting.
+- Packaging: explicit release versions are declared before branch CI and must match
+  annotated release tags. Bundle 0.25.0 pins the complete set and enables descriptors'
+  GUI extra alongside the existing user-facing extras.
+- Documentation: refresh installation, API reference, plugin pages, examples and
+  third-party attribution for the same component set.
+
+## 0.3.1
+
+Documented core 0.23.0 task graphs and MD 0.14.0 GaMD, including the shared NPT
+pilot, independent replicas, resilient scratch publication, checkpoint recovery,
+XTC/DCD exports and fixed-bias reweighting qualifications. Bundle 0.24.0 included
+that component set. The current versions above include the subsequent workbench,
+reporting, preparation and scientific correctness updates.
 
 ## Bundle 0.23.1 publication follow-up
 
@@ -45,7 +76,7 @@ exhausted runner storage and prevented that bundle version's publication.
   migration tests on Python 3.10/3.12. The unchanged component set also passed
   public-index installation, 26-tool/three-GUI-extension discovery, configuration
   templates, assets and local workflow/result persistence. These historical
-  results do not validate the planned `0.24.0` bundle or external engines.
+  results do not validate later bundle releases or external engines.
 
 ## 0.3.0
 

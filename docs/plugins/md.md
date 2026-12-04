@@ -2,12 +2,9 @@
 
 Package: `caddforge-md`
 
-!!! info "Public source tag"
-    Released MD `0.13.0`, tagged `v0.13.0`, is published on PyPI. This source
-    page also covers MD `0.14.0` with core `0.23.0`, identified by annotated
-    local tags `v0.14.0` and `v0.23.0`. They have not been pushed or published
-    by this work. See the [version matrix](version-matrix.md) for source and
-    published versions.
+!!! info "Version 0.15.0"
+    This page describes `caddforge-md==0.15.0` with core 0.24.0, GUI 0.7.0,
+    descriptors 0.12.0 and docking 0.8.0. See the [version matrix](version-matrix.md).
 
 The MD plugin provides molecular dynamics preparation, simulation, and analysis workflows.
 
@@ -20,6 +17,48 @@ validation does not establish scientific validity or engine availability. See th
 [version matrix](version-matrix.md) for release tags and publication status.
 
 ## `fix-structure`
+
+### Workbench repair and optional preparation
+
+The workbench exposes **Fix Structure** as a standalone
+tool. Inputs selects the exact PDB; Method makes protein protonation/pH, independent
+terminal treatment and required OpenMM force fields explicit. Advanced controls keep
+the native normalization, membrane and validation policies available. Repair adds
+protein/cap and supported membrane hydrogens; it leaves ligands/cofactors untouched
+and does not rebuild missing loops. Approximate cap geometry should be minimized
+before production MD.
+
+Results provide on-demand supplied/prepared structures in the shared molecular viewer
+and paginated chemistry, link, normalization and alias diagnostics. Failed jobs retain
+available diagnostics without advertising their structure as a successful preparation.
+Use **Use in …** to create a reviewable downstream draft with the exact PDB and paired
+chemistry records; all source files are retained independently when submitted.
+
+Plain MD, GaMD and OpenBPMD offer **Prepare with Fix Structure** after choosing a PDB
+in Inputs. It is off by default. Configure the same repair fields in the expandable
+panel. Compute inherits the calculation's entire profile, including GPU requests;
+untick inheritance to choose separate preparation compute settings. Review shows
+`Fix Structure → calculation`. Run submits one registered workflow, then starts the
+calculation only after repair and verified artifact publication succeed. Native
+stage progress, logs and results remain accessible, including GaMD's pilot/replicas.
+The parent links to the calculation's analysis and owns a single combined export.
+
+Repair workers declare the artifacts they produced and whether protein residues were
+recognized. Before success, they verify the PDB, normalization/alias diagnostics and,
+for protein repairs, both chemistry records against the exact repaired structure.
+Required missing, malformed or mismatched records fail preparation and retain recovery
+evidence. Publication verifies the persistent copies before exposing result paths.
+Standalone repairs without recognized protein do not fabricate protein records;
+automatic MD preparation still requires the pair and reports why it is unavailable.
+These artifact-contract checks are included in MD 0.15.0.
+
+Checkpoint or prebuilt Amber starts, existing chemistry records/mappings and conflicting
+hydrogen/custom-script settings disable automatic repair with an explanation. No
+scientific retry is implicit. **Resume workflow** reviews stopped stages, reuses
+verified repair and delegates supported checkpoint recovery; **Retry as new** retains
+the original two-stage setup. A stopped coordinator may reattach to known live stages
+without resubmitting them. Uncertain submissions require reconciliation.
+
 
 Conservatively repairs protein hydrogens in a protein-only PDB, protein-ligand complex PDB, or existing POPC/POPE membrane system before OpenMM simulations. The tool preserves explicit protein protonation choices where possible, repairs configured membrane lipid hydrogens with OpenMM force-field templates, leaves ligands/cofactors untouched, and preserves ligand/cofactor `CONECT` records and PDB formal-charge fields by default.
 
@@ -448,11 +487,34 @@ The standardized result exposes `prepared_structure`, `minimized_structure`, `tr
 
 Set `repeats` above one to submit independent simulations with distinct reproducible seeds. The
 parent records child IDs and publishes `replicas_manifest.json` with aggregate completion metrics
-when every child reaches a terminal state. In the locally tagged MD 0.14.0 source, repeats use
+when every child reaches a terminal state. In MD 0.15.0, repeats use
 core's shared execution graph: Slurm submits all repeat children and an `afterany` finalizer
 without waiting between submissions; local execution runs children serially and can detach
 one coordinator with `local_async=True`. Status queries do not trigger finalization for these
 new jobs. Released repeat-parent records remain readable.
+
+Plain MD uses the shared GUI setup and compute profiles.
+Solvation/prepared and membrane settings appear conditionally while retaining their
+values. Production progress and stage-local ETA observe native OpenMM state/checkpoint
+callbacks without changing reporter schedules, integration calls, seeds or forces.
+Preparation and minimization have unknown durations; scheduler wait is excluded from ETA.
+Live worker events and native state data are available in the GUI and
+`caddforge logs JOB_ID --follow`, including declared replicas.
+
+Additional result paths are `simulation_manifest`, `topology` and `state_data`. The
+manifest declares XTC format regardless of the configured filename, actual timestep,
+units, replica/seed, checkpoint source and execution boundaries. Repeat parents publish
+an exact collection of successful child sources, without claiming a parent trajectory.
+With `export_results: true`, the parent owns one export containing all child results.
+Scratch inputs use verified content copies; native checkpoints are snapshotted only after
+the writer closes them, and mutable XTC is published after reporting finishes. Unresolved
+publication failures retain scratch recovery evidence.
+
+Checkpoint continuation requires the original preparation, force fields and compatible
+OpenMM runtime/platform. Select `checkpoint_path` explicitly, optionally with
+`original_trajectory_path` to retain the saved prefix. Job restart reuses recorded inputs
+and does not automatically choose a later checkpoint. OpenMM compatibility failures give
+an explicit error; this feature does not promise portable checkpoints across platforms.
 
 For an already prepared system, use:
 
@@ -474,6 +536,97 @@ membrane_xy_mode: isotropic
 membrane_z_mode: free
 barostat_frequency: 25
 ```
+
+## `trajectory-analysis`
+
+This tool analyzes
+explicit topology/trajectory pairs from plain MD or other compatible producers. It is
+available in the GUI catalog and through the CLI/Python API; it does not change a source
+simulation or its status. From a completed plain-MD result, choose **Analyze trajectory**
+to prefill exact files, review selections, choose a CPU compute profile and submit a
+separate job. Source results list related analyses. For a failed repeat parent, open a
+completed child under Tasks to analyze that child's committed trajectory.
+
+```bash
+caddforge show-config md trajectory-analysis
+caddforge run md trajectory-analysis --config trajectory-analysis.yaml
+caddforge logs JOB_ID --follow
+```
+
+```yaml
+backend: local
+sources:
+  - id: replica_1
+    topology_path: runs/example/results/output/topology.json
+    trajectory_path: runs/example/results/output/traj.xtc
+    trajectory_format: xtc
+    state_data_path: runs/example/results/output/state-data.csv
+    source_job_id: null
+    frame_time_segments: []
+    segment_start_frames: []
+source_job_ids: []
+start_frame: 0
+stop_frame: null
+stride: 1
+fit_selection: protein and backbone
+rmsd_selection: protein and backbone
+rmsf_selection: protein and name CA
+reference_path: null
+reconstruct_pbc: true
+preview_selection: not water
+preview_max_frames: 500
+preview_max_bytes: 67108864
+chunk_frames: 100
+```
+
+Replace example paths with real, explicitly paired files. `topology.json` from plain MD
+records the actual engine atom order, residue identity and bonds, with unspecified bond
+orders retained as unknown. PSF and Amber topologies are also supported. Coordinate-only
+PDB/mmCIF topologies cannot establish authoritative periodic connectivity; provide a
+bonded topology for periodic reconstruction. Matching atom counts alone cannot prove
+that independently supplied topology/trajectory files have the same atom order.
+
+Periodic reconstruction uses an ordered spanning forest of the recorded topology bonds
+and supports MDTraj 1.10.3 on Python 3.10 as well as newer supported versions.
+Connectivity and explicit fit anchors are retained; missing bonds remain an error.
+
+Selections use MDTraj syntax. By default, all selected saved frames contribute: there
+is **no automatic equilibration discard**. The range uses zero-based source indices,
+an exclusive stop and a stride in saved frames. Replicas and restart segments remain
+independent, including monotonic execution boundaries recorded by the producer and
+nonmonotonic saved-time boundaries. Frames skipped by stride cannot hide a restart.
+For resumed/appended XTC, producer engine-time mappings correct native timestamp
+offsets in the analysis while preserving the source file bytes; the mapping is recorded
+in provenance. Without a producer mapping, analysis uses the saved trajectory times.
+
+The default fit/RMSD atoms are protein backbone atoms; RMSD is measured against the
+first selected saved frame in each segment, in Å. Cα RMSF is the square root of population
+variance around each segment's aligned mean, also in Å. Explicit Amber protonation-state
+residues are included. RMSF plots use topology residue numbers on the x axis, preserving
+numbering gaps and showing separate plots for different chains (numbered from 1 in topology
+order). Atom-level values remain unchanged even when multiple selected atoms belong to one
+residue. The CSV retains atom indices and adds explicit residue-number and zero-based
+chain-index columns. Existing GUI analyses use committed residue mappings where complete;
+otherwise the GUI retains the atom-index axis with guidance to rerun only the analysis.
+An optional common single-frame reference must match exact ordered
+atom identities. Nonprotein systems need explicit fit/RMSD/RMSF selections. Periodic
+molecules are made whole using recorded bonds and imaged around explicit fitting anchors
+before fitting; invalid connectivity or selections produce an actionable error.
+
+Analysis uses streaming reads and bounded coordinate accumulation. It writes full RMSD
+and RMSF CSVs, native state-data CSV, plots and per-source provenance. Temperature,
+potential energy, density and box-volume plots use the native OpenMM CSV's declared
+units, never values inferred from XTC coordinates. Native thermodynamic plots retain
+all recorded state samples, independently of structural frame slicing. The manifest and provenance record
+source hashes, software versions, exact selections, frame range, references, segment
+boundaries and preview-to-source atom/frame mappings.
+
+The GUI plots bounded series and downloads full CSVs. Molecular playback uses an
+independently sampled preview with a shared budget of at most 500 frames and 64 MiB
+of raw coordinates across replicas. Source frame/time/segment remain visible. The PSF preview
+preserves connectivity; bond orders are unspecified. The original simulation's XTC,
+topology and checkpoint remain unchanged. Free energies, clustering and ligand-contact
+analysis are outside this tool's scope.
 
 ## `minimize`
 
@@ -580,9 +733,13 @@ Generated GAFF2/AM1-BCC charges are checked and, when necessary, normalized
 independently for each organic component. Minimize and OpenBPMD apply a uniform
 per-atom offset only when the total correction is at most **0.005 e** and each
 atom changes by at most **0.0001 e**. These are conservative engineering limits,
-not universal scientific guarantees. Final component charges must sum to the
-authoritative formal charge within **1e-8 e**, and mapped charges are verified
-again after Amber topology construction. Invalid chemistry or larger residuals
+not universal scientific guarantees. Final MOL2 component charges must sum to the
+authoritative formal charge within **1e-8 e**. After Amber topology construction,
+mapped charges are checked using each `CHARGE` token's `E16.8` rounding bound
+(including the Amber charge scale); the total allows the sum of those bounds in
+addition to the strict MOL2 tolerance. This accounts for serialization, changes no
+charges, and still rejects atom mapping errors and charge changes beyond rounding.
+Invalid chemistry or larger generation residuals
 fail preparation; supplied Amber charges are never normalized.
 
 Preparation retains the original `*.raw.mol2`, the final MOL2, and a
@@ -807,6 +964,51 @@ tests skip with an explicit reason when no usable GPU platform exists.
 
 ## `openbpmd`
 
+### Coordinate and scoring correctness correction
+
+The bundled implementation preserves continuous solute coordinates through
+minimization, equilibration and production. DCD output explicitly disables
+molecule-wise periodic wrapping and is never re-imaged or overwritten after
+production. Coordinates may lie outside the primary unit cell; this is valid.
+Preparation continues to preserve the supplied coordinate origin. Moving the
+ligand to the nearest protein image on every saved frame would hide dissociation
+and is deliberately avoided.
+
+The metadynamics CV remains a joint, unweighted RMSD fit of ligand heavy atoms and
+protein backbone anchors within 10 Å of the protein centre of mass. PoseScore is
+ligand heavy-atom RMSD in Å after fitting protein N/CA/C/O to the first saved
+production frame. These are different observables. ContactScore selects native
+heavy-atom pairs within 3.5 Å in that frame, counts pairs no farther apart than
+their individual reference distances using periodic distances, normalizes by the
+native early-window average, and caps at one. A zero early average retains the
+unnormalized fraction. Heavy atoms are selected by element, not atom-name patterns.
+Supported protein protonation variants retain their identities.
+
+Scores omit the reference frame. Final means use the last rounded fifth of scored
+frames; SD is the population SD pooled over frames and replicas. All configured
+replicas must have matching timelines. With standard production settings, scored
+times are 0.2–10 ns and the final 20 frames are retained. Engine step mappings,
+units, atom selections, native-contact counts, source/reference checksums and CV
+agreement diagnostics accompany each replica in `scoring_manifest.json` and the
+runtime summary. The shared policy identifier is `openbpmd-continuous-native-1`.
+
+Before scores are accepted, the saved trajectory must reproduce the engine's
+joint CV at the same integration steps (2e-4 nm absolute plus 2e-4 relative
+precision tolerance). Empty contact sets, invalid cells, split initial site images,
+non-finite values and incomplete replicas fail explicitly. Large RMSD with retained
+contacts alone is not a universal error criterion. Existing or partial native
+outputs without compatible checksummed provenance are rejected: start a new run.
+Custom `openbpmd_script_path` overrides remain supported and are explicitly marked
+`scientific_validation: unverified`; bundled validated results are `verified`.
+
+These corrections apply to future runs. Correcting old trajectory analysis cannot
+retroactively establish that its metadynamics bias was correct. No automatic
+rescoring or migration is provided. See the vendored modification notice and
+packaged OpenBPMD MIT licence. Native CUDA validation uses generated fixtures;
+a missing CUDA runtime must be reported as pending external validation.
+
+
+
 Runs OpenBPMD preprocessing, simulations, and averaged multi-replica analysis.
 
 CLI:
@@ -862,6 +1064,15 @@ Outputs to inspect: `prep/`, `results/output/`, `results/analysis/results.csv`,
 OpenBPMD streams subprocess output to scratch-first logs and publishes best-effort replica progress
 from the per-replica simulation logs. `log_sync_interval_seconds` controls publication frequency;
 temporary shared-filesystem failures are retried without changing the scientific outcome.
+Current source preserves that CSV fallback and adds production step measurements
+after the vendored engine's existing metadynamics calls. The shared GUI and
+`caddforge logs JOB_ID --follow` expose replica-local measured ETAs, with telemetry
+cadence set by `progress_update_interval_seconds` and scratch publication set by
+`log_sync_interval_seconds`. Stopped measurements invalidate the ETA even while
+worker heartbeats continue. Blocking equilibration and scoring remain explicitly
+indeterminate. Dynamics, trajectories, native CSV/bias writes and scoring are unchanged.
+Install matching updated core and MD workers; existing processes keep their original
+reporting behavior.
 
 ## `grand`
 
@@ -1051,6 +1262,11 @@ paths. Plain inputs retain their existing behavior.
 
 ## `inducia`
 
+Inherited worker reporting uses `progress_update_interval_seconds` (5 seconds),
+`heartbeat_interval_seconds` (30 seconds) and `log_sync_interval_seconds`
+(30 seconds). These settings remain separate from the method-specific `progress`
+mapping and are included in the complete configuration examples.
+
 Inducia is a composite induced-fit docking and pose-stability workflow built from PheSA, GNINA,
 GRAND, and OpenBPMD. One job accepts one three-dimensional query ligand; use pipeline scatter for a
 multi-record query library.
@@ -1127,23 +1343,20 @@ Primary outputs are `best_complex`, `best_protein`, `best_ligand`, `ranking_tabl
 manifest retains PheSA scores, cluster membership, flexible residues, all child jobs and statuses,
 CNNscore shortlist rank, GRAND/OpenBPMD artifacts, CompScore, and failure provenance.
 
-The current MD source, including Inducia, requires `caddforge-core>=0.23.0`,
-`caddforge-descriptors>=0.8.0`, and
-`caddforge-docking>=0.3.0`, plus the external scientific runtimes required by PheSA, GNINA, GRAND,
+MD 0.15.0, including Inducia, requires `caddforge-core>=0.24.0`,
+`caddforge-descriptors>=0.12.0`, and
+`caddforge-docking>=0.8.0`, plus the external scientific runtimes required by PheSA, GNINA, GRAND,
 OpenMM, AmberTools, and OpenBPMD.
 
-## `gamd` (unreleased)
+## `gamd`
 
 `md/gamd` prepares solvated proteins and ordinary noncovalent protein–ligand
 complexes, runs independent GaMD replicas, and analyzes production samples.
-This feature is in MD **0.14.0** with core **0.23.0**. Annotated local tags
-`v0.14.0` and `v0.23.0` identify the source releases; neither has been pushed or
-published by this work. Install matching tagged source wheels together; the
-published bundle retains its existing component pins.
+GaMD is included in MD **0.15.0** with core **0.24.0** and bundle **0.25.0**.
 
 ### Installation and inputs
 
-Install `caddforge-md[gamd]` from the matching source/wheel and provide AmberTools
+Install `caddforge-md[gamd]==0.15.0` and provide AmberTools
 (`tleap`, and for ligands `antechamber`, `parmchk2`, `sqm`) on the worker PATH.
 OpenMM 8.2–8.x, ParmEd, RDKit, MDTraj, NumPy, SciPy and Matplotlib are used.
 CUDA requires a compatible OpenMM installation and driver. `platform: CUDA`
@@ -1173,6 +1386,86 @@ model. Atom correspondence, ligand connectivity, charge, force forms, hydrogen
 masses, OPC charges, rigid geometry, virtual-site weights and Lennard-Jones
 parameters are rechecked. An imported model declaration still requires the
 scientist to know how those parameters were generated.
+
+
+### GaMD workbench setup, monitoring and analysis
+
+The workbench exposes **GaMD** (`md/gamd`) and the independent **GaMD analysis**
+(`md/gamd-analysis`) tool. Use core 0.24.0, MD 0.15.0 and GUI 0.7.0 in matching
+controller and worker installations. Existing CLI/Python
+`md/gamd` configurations, including `mode: analyze`, remain supported.
+
+Choose Protein or Protein–ligand complex in Inputs. Complexes require an
+authoritative ligand SDF; supply charge/mapping details explicitly. Prepared Amber
+inputs require topology, coordinates and mapping together, with the original
+structure/chemistry records for validation. All inherited backend settings and
+compute profiles use the shared Compute step; resources apply to each worker.
+Local replicas run serially, while Slurm schedules them independently.
+
+Production duration is required and is per replica. The Review step displays
+requested production, phase overhead, pilot bounds, preparation model, storage
+and analysis choices. The optional Collective variables step starts in
+**Diagnostics only** mode. Add distance, dihedral, RMSD or external-observation CVs,
+then explicitly configure any 1D/2D profile axes and bins. A backbone RMSD template
+is available only on request. Save validated edits before submission. Actual
+prepared-topology selections and reference identities are checked in the worker.
+
+Monitoring shows the pilot and paginated replica tasks with current stages,
+measured advancement and stage-local ETAs. The convergence-driven pilot estimate
+is to its maximum duration. Quiet preparation stays indeterminate; heartbeats do
+not imply scientific advancement. A parent finalizer can remain queued while
+replicas run; the workflow overview explains this without changing native status.
+`caddforge logs JOB_ID --follow` includes declared child logs.
+
+Results contain replica outcomes and quality diagnostics, boost and configured
+CV traces, exact-data CSV downloads, and configured free-energy profiles with
+recorded confidence intervals and support gaps. Select a view/source/profile to
+load bounded previews, rather than all replica data. Two-dimensional profiles use
+an enlargeable recorded figure and numeric bin table. Screening flags do not prove
+convergence. These are marginal CV free energies conditional on common supported
+bins, not binding affinity or kinetics.
+
+End-of-run analysis automatically writes per-replica calibration diagnostics. In
+Results, select Diagnostics and **Replica N · Calibration** to inspect full-history
+and final-20-window figures, interactive total/dihedral energy means and standard
+deviations, and a table explaining the last-five-window screening thresholds.
+The five screened records are highlighted in orange in both figures. Exact data
+are retained in `analysis/replica_N-calibration.csv` and
+`analysis/replica_N-calibration-screen.csv`; the PNGs use `-history` and `-recent`
+suffixes. Full history includes earlier preparation/statistics phases where recorded.
+These are range checks, not automatic trend classifications or convergence tests.
+The independent GaMD analysis tool also generates these artifacts for existing runs
+with saved calibration history, without rerunning dynamics. Missing legacy history
+is reported as unavailable. Existing completed result views are not modified in place.
+
+**Analyze trajectory** prepares a separate `md/trajectory-analysis` draft with
+exact bonded topology and frame-time mappings. Its RMSD/RMSF and bounded playback
+are descriptive measurements of biased GaMD samples; no reweighting is applied.
+The full trajectory is never loaded automatically into the browser. Each replica
+retains its own physical time, including DCD sources and recorded attempt boundaries.
+
+**GaMD analysis** prepares an independent CPU-oriented reanalysis draft with source
+provenance, CVs, references, bins and analysis seed. It does not rerun dynamics or
+create another combined full trajectory. A complete successful source ensemble is
+the default. For failed ensembles, explicitly select completed replica indices;
+no subset is silently chosen. The selected indices, original outcomes and provenance
+are retained. Legacy sources without interactive manifests can be reanalyzed;
+missing authoritative topology mappings remain unavailable rather than guessed.
+
+```bash
+caddforge show-config md gamd-analysis > analysis.yaml
+caddforge run md gamd-analysis --config analysis.yaml
+```
+
+Failed/cancelled GaMD workflows offer **Resume workflow**, separate from Retry as
+new job. Review which tasks will be reused, continued from native checkpoints,
+started or finalized. Original scientific and compute settings remain read-only.
+Core rechecks the review under submission locks, preserves attempts and prevents
+duplicate submission after uncertain acknowledgement. Workers verify checkpoint
+checksums, prepared inputs, native engine/platform compatibility and archives before
+loading. Interrupted chemical preparation requires a new workflow. Completed dynamics
+can be reused for finalization-only recovery; legacy coordinate-storage policy is
+preserved. A missing/uncertain backend observation blocks unsafe resume.
 
 ### GaMD configuration examples
 
@@ -1301,6 +1594,13 @@ relaxation is discarded. All recorded biases are recomputed at the exact saved
 coordinates from immutable parameters, in kJ/mol. Runtime guards reject invalid
 calibration, nonfinite states, negative force scaling at any integration step,
 unsafe boxes and protein contacts with periodic images within the cutoff.
+Periodic-image validation makes bonded protein molecules whole and places separate
+components into one nearest-contact periodic assembly on a temporary float64 view.
+Molecular wrapping therefore does not create false image contacts; the actual engine
+coordinates, velocities, box and integration schedule are unchanged. Genuine contacts
+with another assembly copy still fail, reporting zero-based atom indices, distance,
+image translation, step, time and box lengths. Periodically winding bonded cycles are
+rejected because they cannot form a whole finite assembly.
 Do not reinterpret a failed monotonicity check as a usable trajectory: improve
 calibration or lower the boost strength in a **new** run.
 
@@ -1316,14 +1616,70 @@ The parent canonical `results/result_record.json` points to
 `results/gamd/replicas_manifest.csv` and analysis artifacts. Each pilot/replica
 has its own registered child job, logs and preparation evidence. Replica
 `results/gamd/simulation/` contains `trajectory.xtc`, `topology.pdb`, `bias.csv`,
-`boost_parameters.json`, `production_system.xml`, `simulation.json`, lossless
-position chunks, checkpoints and atomic commit journals. The journal is the
-authority for joining production frames and bias rows by replica and step;
-the trajectory is an exchange artifact. NPY chunks retain full-precision
-coordinates independently of the exchange format. Chunk files are hashed and
-closed before their commit is published. Disk use includes both exchange
-trajectories and full-precision chunks/checkpoints; size scratch and persistent
-storage accordingly. Analysis reads one coordinate chunk at a time.
+`boost_parameters.json`, `production_system.xml`, `simulation.json`, native
+checkpoints and atomic commit journals.
+
+`coordinate_storage: trajectory` is the default for **new jobs**. During production
+and after a scientific failure, committed NPY chunks remain the full-precision recovery
+source. After a replica completes production, the worker verifies every archived frame
+against those chunks: atom inventory/order, frame count, step/time, box, bounded
+format rounding, and exact bias rows. Version-2 `simulation.json` and `committed.json`
+declare the authoritative trajectory, checksums, precision and frame/bias offsets.
+Only after the archive and manifests are verified on persistent storage are superseded
+NPY files retired in scratch and on the share. Cleanup retries separately and cannot
+invalidate stored science. `artifact_retirement.json` records pending cleanup. Exports
+exclude authorized superseded NPY files even if physical deletion is delayed.
+
+Analysis and combined-trajectory export stream through the same bounded reader.
+XTC uses 0.001 nm coordinate precision; DCD stores float32 Angstrom coordinates.
+Coordinate rounding may slightly change CVs, bins and derived profiles; original bias
+energies and reweighting inputs remain exact. Set `coordinate_storage: full_precision`
+to retain float64 NPY analysis coordinates. Legacy jobs without a pinned storage policy
+retain full precision on resume; changing a new job's pinned policy/format on resume
+is rejected. There is no migration of existing completed runs. Completed archived
+replicas can recover interrupted framework finalization without NPY files or reintegration.
+
+Peak storage during production still includes NPY chunks and the trajectory assembled
+at completion. Once verified publication finishes, the entire redundant NPY allocation
+is removed: an 11 GB NPY collection releases approximately 11 GB. Per-replica and combined
+trajectories, native checkpoints and small exact bias CSVs remain.
+
+Only the **three most recent native checkpoints per pilot or replica** are
+retained, ordered by simulation advancement. Replica checkpoints follow
+`checkpoint_interval_ps` (and phase boundaries); pilot checkpoints are written
+every 0.5 ns. Trajectories and exact bias chunks are retained in full. NPY
+retention follows the coordinate storage policy above. The commit journal records the retained checkpoints and drops expired
+checkpoint hashes without dropping scientific data hashes. On Slurm, cleanup
+in scratch and persistent storage follows verified publication of the replacement
+journal and its dependencies. During a storage outage, additional checkpoints
+are kept for recovery and pruned after synchronization succeeds. Commit publication
+cannot be starved by continuously arriving checkpoint updates: one pending journal
+is published before its coalesced latest successor. Deletion errors are retried
+even while dynamics is quiet, with bounded final retries. Cleanup-only failures
+leave scientific success intact and are recorded in `extra.checkpoint_retention`,
+the parent warning summary and `caddforge logs`. Missing required scientific files
+still fail persistence and retain recovery evidence. Older runs are migrated after
+successful resume validation; completed child jobs reused without execution are
+left unchanged. This reporting capability requires matching updated core and MD workers.
+
+With `export_results: true`, only the parent exports when it finishes. Its existing
+named export directory contains combined `gamd/` results and separate `pilot/`,
+`replica_0/`, etc. subdirectories with each child's results and logs. The export
+includes diagnostics from failed children; `export_index.json` identifies each
+component. Canonical records keep their original provenance paths. Copies are verified
+without preserving filesystem metadata. Interrupted exports retry into the same
+reserved directory; the run's `results_export.json` records per-file progress,
+pending components, errors and the next retry. Transient failures get five immediate
+passes (1, 2, 4, 8 second delays), then the running GUI's shared maintenance worker
+retries in the background (30 seconds to five minutes). Permission/ownership/quota
+errors need attention. `caddforge export JOB_ID --status` only reads state;
+`caddforge export JOB_ID` retries the same destination without rerunning science.
+The manual GUI export card is currently hidden; automatic exports and background
+recovery remain available. Older partial exports are
+adopted automatically. Unknown child state keeps family export incomplete.
+Refreshing an export removes only obsolete, unmodified files recorded in its inventory,
+so expired checkpoints do not accumulate there. User files and old standalone export
+directories are preserved. Explicit manual child export remains available.
 
 The parent also contains `topology.pdb`, `topology.prmtop`, `trajectory.xtc` and
 `trajectory_manifest.csv`. The trajectory contains **all saved production frames from
@@ -1335,7 +1691,7 @@ convenience. Each frame carries the common production box; the Amber topology
 retains the original prepared parameters. Individual replica trajectories remain
 available through `replicas_manifest.csv` and pipeline collection ports. The
 combined trajectory is an additional copy, so allow storage for both it and the original
-per-replica trajectories/lossless chunks.
+per-replica trajectories (and optional full-precision chunks).
 
 `trajectory_format: xtc` is the default. Set `trajectory_format: dcd` for DCD
 exports. Simulations use the selected format for both replica and combined
@@ -1344,8 +1700,8 @@ files; analysis-only jobs use it for the new combined export. XTC uses standard
 each frame's time and step explicitly. Replica export times match the GaMD
 phase clock in `bias.csv`; the combined export starts at one reporting interval
 and advances across replica boundaries for indexing. The manifest preserves
-each replica's original step range. Reweighting always uses the original chunks,
-not the compressed XTC coordinates. Keep the matching topology with either format.
+each replica's original step range. Bias weights always use the exact original energy/bias observations; CVs use
+the authoritative coordinate source declared by the storage policy. Keep the matching topology with either format.
 
 For downstream time-based selections, prefer XTC: current MDTraj-based tools
 do not recover DCD frame times, and `center-and-align` DCD output currently
@@ -1373,6 +1729,31 @@ blocks automatic resubmission until execution is reconciled through core's
 confirm a handle or absence; a failed query does not establish absence. Failed attempt results are archived before resubmission.
 Uncommitted orphan chunks are ignored. Outputs are never silently overwritten
 by a new job.
+
+To continue a crashed run, create `resume.yaml` from the original YAML
+configuration (or convert the saved **parent** `config.json` to YAML), keep the
+original scientific settings and inputs, and set:
+
+```yaml
+run_directory: /absolute/path/to/original/parent-run
+resume: true
+```
+
+Then submit it through the same interface:
+
+```bash
+caddforge run md gamd --config resume.yaml
+caddforge status ORIGINAL_PARENT_JOB_ID
+caddforge logs ORIGINAL_PARENT_JOB_ID --follow
+```
+
+The original parent/child identities and persisted seed streams are reused;
+unfinished children load their latest committed native checkpoints. Supply the
+parent directory, not `replica_0/` or a `.chk` filename, and keep the entire run
+directory, including preparation files, journals and scientific chunks. A GUI
+**Restart** creates a fresh run; it does not continue this existing checkpoint
+history. There is no automatic fallback to an older checkpoint if the latest
+committed checkpoint is corrupt or incompatible: validation fails explicitly.
 
 On Slurm, all preparation, dynamics and analysis execute in the scratch directory
 provided by core's `RuntimeContext` (the backend-selected `SLURM_TMPDIR`). Required
@@ -1505,3 +1886,19 @@ interfaces are not exposed wholesale. Cite
 [Miao, Feher and McCammon (2015)](https://doi.org/10.1021/acs.jctc.5b00436)
 for GaMD and [Copeland et al. (2022)](https://doi.org/10.1021/acs.jpcb.2c03765)
 for the OpenMM implementation, along with the force-field and preparation methods.
+
+## GUI workbench
+
+The workbench exposes OpenBPMD, plain MD and reusable trajectory analysis through the shared Inputs, Method, Compute and Review flow. Results retain the recorded score metrics and existing analysis plots, with common job monitoring and logs. Missing score measurements are omitted from canonical metrics rather than written as non-finite JSON numbers.
+
+See the
+[GUI walkthrough](../gui/walkthrough.md) and [tool authoring contract](../gui/plugin-authoring.md).
+
+### Shared monitoring in current source
+
+The GUI-exposed workflows use common activity events, canonical stage snapshots and
+live engine log discovery, also available with `caddforge logs JOB_ID --follow`.
+Use `--registry-path` to select the GUI's registry when it differs from the default.
+Measured percentages/ETAs describe the current stage; unknown engine work remains
+indeterminate. Parent/replica/edge counts do not imply a scientific percentage. See
+the [tool authoring contract](../gui/plugin-authoring.md#mandatory-logging-and-progress-reporting).

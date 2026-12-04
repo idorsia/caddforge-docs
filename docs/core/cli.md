@@ -5,7 +5,7 @@ The `caddforge` CLI is the main user interface for running workflows and inspect
 ## Open documentation
 
 Install the published `caddforge-docs` package to enable the optional
-documentation command. Version `0.3.0` is available on PyPI:
+documentation command. Version `0.5.0` supplies the installed viewer:
 
 ```bash
 python -m pip install caddforge-docs
@@ -117,14 +117,13 @@ temporary log-file and registry outages, handles scratch-synchronized snapshot r
 suppresses duplicate lines carrying the same `event=<sequence>` identifier. Press Ctrl+C to stop
 following without cancelling the job.
 
-In core `0.23.0`, following a task-graph parent also combines its
+In core `0.24.0`, following a task-graph parent also combines its
 declared child stdout/stderr with source labels while the terminal reducer is
 waiting. Worker events include UTC timestamps and attempt IDs; duplicate event
 IDs are suppressed per source and attempt. Quiet periods emit driver status
 messages, and workflows using the shared progress helpers report stage progress,
 heartbeats and measured ETAs. Stage ETAs exclude scheduler wait and later stages.
-These additions are tagged locally but absent from the published core `0.22.0`; see the
-[next release targets](../plugins/version-matrix.md#next-release-targets).
+See the [component versions](../plugins/version-matrix.md#component-versions) for compatible packages.
 
 Workflow results are stored in the job run directory by default. Use `caddforge export <job-id>` to
 copy `results/` back to the submission directory, or set `export_results: true` in the workflow
@@ -137,3 +136,27 @@ caddforge pipeline run --config pipeline.yaml
 caddforge pipeline status <pipeline-id>
 caddforge pipeline show-artifacts <pipeline-id>
 ```
+
+### Recovering optional exports
+
+Exports commit independently of scientific execution. `results_export.json` records
+`pending`, `running`, `retrying`, `needs_attention` or `complete`, destination,
+verified/total files, pending components and errors. Five immediate copy passes use
+1, 2, 4 and 8 second delays for transient errors. The GUI runs one shared maintenance
+worker per workspace, adopts older partial exports and retries with 30-second to
+five-minute backoff. Without a running GUI/controller, use the CLI to retry manually:
+
+```bash
+caddforge export <job-id> --status  # read-only structured status
+caddforge export <job-id>          # repair the existing reserved destination
+```
+
+A failed copy does not suppress other replicas. Family completion requires every
+expected component; committed result/attempt evidence overrides stale child metadata.
+Permission, missing-input, quota and ownership conflicts require attention. Foreign or
+user-modified files are preserved. Export retries never restart scientific work.
+GUI tools use the common authenticated export API. The manual export card is
+currently hidden; automatic exports and background recovery remain available.
+Core `plan_retirement`/`retire_artifacts` provide reusable, checksummed replacement
+commits and optional cleanup; controller maintenance retries pending retirement.
+Allocated workers use durable files without accessing the SQLite registry.
