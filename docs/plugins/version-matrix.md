@@ -120,3 +120,11 @@ installation examples and release notes together. Keep source tags immutable.
 Release metadata checks require the annotated tag version to match the version
 already declared in the reviewed source. No version or documentation edits are
 needed between a successful branch build and tagging that commit.
+
+## Unreleased Dimorphite-DL development
+
+The descriptors source adds `descriptors/dimorphite` for predicted protonation
+states over a pH window. It requires `dimorphite-dl>=2.1.0,<3` (Apache-2.0)
+and uses the existing core 0.25.0 distribution APIs. The published descriptor
+and bundle versions in the table above remain current.
+See the [Dimorphite guide](descriptors.md#dimorphite-unreleased).
