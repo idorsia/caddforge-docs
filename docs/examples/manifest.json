@@ -42,6 +42,12 @@
     "path": "tools/descriptors-cluster-molecules.yaml"
   },
   {
+    "section": "descriptors",
+    "tool": "dimorphite",
+    "config": "cadd_descriptors.dimorphite.workflow.DimorphiteConfig",
+    "path": "tools/descriptors-dimorphite.yaml"
+  },
+  {
     "section": "md",
     "tool": "fix-structure",
     "config": "cadd_md.fix_structure.workflow.FixStructureConfig",
@@ -100,6 +106,12 @@
     "tool": "inducia",
     "config": "cadd_md.inducia.workflow.InduciaConfig",
     "path": "tools/md-inducia.yaml"
+  },
+  {
+    "section": "fep",
+    "tool": "rbfe",
+    "config": "cadd_fep.openfe_rbfe.settings.RbfeConfig",
+    "path": "tools/fep-rbfe.yaml"
   },
   {
     "section": "fep",

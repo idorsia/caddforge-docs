@@ -349,6 +349,8 @@ artifact when possible.
 
 ## `annalog`
 
+Install the ANNalog runtime with `pip install "caddforge-ml[annalog]"`.
+
 Generates medicinal-chemistry analogues of one or more seed molecules with the
 [ANNalog](https://github.com/DVNecromancer/ANNalog) SMILES-to-SMILES transformer,
 then filters them into a reviewed report.
@@ -433,11 +435,9 @@ output:
 
 ### Compute budget
 
-`generation.num_workers` bounds the CPU cores a job may use, matching the
-convention in `caddforge-docking`: an explicit positive value wins, `0`
-auto-detects from the allocation's `cpus_per_task`, and a bare local run falls
-back to one core. The default is 8, and the limit is enforced on torch and the
-BLAS backends rather than merely advisory.
+`generation.num_workers` defaults to `0`, which uses the Slurm CPU
+allocation or one CPU in an unallocated local run. Explicit worker counts
+must fit within the Slurm allocation.
 
 Beam search scales with cores (width 200: 120 s on one core, 53 s on four,
 34 s on 36). Sampling does not, because ANNalog's sampling decoder is a
@@ -470,7 +470,7 @@ if result is not None:
 Outputs to inspect under `results/`: `analogs.tsv` (one accepted molecule per row
 with structural edit category, descriptors, check columns and `mpo_score`), `analogs.smi`, an
 optional `analogs.sdf`, `rejected.tsv` with a `reason` column, plus
-`results.json`, `resolved_config.json` and `result_record.json`.
+`annalog_summary.json`, `resolved_config.json` and `result_record.json`.
 
 Accepted molecules are also saved in `partials/analogs-*.smi` under the job
 directory during generation. After a timeout or cancellation, use this file to
@@ -593,6 +593,12 @@ Every gating decision becomes a term in the single MPO profile — `gate` as a h
 limit, `soft_gate` as a weighted desirability term — so one precedence rule
 governs every veto. A check that cannot be evaluated while it is gating produces
 the dedicated `check_unavailable` reason instead of silently passing.
+
+For distributed seed files, use `distribution` with `by: input_path`, or
+pipeline `scatter` with an explicit `submission: individual` and chunk size.
+Slurm also supports `submission: array`. Distributed runs use per-seed
+deduplication and the derived per-seed MCS budget. Seed identifiers and the
+configured CSV or TSV format survive collection.
 
 ### Pipeline use
 
