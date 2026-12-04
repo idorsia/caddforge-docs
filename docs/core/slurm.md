@@ -133,6 +133,11 @@ The default per-user cache root is:
 $SCRATCH_BASE/caddforge_environments/$USER
 ```
 
+If another user created the shared `caddforge_environments` directory without write access for
+others, jobs fall back to `$SCRATCH_BASE/$USER/caddforge_environments` and, if that is not writable
+either, to a job-private directory (no reuse between jobs). Engine packs that tools unpack on
+workers follow the same order, so both keep sharing one cache.
+
 It contains separate environment, lock, and staging directories. Cache locks are node-local and
 never lock or modify the source archive. Jobs retain a shared usage lock while running, preventing
 cleanup from deleting an active environment. Entries idle for more than 14 days are removed
