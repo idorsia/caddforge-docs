@@ -128,7 +128,10 @@ A new local package, `caddforge-fold` (import `cadd_fold`), adds the
 `fold/cofoldia` campaign workflow (prediction, clustering, GNINA docking,
 clustering and `md/minimize` minimization of the final hypotheses as registered
 child jobs) and the
-`fold/predict` cofolding pilot with an OpenFold3 0.5.1 / OpenBind-0 adapter. The
+`fold/predict` cofolding tool with three engine adapters: OpenFold3 0.5.1 /
+OpenBind-0, Boltz-2 (boltz-community 2.15.2) and RoseTTAFold3 (rc-foundry 1.0.0).
+Cofoldia runs all three by default (`engines.<engine>.enabled: false` opts out),
+with `prediction.gpus_per_engine` parallel GPU jobs per engine (default 1). The
 source is on branch `feature/cofoldia` of the private GitHub repository
 `idorsia/caddforge-fold` (pull request into `main` open); **no version has been
 chosen and no tag, release or package has been published**, and the package is not
@@ -137,7 +140,23 @@ part of the bundle. Its dependencies are `caddforge-core`, `caddforge-docking>=0
 **not yet tagged or published**), `gemmi==0.7.5` (MPL-2.0), `posebusters==0.6.5`
 (BSD-3-Clause), `numpy`, `pyyaml` and `rdkit`.
 Cofolding engines are not Python dependencies; each runs from a verified
-conda-pack environment. The `colabfold` search environment (ColabFold 1.6.3,
+conda-pack environment built from a pinned lock under `envs/`:
+`openfold3-0.5.1` (Apache-2.0 code and parameters), `boltz-community-2.15.2`
+(torch 2.11.0, CUDA 13.0; `MIT AND Apache-2.0 AND BSD-3-Clause`, Boltz-2 parameters
+MIT per the boltz-community model card) and `rf3-foundry-1.0.0` (torch 2.11.0,
+CUDA 12.8, atomworks 3.0.4; BSD-3-Clause covering code and parameters). Engine
+packs and parameters are not redistributed with the package; licence statements
+are recorded for review and are not legal advice. Packs built on 2026-12-07 for
+the T4L pilot: `cadd-fold-boltz-community-2.15.2_2026-12-07.tar.gz`
+(SHA-256 `54359f53b1e93ab1f8ae4db7f70729a6505ae3998b1ed60e33e7b11b5b1024e0`) and
+`cadd-fold-rf3-foundry-1.0.0_2026-12-07.tar.gz` (SHA-256
+`a504a9d8cd26c0014173f2beaac2604c13bef80df175bd73aade1fa0594593c4`). The
+`boltz2_weights` (`hf-6fdef46d`, published LFS digests verified) and `rf3_weights`
+(`rf3-foundry-01-24-latest`, SHA-256
+`364ef592fd8042a9cf4176d045015190f8322f961ccca38d891b20ca578d3bb0` recorded on
+download) catalogue entries were installed and activated with `fold/databases` on
+2026-12-07. Neither engine has yet run on a
+GPU in this deployment. The `colabfold` search environment (ColabFold 1.6.3,
 MIT; MMseqs2 release `20-ae60e`, MIT) is likewise an environment pack, not a
 Python dependency.
 

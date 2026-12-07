@@ -4,9 +4,10 @@ Package: `caddforge-fold` (import `cadd_fold`), **unreleased development pilot**
 
 Protein–ligand cofolding (Cofoldia). The pilot provides `fold/databases` (database
 and parameter provisioning), `fold/colabfold-search` (cached local MSAs),
-`fold/predict` with one engine (OpenFold3 0.5.1 with OpenBind-0 parameters) and the
-campaign workflow `fold/cofoldia` (MSA → prediction → clustering → GNINA →
-clustering). Minimization of the final hypotheses is planned; see the
+`fold/predict` with three engines (OpenFold3 0.5.1 with OpenBind-0 parameters,
+Boltz-2 from boltz-community 2.15.2 and RoseTTAFold3 from rc-foundry 1.0.0) and the
+campaign workflow `fold/cofoldia` (MSA → prediction with every engine → clustering
+→ GNINA → clustering → `md/minimize` of the final hypotheses); see the
 [version matrix](version-matrix.md#unreleased-cofoldia-development) for status.
 
 Cofolding outputs are structural hypotheses. Native confidences are engine-specific
@@ -29,6 +30,9 @@ The package ships a catalogue; `show-config` lists its newest versions, and
 | `colabfold_envdb` | `2023` (default) | `colabfold_envdb_2023.tar.gz`, 186 GB | Prebuilt MMseqs2 database `colabfold_envdb_2023` (no `_db` suffix); extraction only |
 | `pdb100` | `230517` (off) | FASTA (28 MB) and Foldseek A3M archive (19 GB) | `createdb` + `makepaddedseqdb`; template database |
 | `openfold3_weights` | `of3-ob-2025-06-30-174k` (off) | 2.3 GB | Pinned SHA-256 verified |
+| `boltz2_weights` | `hf-6fdef46d` (off) | `boltz2_conf.ckpt` 2.3 GB, `boltz2_aff.ckpt` 2.1 GB, `mols.tar` 1.9 GB | Pinned Hugging Face revision; published LFS SHA-256 verified |
+| `rf3_weights` | `rf3-foundry-01-24-latest` (off) | 3.0 GB | Size checked; upstream publishes no digest, SHA-256 recorded on download |
+| `rf3_weights` | `rf3-foundry-09-21-preprint` | 3.0 GB | Training cutoff 2021-09, for benchmarks only |
 | `uniref30` / `colabfold_envdb` | `2302` / `202108` | | Previous defaults, kept for regression comparisons |
 
 ColabFold publishes no checksums. Sizes are checked against the catalogue, and
@@ -56,6 +60,8 @@ databases:
   - {name: colabfold_envdb, version: "2023"}
   - {name: pdb100, version: "230517", enabled: false}
   - {name: openfold3_weights, version: of3-ob-2025-06-30-174k, enabled: false}
+  - {name: boltz2_weights, version: hf-6fdef46d, enabled: false}
+  - {name: rf3_weights, version: rf3-foundry-01-24-latest, enabled: false}
 activate: true
 keep_archives: true
 dry_run: false
@@ -228,26 +234,74 @@ Under `results/colabfold_search/`:
 
 ## `predict`
 
-Cofold one receptor with every microstate of a prepared ligand library. All
-microstates are predicted in one engine invocation, so the model is loaded once.
+Cofold one receptor with every microstate of a prepared ligand library, with one
+or more engines. Each engine predicts all microstates of the job in one process
+per model load: OpenFold3 loads once for all seeds, Boltz-2 and RF3 once per seed.
+
+### Engines
+
+| | `openfold3` | `boltz` | `rf3` |
+| --- | --- | --- | --- |
+| Model | OpenFold3 0.5.1, OpenBind-0 parameters | Boltz-2 (boltz-community 2.15.2) | RoseTTAFold3 (rc-foundry 1.0.0) |
+| Environment pack | `envs/openfold3-0.5.1/` (Python 3.12, torch 2.8.0, CUDA 12.8) | `envs/boltz-community-2.15.2/` (Python 3.12, torch 2.11.0, CUDA 13.0) | `envs/rf3-foundry-1.0.0/` (Python 3.12, torch 2.11.0, CUDA 12.8) |
+| Parameters | `checkpoint_path` | `checkpoint_path`, `mols_archive_path`, `affinity_checkpoint_path` | `checkpoint_path` |
+| Training cutoff | 2025-06-30 | Not restated here; see the Boltz-2 publication | 2024-01 (`latest`), 2021-09 (`09-21-preprint`) |
+| Pocket constraint | Yes (`use_pocket_constraint`) | Yes (`use_pocket_constraint`, optional `pocket_force`) | No: the inference API accepts none; recorded in `unsupported_inputs` |
+| Unpaired MSA | Cached A3M as is | Cached A3M as is | Cached A3M as is |
+| Paired MSA (heteromers) | Cached paired A3M as is | CSV built from the cached paired and unpaired A3Ms | A3M with ColabFold's paired rows tagged by a shared `TaxID` |
+| Seeds | All seeds in one process | One process per seed | One process per seed |
+| `sample` column | Generation index within the seed | Confidence rank within the seed (`confidence_score`) | Generation index within the seed |
+| Native ranking metric | `openfold3_sample_ranking_score` | `boltz_confidence_score` | `rf3_ranking_score` |
+
+All three engines reuse the same `fold/colabfold-search` alignments, so one search
+serves the whole ensemble; no engine contacts an MSA server. Boltz-2 and RF3 receive
+the exact rows ColabFold paired: Boltz through its CSV `key` column, RF3 through a
+`TaxID` per paired row that is identical across the entities (RF3 pairs by header
+taxonomy, which ColabFold alignments do not carry). Derived files are
+content-addressed and listed with their source digests under `derived_msas` in
+`provenance.json`.
+
+Engine-specific behaviour:
+
+- **Boltz-2** checks a cache for its CCD molecule library and both checkpoints and
+  downloads missing files. The adapter assembles a private cache from the verified
+  assets, so nothing is downloaded. `mols.tar` is unpacked once per node into the
+  environment cache and checked against its recorded file sizes on every use. The
+  affinity checkpoint must exist for that check but is not loaded, because no
+  affinity is predicted; it is size-checked instead of staged.
+  `use_potentials: true` is the default: upstream reports that Boltz enforces ligand
+  stereocentres only with potentials, and without them most samples of chiral
+  ligands have wrong stereochemistry (fatal in fold QC). Potentials make sampling
+  about 2.4–3× slower.
+- **RF3** early stopping is off by default (`early_stopping_plddt_threshold: null`).
+  When set, RF3 writes no structure for examples below the threshold, and they
+  count as missing members. RF3 runs with `num_steps: 50` (its inference default;
+  200 is the training standard). With MSAs for every chain, RF3 is told to fail if
+  any protein chain loads without one. RF3 reads the Chemical Component Dictionary
+  snapshot bundled with biotite in its pack; `CCD_MIRROR_PATH` is cleared for the
+  subprocess, so the pack digest identifies the dictionary used.
+- Advanced options: `runner_overrides` (OpenFold3), `extra_args` (Boltz `boltz
+  predict` options) and `extra_overrides` (RF3 Hydra `key=value`). Options the
+  adapter controls (seeds, samples, outputs, checkpoints, MSA server) are rejected.
 
 ### Requirements
 
-- A verified engine environment pack per engine: a conda-pack archive with its
-  `.sha256` sidecar, created by `caddforge pack-env`. The package ships the pinned
-  spec and build script under `envs/openfold3-0.5.1/`. Packs are unpacked into a
-  node-local cache shared with the Slurm worker-environment cache.
-- Model parameters (`checkpoint_path`), for example
-  `of3-ob-2025-06-30-174k.pt` (OpenBind-0, Apache-2.0).
+- A verified environment pack per enabled engine (`env_pack_path`): a conda-pack
+  archive with its `.sha256` sidecar, built with the engine's `envs/<engine>/build.sh`
+  (`--from-lock` reproduces the validated lock) and `caddforge pack-env`. Packs are
+  unpacked into a node-local cache shared with the Slurm worker-environment cache.
+- Model parameters provisioned with [`databases`](#databases)
+  (`openfold3_weights`, `boltz2_weights`, `rf3_weights`).
 - A precomputed unpaired A3M per protein chain whose first record is the declared
   chain sequence, given per chain in `protein_chains[].unpaired_msa_path` or
   supplied by an `msa_manifest_path` from [`colabfold-search`](#colabfold-search)
   (pipeline input port `msa_manifest`). Without MSAs, set
   `msa.on_missing: single_sequence` explicitly; accuracy is usually much lower.
-- A GPU allocation for prediction, set through `sbatch_options`.
+- A GPU allocation for prediction, set through `sbatch_options`. The Boltz pack is a
+  CUDA 13 build, which needs sm_75 or newer GPUs.
 - For Slurm: a worker environment pack containing `caddforge-fold`
   (`slurm_env_pack_path`), inputs readable from the compute nodes and a
-  `run_directory` on shared storage. Engine packs and checkpoints are staged into
+  `run_directory` on shared storage. Engine packs and parameters are staged into
   the node-local cache on first use and reused afterwards.
 
 ### Configuration
@@ -264,32 +318,50 @@ protein_chains:
     unpaired_msa_path: msas/receptor_A.a3m
 ligands_path: ligands.sdf
 pocket_residues: ["A:12", "A:15"]
-engines:
+engines:                     # list one entry to run a single engine
   - engine: openfold3
     env_pack_path: /path/to/cadd-fold-openfold3-0.5.1.tar.gz
     checkpoint_path: /path/to/of3-ob-2025-06-30-174k.pt
     seeds: [42, 43]
     diffusion_samples: 5
     use_pocket_constraint: true
+  - engine: boltz
+    env_pack_path: /path/to/cadd-fold-boltz-community-2.15.2.tar.gz
+    checkpoint_path: /path/to/boltz2/boltz2_conf.ckpt
+    mols_archive_path: /path/to/boltz2/mols.tar
+    affinity_checkpoint_path: /path/to/boltz2/boltz2_aff.ckpt
+    seeds: [42, 43]
+    diffusion_samples: 5
+    use_potentials: true
+  - engine: rf3
+    env_pack_path: /path/to/cadd-fold-rf3-foundry-1.0.0.tar.gz
+    checkpoint_path: /path/to/rf3/rf3_foundry_01_24_latest_remapped.ckpt
+    seeds: [42, 43]
+    diffusion_samples: 5
 backend: slurm
 slurm_partition: gpu
 sbatch_options: ["--gres=gpu:1"]
 ```
 
+- `engines` selects the engines of this job, by `engine` (`openfold3`, `boltz`,
+  `rf3`). An entry with `enabled: false` is skipped and needs no paths. Engines run
+  one after another on the job's GPU; [`cofoldia`](#cofoldia) runs each engine as
+  separate GPU jobs instead.
 - `ligands_path` is authoritative for chemistry. Each record is one microstate;
   identifiers come from the record title or `ligand_id_property`. Engines receive
   an isomeric SMILES derived from the record.
 - `pocket_residues` uses one-based positions in the declared sequence and becomes
-  an OpenFold3 pocket constraint when `use_pocket_constraint` is true.
+  a pocket constraint for engines that support one (OpenFold3, Boltz-2).
+  RF3 records it as an unsupported input.
 - `msa_manifest_path` fills MSA paths of chains that declare none. Unpaired MSAs
   are matched by sequence; paired MSAs only from a manifest query with exactly the
   same entity sequences, because pairing depends on the partners, and all paired
   MSAs of a heteromer must come from one source (all explicit or all from the
   manifest). Files are checked against the manifest digests; the manifest digest
   and the assignments are recorded with the reviewed inputs.
-- The MSA server and template search are always disabled. Engine subprocesses
-  run with offline environment variables and an unroutable proxy; this is a
-  best-effort measure, not enforced network isolation.
+- The MSA server and template search are always disabled for every engine. Engine
+  subprocesses run with offline environment variables and an unroutable proxy;
+  this is a best-effort measure, not enforced network isolation.
 
 ```python
 from cadd_fold.predict import PredictConfig, PredictWorkflow
@@ -325,21 +397,23 @@ the engine and prediction order. Request CPUs for the prediction job accordingly
 ### Reviewed inputs
 
 At submission the tool validates and records the digests of the ligand library,
-every MSA, each engine pack (from its sidecar) and each checkpoint (pinned
-`checkpoint_sha256`, else its `.sha256` sidecar, else computed). Workers enforce
-them: the library is copied and parsed from the retained copy, MSAs are staged
-from the bytes that were hashed, the pack must still match the reviewed digest,
-and the checkpoint is copied into a node-local, digest-keyed cache and the engine
-reads that verified copy. Any change after review fails the job.
+every MSA, each engine pack (from its sidecar) and each engine asset (pinned
+`*_sha256`, else its `.sha256` sidecar, else computed). Workers enforce them: the
+library is copied and parsed from the retained copy, MSAs are staged from the bytes
+that were hashed, the pack must still match the reviewed digest, and consumed
+assets are copied into a node-local, digest-keyed cache that the engine reads. Any
+change after review fails the job.
 
 Chain ids are single characters because receptors are exported as PDB. Protein
 entries with identical sequences must be declared as one entry with several
-`chain_ids`: OpenFold3 shares one MSA among identical sequences.
+`chain_ids`: OpenFold3 and Boltz-2 share one MSA among identical sequences.
 
 ### Completion
 
 The tool compares the produced members with every requested
-(microstate, engine, seed, sample). Missing members and execution errors are
+(microstate, engine, seed, sample). A failed Boltz-2 or RF3 seed process does not
+stop the other seeds; its members are reported as missing. Missing members and
+execution errors are
 listed in `result_record.json` (`missing_members`) and `microstates.csv`
 (`expected_members`, `produced_members`, `missing_members`, `execution_errors`,
 `execution_complete`). A microstate with missing members is incomplete: its
@@ -375,11 +449,15 @@ Under `results/predict/`:
   referenced file.
 - `microstates.csv`: per microstate and engine, `usable`, `no_valid_pose` or
   `no_output`, with expected, produced and missing member counts.
-- `engine/openfold3/`: native inputs (`query.json`, `runner.yml`, MSAs staged per
-  role and content digest), outputs and logs. Live engine logs are available
-  through `caddforge logs <job-id> --follow`.
+- `engine/<engine>/`: native inputs (OpenFold3 `query.json` and `runner.yml`, one
+  Boltz YAML per microstate, the RF3 input JSON), MSAs staged per role and content
+  digest plus derived engine-format MSAs, outputs (Boltz and RF3 per `seed-<seed>/`)
+  and logs (one pair per seed process for Boltz and RF3). Live engine logs are
+  available through `caddforge logs <job-id> --follow`.
 - `provenance.json`: reviewed input digests, engine version, environment pack
-  digest, staged checkpoint and digest, staged MSA digests, seeds and samples.
+  digest, verified asset digests, staged and derived MSA digests, seeds, samples,
+  the meaning of `sample`, capabilities, unsupported inputs and per-seed
+  invocation return codes.
 - `results/result_record.json`: canonical result with coverage and QC counts.
 
 ## `cofoldia`
@@ -387,20 +465,21 @@ Under `results/predict/`:
 A cofolding campaign for one receptor and a prepared ligand library:
 
 ```text
-MSA (cache first) → fold/predict chunks → md/cluster-complexes #1 → docking/gnina → md/cluster-complexes #2 → hypotheses
+MSA (cache first) → fold/predict (every engine) → md/cluster-complexes #1 → docking/gnina → md/cluster-complexes #2 → md/minimize → hypotheses
 ```
 
 The coordinator always runs locally and in the background as a registered job
 (`orchestration.backend: local`); scientific work runs as registered child jobs
 on the configured worker backend. Each phase is one core execution graph: the
 independent child jobs (a Slurm array when there are several) plus a collector
-that runs on a worker. Downstream phases run per prediction chunk.
+that runs on a worker. Clustering and docking run per chunk of
+`prediction.chunk_size` microstates.
 
 | Phase | Tool | Jobs |
 | --- | --- | --- |
-| MSA | `fold/colabfold-search` | Only for chains without explicit MSAs. A full cache hit runs locally and submits no search job |
-| Prediction | `fold/predict` | One phase per engine (`phases/predict-<engine>`), with one job per chunk of `prediction.chunk_size` microstates (microstates of one ligand stay together); GPU |
-| Cluster #1 | `md/cluster-complexes` | One per chunk on the usable cofolded poses; `cluster_id_prefix: c1` |
+| MSA | `fold/colabfold-search` | Only for chains without explicit MSAs. A full cache hit runs locally and submits no search job. One search serves every engine |
+| Prediction | `fold/predict` | One phase per enabled engine (`phases/predict-<engine>`) with `prediction.gpus_per_engine` GPU jobs each (see [Scaling the prediction](#scaling-the-prediction)) |
+| Cluster #1 | `md/cluster-complexes` | One per chunk on the usable cofolded poses of all engines; `cluster_id_prefix: c1` |
 | Docking | `docking/gnina` | One per cluster-#1 representative: receptor of the prediction, authoritative microstate as ligand, autobox around the cofolded pose; CPU by default |
 | Cluster #2 | `md/cluster-complexes` | One per chunk on all usable cofolded poses plus the docked poses; `cluster_id_prefix: c2` |
 | Minimization | `md/minimize` | One per final hypothesis (cluster-#2 representative) in its own receptor; CPU array, 8 CPUs by default |
@@ -427,9 +506,15 @@ protein_chains:
   - {chain_ids: [A], sequence: MKTAYIAKQRQISFVKSHFSRQLEERLGLIEVQAPILSRVGDGTQDNLSGAEKAVQ}
 ligands_path: ligands.sdf
 pocket_residues: ["A:12", "A:15"]
-engines:
-  - {engine: openfold3, env_pack_path: /path/to/envs/cadd-fold-openfold3-0.5.1.tar.gz,
-     checkpoint_path: /path/to/weights/of3-ob-2025-06-30-174k.pt, seeds: [42, 43], diffusion_samples: 5}
+engines:                              # all registered engines run by default
+  openfold3: {env_pack_path: /path/to/envs/cadd-fold-openfold3-0.5.1.tar.gz,
+              checkpoint_path: /path/to/weights/of3-ob-2025-06-30-174k.pt}
+  boltz: {env_pack_path: /path/to/envs/cadd-fold-boltz-community-2.15.2.tar.gz,
+          checkpoint_path: /path/to/weights/boltz2/boltz2_conf.ckpt,
+          mols_archive_path: /path/to/weights/boltz2/mols.tar,
+          affinity_checkpoint_path: /path/to/weights/boltz2/boltz2_aff.ckpt}
+  rf3: {env_pack_path: /path/to/envs/cadd-fold-rf3-foundry-1.0.0.tar.gz,
+        checkpoint_path: /path/to/weights/rf3/rf3_foundry_01_24_latest_remapped.ckpt}
 msa:
   on_missing: search                  # search | single_sequence | fail
   databases_dir: /path/to/colabfold/databases
@@ -437,7 +522,8 @@ msa:
   msa_cache_dir: /path/to/colabfold/msa_cache
   compute: {slurm_cpus_per_task: 32, sbatch_options: []}
 prediction:
-  chunk_size: 50
+  gpus_per_engine: 1                  # parallel GPU jobs per engine (default 1)
+  chunk_size: 50                      # microstates per clustering/docking chunk
   compute: {slurm_partition: gpu, slurm_cpus_per_task: 8, sbatch_options: ["--gres=gpu:1"]}
 clustering_pre_docking:
   enabled: true
@@ -463,19 +549,33 @@ orchestration: {backend: local, poll_interval_seconds: 30}
 - **Compute:** top-level `BaseConfig` fields are the worker defaults. Each phase's
   `compute` block overrides them; `sbatch_options` never inherit. On Slurm the
   prediction phase must request a GPU; CPU phases (clustering, `docking.gnina.no_gpu:
-  true`) reject GPU requests.
-- **Generated settings:** `clustering_*.settings` and `docking.gnina` are generated
-  from `ClusterComplexesConfig` and `GninaConfig`. Only the inputs Cofoldia binds
-  are left out (manifests, grouping and id prefix; receptor, ligand and box), so new
-  tool options appear automatically.
-- **Disabling phases:** clustering and docking can be disabled independently. The
-  hypotheses then come from the last enabled phase.
-- **Sampling defaults:** each OpenFold3 engine runs seeds `[42, 43]` × 5 diffusion
-  samples, so 10 cofolded poses per microstate and engine. Diffusion samples share
-  one trunk pass per seed; additional seeds add trunk-level diversity at roughly
-  proportional GPU cost. Cluster #1 groups poses per microstate, and every
-  representative is docked with `docking.gnina.num_modes: 5` (a maximum; GNINA can
-  return fewer). Up to 50 docked poses per microstate and engine are possible.
+  true`, minimization on the `CPU` platform) reject GPU requests.
+- **Generated settings:** `clustering_*.settings`, `docking.gnina` and
+  `minimization.settings` are generated from `ClusterComplexesConfig`,
+  `GninaConfig` and `MinimizeConfig`. Only the inputs Cofoldia binds are left out
+  (manifests, grouping and id prefix; receptor, ligand and box; for minimization
+  the receptor, ligand, components, prepared Amber files, `terminal_oxt` and
+  `cpu_threads`), so new tool options appear automatically.
+- **Disabling phases:** clustering, docking and minimization can be disabled
+  independently. The hypotheses then come from the last enabled phase; without
+  minimization their `minimization_status` is `not_run`.
+- **Engines:** `engines` has one block per registered engine (`openfold3`,
+  `boltz`, `rf3`), and every engine runs unless it is opted out. An engine that is
+  omitted still runs with its defaults, so its pack and parameter paths are
+  required; `engines.rf3: {enabled: false}` removes RF3 from the ensemble. At least
+  one engine must stay enabled. Each engine uses seeds `[42, 43]` × 5 samples by
+  default, so 10 cofolded poses per microstate and engine (30 for the default
+  ensemble). Every engine runs as its own prediction phase, so engines never share
+  a job, environment or GPU profile; `prediction.engine_compute` overrides
+  `prediction.compute` per engine (set fields replace, non-empty `sbatch_options`
+  replace). A microstate counts as executed only when every enabled engine
+  executed it; cluster #1 and #2 group the poses of all engines per microstate.
+  Configurations written before several engines existed list `engines` as a list;
+  that form still runs exactly the listed engines.
+- **Sampling defaults:** diffusion samples share one trunk pass per seed;
+  additional seeds add trunk-level diversity at roughly proportional GPU cost.
+  Cluster #1 groups poses per microstate, and every representative is docked with
+  `docking.gnina.num_modes: 5` (a maximum; GNINA can return fewer).
 - **GNINA placement:** each cluster-#1 representative is one GNINA child job (one
   Slurm array task), docked into the receptor of its own prediction. Tasks are
   scheduled independently on the docking phase's partition, so they spread over
@@ -484,15 +584,103 @@ orchestration: {backend: local, poll_interval_seconds: 30}
   of 8), and GNINA's `--cpu` is set to the allocation when `docking.gnina.cpu` is
   unset. For throughput on GPUs, set `docking.gnina.no_gpu: false` and request a
   GPU in `docking.compute`.
-- **Prediction jobs:** every engine runs as its own prediction phase, so engines
-  never share a job, environment or GPU profile. `prediction.engine_compute`
-  overrides `prediction.compute` per engine (set fields replace, non-empty
-  `sbatch_options` replace). A microstate counts as executed only when every engine
-  executed it; cluster #1 and #2 group the poses of all engines per microstate.
-  `prediction.chunk_size` sets the microstates per job: each job pays the engine's
-  fixed start-up (environment, checkpoint staging and model load; several minutes
-  when the node caches are cold), so size chunks to the GPUs available rather than
-  one microstate per job.
+
+### Scaling the prediction
+
+`prediction.gpus_per_engine` sets how many GPU jobs each engine runs in parallel.
+The library is split into that many groups of similar size, in library order;
+microstates of one ligand always stay in the same group. There are never more
+groups than ligands. With three engines, the ensemble uses up to
+`3 × gpus_per_engine` GPUs at once.
+
+Every prediction job pays a fixed start-up before the first structure: Slurm start
+and worker environment activation, parameter staging and verification, and the
+model load (once per job for OpenFold3, once per seed for Boltz-2 and RF3). The
+first job on a node also unpacks the engine pack (3–4.4 GB) into the node cache.
+More GPUs per engine therefore shorten a campaign only when each job still has
+enough microstates to amortize that start-up.
+
+Measured reference (OpenFold3 only, 2026-12-07, T4L L99A, 164 residues, seeds
+`[42, 43]` × 5 samples, one RTX 5080, caches warm): one job predicted 14 microstates
+in 487 s. About 70–80 s of that was start-up and about 25 s per microstate was
+inference. QC (8 processes) took 21 s and publication 32 s. Boltz-2 and RF3 have
+not been measured yet. Expect at least one extra model load per job from their
+per-seed processes, and Boltz-2 sampling with `use_potentials: true` about 2.4–3×
+slower than without. Times grow with receptor and ligand size; measure your
+target before sizing a large campaign.
+
+A rule of thumb from these numbers: keep at least about 10 microstates per job,
+which keeps start-up below about 30% of the GPU time; a few dozen keep it below
+about 10%. Beyond that, raise `gpus_per_engine` until the jobs fit the GPUs you can
+use at once.
+
+#### Example: focused set on one GPU per engine
+
+Eight prepared microstates, for example a congeneric series around a crystal
+ligand. The default `gpus_per_engine: 1` gives one prediction job per engine, so
+three GPUs run in parallel (OpenFold3, Boltz-2, RF3) and each engine pays its
+start-up once.
+
+```yaml
+ligands_path: series_8_microstates.sdf
+prediction:
+  gpus_per_engine: 1                  # default: 3 GPU jobs in total
+  chunk_size: 50                      # all 8 microstates in one clustering/docking chunk
+  compute: {slurm_partition: gpu, slurm_cpus_per_task: 8, sbatch_options: ["--gres=gpu:1"]}
+docking:
+  max_concurrent: 50
+```
+
+For OpenFold3 the measured rates give about 1.5 min of start-up plus
+8 × 25 s ≈ 3.5 min of inference, so about 5 min per job. Splitting this set over
+two GPUs per engine would save under 2 min of inference per engine, and each extra
+job would spend about the same time on its own start-up. Boltz-2 and RF3 take
+longer, but the same reasoning applies. Clustering and GNINA run as one chunk
+with one GNINA task per cluster-#1 representative.
+
+#### Example: screening 500 ligands
+
+500 prepared microstates against one receptor, with about 12 GPUs available. With
+`gpus_per_engine: 4`, each engine runs four jobs of about 125 microstates, so
+12 GPUs run in parallel.
+
+```yaml
+ligands_path: screen_500_microstates.sdf
+prediction:
+  gpus_per_engine: 4                  # 4 jobs x 3 engines = 12 GPUs at once
+  chunk_size: 50                      # 10 clustering/docking chunks after all predictions commit
+  max_concurrent: 4                   # array tasks per engine (at most gpus_per_engine anyway)
+  compute: {slurm_partition: gpu, slurm_cpus_per_task: 8, slurm_time: "08:00:00",
+            sbatch_options: ["--gres=gpu:1"]}
+docking:
+  max_concurrent: 200                 # shared across the 10 docking graphs
+  compute: {slurm_cpus_per_task: 8, slurm_time: "02:00:00", sbatch_options: []}
+```
+
+For OpenFold3 the measured rates give about 125 × 25 s ≈ 52 min of inference per
+job plus about 1.5 min of start-up, under 5% overhead. One GPU per engine would
+need about 3.5 h of inference per engine. Twelve GPUs per engine would cut each job
+to about 42 microstates (about 18 min) and needs 36 GPUs. Boltz-2 with potentials
+and RF3 are expected to be slower per microstate, and the slowest engine sets the
+campaign time, so check their measured stage times (`caddforge logs <job-id>`)
+in a pilot before the full screen. Set `slurm_time` with margin for the slowest
+engine; `prediction.engine_compute` can give an engine its own time limit or GPU
+type. Downstream, a 500-microstate ensemble produces several representatives per
+microstate and therefore thousands of GNINA tasks; `docking.max_concurrent` limits
+how many run at once.
+
+If fewer GPUs are free, lower `gpus_per_engine` or disable an engine for the
+screen and reserve the full ensemble for the selected hits:
+
+```yaml
+engines:
+  openfold3: {...}
+  boltz: {...}
+  rf3: {enabled: false}               # opt out; settings stay in the file
+```
+
+A failed prediction job marks only its own microstates as failed; resuming the
+campaign resubmits that job only.
 
 ```python
 from caddforge.core.execution import submit_workflow
@@ -505,7 +693,7 @@ print(job.id, job.run_directory)
 
 ### Coverage, failures and resume
 
-Every microstate proceeds independently. A failed prediction chunk, clustering
+Every microstate proceeds independently. A failed prediction job, clustering
 job or GNINA job marks only its own microstates as failed (execution failure).
 Microstates whose poses are all fatal QC are reported as `no_valid_pose`; they
 count as executed. If coverage falls below `campaign.min_coverage` (default 1.0),
@@ -518,14 +706,18 @@ campaign instead. The coordinator reloads `cofoldia_state.json`, where every
 phase's child configs and job identities were persisted before submission. It
 reuses completed children and resubmits only failed or missing ones. Downstream
 phases record a fingerprint of their input manifests. When a resumed prediction
-chunk changes them, the affected phases are superseded by a new generation
+job changes them, the affected phases are superseded by a new generation
 (`phases/<phase>-g2`, listed under `superseded` in the state file); unaffected
-chunks are reused.
+chunks are reused. A prediction job that covers several chunks hands each chunk a
+view of its manifest restricted to that chunk's microstates (`views/` in the run
+directory, absolute paths to the committed prediction files).
 
-Submission validates `docking.gnina` and the clustering settings with the tools'
-own validators, so invalid combinations fail immediately. Each phase's array and
-collector use the phase's compute profile. `docking.max_concurrent` is shared
-across the per-chunk docking graphs.
+Submission validates `docking.gnina`, the clustering settings and
+`minimization.settings` with the tools' own validators, so invalid combinations
+fail immediately. Each phase's array and collector use the phase's compute
+profile. `docking.max_concurrent` and `minimization.max_concurrent` are shared
+across the per-chunk graphs (`phases/gnina-NNNN`, `phases/minimize-NNNN`).
+Minimization failures never mark microstates as failed.
 
 ### Outputs to inspect
 
@@ -548,7 +740,8 @@ Under `results/cofoldia/`:
   `minimized_complexes` and `minimized_ligands` expose the minimized structures.
 - `microstates.csv`: per microstate `completed`, `no_valid_pose` or `failed`, with
   the failure cause and the number of hypotheses.
-- `cofoldia_state.json` (run directory): retained inputs, chunks and phase ledger.
+- `cofoldia_state.json` (run directory): retained inputs, prediction groups,
+  chunks and phase ledger.
 - `phases/<phase>/`: each phase graph with its children and the collector's
   `results/phase_record.json`. The docking collector also writes
   `docking_pose_manifest.csv` and the normalized poses.
