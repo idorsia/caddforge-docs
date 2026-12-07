@@ -56,6 +56,10 @@ Compare mapping strength, closure cycles, and sampling task counts. Choose
 **Apply topology** to adopt an alternative, then save the network and continue
 to **Review** for the RBFE calculation. Use **Network layout** and **Arrange**
 to reposition the cards while keeping the same transformations.
+When the mapping cutoff splits the ligands, the editor compares the mapped groups
+and lists isolated ligands. It offers a weaker-link preview when the tested
+mappings can connect the set. Previously approved mappings remain eligible.
+New edges below the cutoff are dashed and require individual review before saving.
 
 ### Affinity datasets
 
