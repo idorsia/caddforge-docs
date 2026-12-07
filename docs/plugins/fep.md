@@ -49,10 +49,76 @@ caddforge show-config fep rbfe
 caddforge run fep rbfe --config rbfe.yaml
 ```
 
-Results pair the complex and solvent legs by directed edge, with repeat-level
-MBAR errors, repeat spreads, quality flags, and cycle closure residuals. The
-network links to native diagnostics for each leg and repeat. Relative affinity
-rankings have an independent zero for each connected component.
+The unreleased workbench adds **Compare topologies** to the Network step. It submits
+a planning job and shows Star, Minimal spanning tree, Minimal redundant and LOMAP
+proposals. Review their mapping strength, connectivity, closure cycles and sampling
+task counts. From the planning result, choose **Open network in setup**. Preview
+alternatives, apply one and save the reviewed network before running. The existing
+automatic and manual build modes are available for editing and extending networks.
+
+### Affinity datasets
+
+Choose **Affinity dataset** in Inputs to plan a validation subset from an SDF or
+compressed SDF. Supply prepared poses in the receptor coordinate frame and values
+from one comparable assay. Provide the SDF field name, measurement type, unit and,
+when needed, the conversion temperature. Kd and Ki use concentration units, while
+pKd and pKi use `unitless`. IC50 and pIC50 are supported as apparent-affinity
+proxies for same-assay comparisons.
+
+```yaml
+operation_mode: plan
+backend: local
+protein_pdb: prepared-receptor.pdb
+validation_sdf: affinity-poses.sdf.gz
+reference: "1"
+validation:
+  affinity_field: experimental_Kd
+  measurement: Kd
+  unit: nM
+  temperature_kelvin: 298.15
+  ligand_budget: 24
+  transformation_budget: 36
+  affinity_bins: 5
+  max_closure_cycle: 5
+```
+
+The optional reference can identify a one-based SDF record, an unambiguous name,
+or a stable ligand ID. Use `star_hub` to choose a different star hub. In YAML,
+`planning_mode` selects `star`, `spanning_tree`, `redundant` or `lomap` explicitly.
+The dataset default is `automatic`, which selects the recommended proposal.
+Use `compare_topologies: true` with ordinary prepared poses to compare all four.
+A planning job performs atom mapping and publishes bundles, a topology report
+and, for datasets, the input-record report. Running a bundle is a separate job.
+
+Affinity bins are equal-width over the usable affinity range. The planner searches
+for a connected map that covers the range within the ligand and transformation
+budgets. A compatible connector can be included to reach another affinity bin.
+Weak mappings are subject to the configured minimum score. The report identifies
+empty or uncovered bins, disconnected options, missing short closure cycles and
+long shortest paths. The closure limit applies when a redundant edge is added.
+The dataset reader accepts up to 10,000 records or 128 MiB of decoded SDF data.
+
+### Ranking and diagnostics
+
+The Network editor can assign a reference compound and its measured ΔG. Results
+fit each fully calculated component independently and report ΔΔG relative to the
+component reference. A measured reference gives an anchored ΔG. An unweighted
+fit is labelled explicitly when repeat-spread weights cannot connect the component.
+
+**Experimental vs computed** shows paired ligand points, the identity line,
+fit errors where available, and a CSV download. The reference point is identified
+as calibration and excluded from MAE, RMSE and Spearman correlation. If an entered
+reference energy differs from the dataset value, the anchored plot identifies which
+value each axis uses. These are
+retrospective metrics on the selected compounds.
+
+The Results graph shows 2D structures, directed transformations, sampling spreads,
+and links to per-leg, per-repeat diagnostics. Adjacent λ states are outlined in
+the overlap and exchange matrices. Forward and reverse convergence share an axis
+and preserve their analytical MBAR error bands. **Download network bundle** exports
+the recorded signed ΔΔG, spread, status and provenance. Reopening it in Setup
+shows historical values where the exact mapping and chemical context match.
+The existing verified reuse checks govern whether a sampling result can be reused.
 
 ## `openfe-abfe`
 
