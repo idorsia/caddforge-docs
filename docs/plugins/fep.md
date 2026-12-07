@@ -75,6 +75,7 @@ operation_mode: plan
 backend: local
 protein_pdb: prepared-receptor.pdb
 validation_sdf: affinity-poses.sdf.gz
+validation_topology: star
 reference: "1"
 validation:
   affinity_field: experimental_Kd
@@ -87,10 +88,15 @@ validation:
   max_closure_cycle: 5
 ```
 
+Choose **Validation map topology** before planning. **Automatic** compares all four
+topologies and recommends a proposal. **Star** selects the subset directly from
+eligible hub-to-ligand mappings. It may select fewer compounds when only a small
+set can map to that hub. The planner reports affinity bins it could not cover.
 The optional reference can identify a one-based SDF record, an unambiguous name,
-or a stable ligand ID. Use `star_hub` to choose a different star hub. In YAML,
-`planning_mode` selects `star`, `spanning_tree`, `redundant` or `lomap` explicitly.
-The dataset default is `automatic`, which selects the recommended proposal.
+or a stable ligand ID. It serves as the star hub unless `star_hub` is provided.
+Without either, the planner chooses a hub by the coverage of its eligible spokes.
+In YAML, use `validation_topology` with `automatic`, `star`, `spanning_tree`,
+`redundant` or `lomap`. Existing dataset configs can also use `planning_mode`.
 Use `compare_topologies: true` with ordinary prepared poses to compare all four.
 A planning job performs atom mapping and publishes bundles, a topology report
 and, for datasets, the input-record report. Running a bundle is a separate job.
