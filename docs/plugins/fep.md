@@ -59,7 +59,12 @@ to reposition the cards while keeping the same transformations.
 When the mapping cutoff splits the ligands, the editor compares the mapped groups
 and lists isolated ligands. It offers a weaker-link preview when the tested
 mappings can connect the set. Previously approved mappings remain eligible.
-New edges below the cutoff are dashed and require individual review before saving.
+To connect the current network, choose **Find connections**. It lists the strongest
+tested links between components and lets you inspect the atom mappings before
+adding the set. Adding the set approves the listed below-cutoff mappings and
+keeps existing transformations. New below-cutoff edges in a topology preview
+appear dashed. After applying the topology, review and approve them together in
+**Weak mappings in this network** before saving.
 
 ### Affinity datasets
 
