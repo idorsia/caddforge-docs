@@ -259,7 +259,9 @@ the exact rows ColabFold paired: Boltz through its CSV `key` column, RF3 through
 `TaxID` per paired row that is identical across the entities (RF3 pairs by header
 taxonomy, which ColabFold alignments do not carry). Derived files are
 content-addressed and listed with their source digests under `derived_msas` in
-`provenance.json`.
+`provenance.json`. Supply paired alignments from the same search in the original
+row order. When Boltz-2 or RF3 falls back to unpaired alignments or single
+sequences, its provenance records the reason under `unsupported_inputs`.
 
 Engine-specific behaviour:
 
@@ -487,8 +489,17 @@ that runs on a worker. Clustering and docking run per chunk of
 The docking collector maps every GNINA pose onto the authoritative microstate
 exactly like cofolded poses (bond orders, charges and hydrogens restored,
 stereochemistry checked) and runs the same QC, so docked and cofolded poses share
-one ligand graph in cluster #2. Identity failures are fatal QC results; GNINA
-crashes are execution errors of that representative.
+one ligand graph in cluster #2. A cluster that contains both sources keeps a
+cofolded representative. GNINA-only clusters keep a GNINA representative. The
+remaining representative preferences apply within the selected source. Cluster
+membership and support still record both sources. Identity failures are fatal QC
+results. A GNINA crash is an execution error of that representative.
+
+The 2026-12-07 T4L L99A pilot completed 140 predictions per engine across 14
+microstates and reached 100% execution coverage. It published 222 hypotheses,
+including 206 with minimized structures. The other 16 retained their original
+poses after minimization failed. The pilot ran before the cluster #2 cofolded
+representative preference described above was applied.
 
 ### Configuration
 
@@ -704,9 +715,10 @@ Recovery uses core resume (`ToolResumeSpec`, coordinator only). It is available
 through the GUI and the core resume API; `caddforge restart` creates a new
 campaign instead. The coordinator reloads `cofoldia_state.json`, where every
 phase's child configs and job identities were persisted before submission. It
-reuses completed children and resubmits only failed or missing ones. Downstream
-phases record a fingerprint of their input manifests. When a resumed prediction
-job changes them, the affected phases are superseded by a new generation
+reuses completed children and resubmits only failed or missing ones. Prediction
+fingerprints include the alignment files and any MSA manifest. Downstream
+fingerprints include the pose manifests and the ligand and receptor files they
+reference. When those inputs change, the affected phases get a new generation
 (`phases/<phase>-g2`, listed under `superseded` in the state file); unaffected
 chunks are reused. A prediction job that covers several chunks hands each chunk a
 view of its manifest restricted to that chunk's microstates (`views/` in the run
@@ -715,8 +727,10 @@ directory, absolute paths to the committed prediction files).
 Submission validates `docking.gnina`, the clustering settings and
 `minimization.settings` with the tools' own validators, so invalid combinations
 fail immediately. Each phase's array and collector use the phase's compute
-profile. `docking.max_concurrent` and `minimization.max_concurrent` are shared
-across the per-chunk graphs (`phases/gnina-NNNN`, `phases/minimize-NNNN`).
+profile. `docking.max_concurrent` and `minimization.max_concurrent` cap the total
+array slots across the active chunk graphs (`phases/gnina-NNNN`,
+`phases/minimize-NNNN`). As a chunk finishes, its slots become available to the
+next chunk.
 Minimization failures never mark microstates as failed.
 
 ### Outputs to inspect
@@ -760,8 +774,9 @@ different ligands by it.
 
 - **Inputs Cofoldia binds:** the hypothesis receptor (`protein_pdb_path`) and its
   ligand pose with the authoritative chemistry (`ligand_path`). Predicted receptors
-  omit the chain-terminal `OXT`, so `terminal_oxt: reconstruct` places it
-  geometrically and records it. OpenMM CPU threads follow
+  can omit the chain-terminal `OXT`, so `terminal_oxt: reconstruct` places it
+  geometrically. The repair record also lists terminal oxygen aliases and any
+  removed terminal acid protons. OpenMM CPU threads follow
   `minimization.compute.slurm_cpus_per_task` (8 by default). Cofactors, metals,
   ions and prepared Amber files are not part of predicted receptors and are not
   configurable here.
@@ -769,12 +784,16 @@ different ligands by it.
   and charges are never inferred. Every histidine of `protein_chains` needs a
   `minimization.settings.residue_states` entry (`chain:position`, one-based in the
   declared sequence; `HID`, `HIE` or `HIP`). Submission fails with the missing keys
-  otherwise; set `minimization.enabled: false` to skip the phase.
+  otherwise; set `minimization.enabled: false` to skip the phase. Before minimizing
+  a hypothesis, Cofoldia checks that its exported PDB numbering matches the
+  configured histidine positions.
 - **Failures keep hypotheses:** a hypothesis whose minimization fails keeps its
   unminimized pose (`minimization_status: failed`, with the reason). Quality flags
   (for example `large_ligand_rmsd`, `residual_nonbonded_clashes`) are reported, not
-  used to discard hypotheses; `strict_quality` rejections keep their structures
-  (`quality_rejected`). Minimization never changes coverage.
+  used to discard hypotheses. A `strict_quality` rejection keeps its structures
+  (`quality_rejected`) when all artifacts were saved to persistent storage.
+  Missing or unreadable artifacts mark that minimization as failed. Minimization
+  never changes coverage.
 - **Environment:** the phase's worker pack needs AmberTools (`pdb4amber`,
   `antechamber`, `sqm`, `parmchk2`, `tleap`), ParmEd and OpenMM, besides
   `caddforge-fold` for the collector. A phase's children and collector share one

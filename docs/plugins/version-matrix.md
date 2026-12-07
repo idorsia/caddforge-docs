@@ -155,10 +155,10 @@ the T4L pilot: `cadd-fold-boltz-community-2.15.2_2026-12-07.tar.gz`
 (`rf3-foundry-01-24-latest`, SHA-256
 `364ef592fd8042a9cf4176d045015190f8322f961ccca38d891b20ca578d3bb0` recorded on
 download) catalogue entries were installed and activated with `fold/databases` on
-2026-12-07. Neither engine has yet run on a
-GPU in this deployment. The `colabfold` search environment (ColabFold 1.6.3,
-MIT; MMseqs2 release `20-ae60e`, MIT) is likewise an environment pack, not a
-Python dependency.
+2026-12-07. The T4L L99A pilot completed all 420 GPU predictions across the
+three engines on 2026-12-07. It reached 100% execution coverage across 14
+microstates. The `colabfold` search environment (ColabFold 1.6.3, MIT, with
+MMseqs2 release `20-ae60e`, MIT) is also installed as an environment pack.
 
 Branch `feature/cofoldia` of `caddforge-core` (pull request open) adds `caddforge.core.env_cache`
 (node-local acquisition of verified environment packs with optional enforcement
