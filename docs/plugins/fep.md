@@ -97,14 +97,18 @@ Choose **Validation map topology** before planning. **Automatic** compares all f
 topologies and recommends a proposal. **Star** selects the subset directly from
 eligible hub-to-ligand mappings. It may select fewer compounds when only a small
 set can map to that hub. The planner reports affinity bins it could not cover.
+In the workbench, click **Generate validation map** in **Network**. Compare the
+available maps, then **Apply topology** and **Save network**. **Review** is for
+submitting the RBFE calculation with the saved network.
 The optional reference can identify a one-based SDF record, an unambiguous name,
 or a stable ligand ID. It serves as the star hub unless `star_hub` is provided.
 Without either, the planner chooses a hub by the coverage of its eligible spokes.
 In YAML, use `validation_topology` with `automatic`, `star`, `spanning_tree`,
 `redundant` or `lomap`. Existing dataset configs can also use `planning_mode`.
 Use `compare_topologies: true` with ordinary prepared poses to compare all four.
-A planning job performs atom mapping and publishes bundles, a topology report
-and, for datasets, the input-record report. Running a bundle is a separate job.
+On the CLI, a planning job performs atom mapping and publishes bundles, a topology
+report and, for datasets, the input-record report. Run the reviewed bundle to
+calculate binding free energies.
 
 Affinity bins are equal-width over the usable affinity range. The planner searches
 for a connected map that covers the range within the ligand and transformation
