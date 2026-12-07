@@ -268,7 +268,7 @@ engines:
   - engine: openfold3
     env_pack_path: /path/to/cadd-fold-openfold3-0.5.1.tar.gz
     checkpoint_path: /path/to/of3-ob-2025-06-30-174k.pt
-    seeds: [42]
+    seeds: [42, 43]
     diffusion_samples: 5
     use_pocket_constraint: true
 backend: slurm
@@ -422,7 +422,7 @@ ligands_path: ligands.sdf
 pocket_residues: ["A:12", "A:15"]
 engines:
   - {engine: openfold3, env_pack_path: /path/to/envs/cadd-fold-openfold3-0.5.1.tar.gz,
-     checkpoint_path: /path/to/weights/of3-ob-2025-06-30-174k.pt, seeds: [42], diffusion_samples: 5}
+     checkpoint_path: /path/to/weights/of3-ob-2025-06-30-174k.pt, seeds: [42, 43], diffusion_samples: 5}
 msa:
   on_missing: search                  # search | single_sequence | fail
   databases_dir: /path/to/colabfold/databases
@@ -438,7 +438,7 @@ clustering_pre_docking:
   compute: {slurm_cpus_per_task: 4, sbatch_options: []}
 docking:
   enabled: true
-  gnina: {gnina_executable: /path/to/gnina, no_gpu: true, num_modes: 3, autobox_add: 4.0}
+  gnina: {gnina_executable: /path/to/gnina, no_gpu: true, num_modes: 5, autobox_add: 4.0}
   run_posebusters: true
   compute: {slurm_cpus_per_task: 8, sbatch_options: []}
 clustering_post_docking:
@@ -457,6 +457,17 @@ orchestration: {backend: local, poll_interval_seconds: 30}
   tool options appear automatically.
 - **Disabling phases:** clustering and docking can be disabled independently. The
   hypotheses then come from the last enabled phase.
+- **Sampling defaults:** each OpenFold3 engine runs seeds `[42, 43]` × 5 diffusion
+  samples, so 10 cofolded poses per microstate and engine. Diffusion samples share
+  one trunk pass per seed; additional seeds add trunk-level diversity at roughly
+  proportional GPU cost. Cluster #1 groups poses per microstate, and every
+  representative is docked with `docking.gnina.num_modes: 5` (a maximum; GNINA can
+  return fewer). Up to 50 docked poses per microstate and engine are possible.
+- **GNINA placement:** each cluster-#1 representative is one GNINA child job (one
+  Slurm array task), docked into the receptor of its own prediction. Tasks are
+  scheduled independently on the docking phase's partition, so they spread over
+  nodes; `docking.max_concurrent` caps them. For throughput on GPUs, set
+  `docking.gnina.no_gpu: false` and request a GPU in `docking.compute`.
 
 ```python
 from caddforge.core.execution import submit_workflow
