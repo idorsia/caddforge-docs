@@ -316,6 +316,12 @@ state, so those are recorded as restored from the template.
 | `plausible` | All executed checks pass (`posebusters_not_run` is flagged when PoseBusters is disabled). |
 | `not_assessed` | Execution error (copy, unreadable engine output, export or QC invocation); the reason is in `execution_error`, and the member counts as missing. |
 
+Mapping and QC run on the prediction node, right after inference, in parallel
+processes (`qc.workers`, default: the CPUs allocated to the job; `1` runs serially).
+The poses are already on node-local scratch, so no data moves; manifest rows keep
+the engine and prediction order. Request CPUs for the prediction job accordingly
+(for example `slurm_cpus_per_task: 8`).
+
 ### Reviewed inputs
 
 At submission the tool validates and records the digests of the ligand library,
@@ -393,7 +399,7 @@ that runs on a worker. Downstream phases run per prediction chunk.
 | Phase | Tool | Jobs |
 | --- | --- | --- |
 | MSA | `fold/colabfold-search` | Only for chains without explicit MSAs. A full cache hit runs locally and submits no search job |
-| Prediction | `fold/predict` | One per chunk of `prediction.chunk_size` microstates (microstates of one ligand stay together); GPU |
+| Prediction | `fold/predict` | One phase per engine (`phases/predict-<engine>`), with one job per chunk of `prediction.chunk_size` microstates (microstates of one ligand stay together); GPU |
 | Cluster #1 | `md/cluster-complexes` | One per chunk on the usable cofolded poses; `cluster_id_prefix: c1` |
 | Docking | `docking/gnina` | One per cluster-#1 representative: receptor of the prediction, authoritative microstate as ligand, autobox around the cofolded pose; CPU by default |
 | Cluster #2 | `md/cluster-complexes` | One per chunk on all usable cofolded poses plus the docked poses; `cluster_id_prefix: c2` |
@@ -466,8 +472,20 @@ orchestration: {backend: local, poll_interval_seconds: 30}
 - **GNINA placement:** each cluster-#1 representative is one GNINA child job (one
   Slurm array task), docked into the receptor of its own prediction. Tasks are
   scheduled independently on the docking phase's partition, so they spread over
-  nodes; `docking.max_concurrent` caps them. For throughput on GPUs, set
-  `docking.gnina.no_gpu: false` and request a GPU in `docking.compute`.
+  nodes; `docking.max_concurrent` caps them. Tasks get 8 CPUs by default
+  (`docking.compute.slurm_cpus_per_task`, matching GNINA's default exhaustiveness
+  of 8), and GNINA's `--cpu` is set to the allocation when `docking.gnina.cpu` is
+  unset. For throughput on GPUs, set `docking.gnina.no_gpu: false` and request a
+  GPU in `docking.compute`.
+- **Prediction jobs:** every engine runs as its own prediction phase, so engines
+  never share a job, environment or GPU profile. `prediction.engine_compute`
+  overrides `prediction.compute` per engine (set fields replace, non-empty
+  `sbatch_options` replace). A microstate counts as executed only when every engine
+  executed it; cluster #1 and #2 group the poses of all engines per microstate.
+  `prediction.chunk_size` sets the microstates per job: each job pays the engine's
+  fixed start-up (environment, checkpoint staging and model load; several minutes
+  when the node caches are cold), so size chunks to the GPUs available rather than
+  one microstate per job.
 
 ```python
 from caddforge.core.execution import submit_workflow
@@ -524,5 +542,4 @@ Under `results/cofoldia/`:
   `microstates_without_valid_pose`, `hypotheses`, `hypotheses_cofolded`,
   `hypotheses_docked`.
 
-Not yet implemented: minimization of the hypotheses (`md/minimize`), presets, and
-per-engine compute profiles. All engines run in each prediction job.
+Not yet implemented: minimization of the hypotheses (`md/minimize`) and presets.
