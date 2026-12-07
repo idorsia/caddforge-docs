@@ -907,7 +907,11 @@ residue is selected by `lig_resname`, which must occur exactly once.
 
 Preparation preserves supplied atoms, protonation, ligand stereochemistry, and
 disulfides, adds only missing hydrogens, and rejects missing protein heavy atoms.
-Repair missing protein heavy atoms upstream before submitting the complex; this tool only adds missing hydrogens. Bare histidines need
+Repair missing protein heavy atoms upstream before submitting the complex; this tool only adds missing hydrogens. The one
+opt-in exception is `terminal_oxt: reconstruct`, which places a missing chain-terminal `OXT` geometrically (structure
+predictors often omit it) and lists every reconstructed atom in `preparation/inputs/terminal_oxt_repair.json`; the default
+`require` treats it as a missing heavy atom. It cannot be combined with prepared Amber input or supplied protein-state
+records. Bare histidines need
 unambiguous hydrogen evidence or an explicit `residue_states` entry. Optional
 `protein_states_path` and `protein_links_path` must be provided together and match
 the input structure checksum. Covalent target ligands are rejected.

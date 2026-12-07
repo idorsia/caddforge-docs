@@ -403,6 +403,7 @@ that runs on a worker. Downstream phases run per prediction chunk.
 | Cluster #1 | `md/cluster-complexes` | One per chunk on the usable cofolded poses; `cluster_id_prefix: c1` |
 | Docking | `docking/gnina` | One per cluster-#1 representative: receptor of the prediction, authoritative microstate as ligand, autobox around the cofolded pose; CPU by default |
 | Cluster #2 | `md/cluster-complexes` | One per chunk on all usable cofolded poses plus the docked poses; `cluster_id_prefix: c2` |
+| Minimization | `md/minimize` | One per final hypothesis (cluster-#2 representative) in its own receptor; CPU array, 8 CPUs by default |
 
 The docking collector maps every GNINA pose onto the authoritative microstate
 exactly like cofolded poses (bond orders, charges and hydrogens restored,
@@ -449,6 +450,12 @@ docking:
   compute: {slurm_cpus_per_task: 8, sbatch_options: []}
 clustering_post_docking:
   enabled: true
+minimization:
+  enabled: true
+  settings:
+    mode: pocket_restrained           # free pocket side chains, restrained backbone and shell
+    residue_states: {"A:18": HIE}     # every histidine needs an explicit state
+  compute: {slurm_cpus_per_task: 8, sbatch_options: []}
 campaign: {min_coverage: 1.0, allow_partial_ensemble: false}
 orchestration: {backend: local, poll_interval_seconds: 30}
 ```
@@ -531,7 +538,14 @@ Under `results/cofoldia/`:
   `cluster_support`, native ranking and GNINA scores, and `pose_file` with
   `source_record_index`, `receptor_file`, `complex_file`, `atom_map_file` and
   `qc_file`. Paths are relative to
-  the manifest and checksummed in `manifest_checksums.json`.
+  the manifest and checksummed in `manifest_checksums.json`. Minimization adds
+  `minimization_status` (`minimized`, `quality_rejected`, `failed` or `not_run`),
+  `minimization_convergence`, `minimization_flags` (md/minimize quality flags),
+  ligand RMSD and maximum displacement, pocket backbone RMSD, the physical-model
+  energy change, `minimization_error`, and `minimized_pose_file`,
+  `minimized_receptor_file`, `minimized_complex_file` and
+  `minimization_diagnostics_file`; the unminimized paths are kept. Ports
+  `minimized_complexes` and `minimized_ligands` expose the minimized structures.
 - `microstates.csv`: per microstate `completed`, `no_valid_pose` or `failed`, with
   the failure cause and the number of hypotheses.
 - `cofoldia_state.json` (run directory): retained inputs, chunks and phase ledger.
@@ -540,6 +554,37 @@ Under `results/cofoldia/`:
   `docking_pose_manifest.csv` and the normalized poses.
 - `results/result_record.json`: `coverage`, `microstates_failed`,
   `microstates_without_valid_pose`, `hypotheses`, `hypotheses_cofolded`,
-  `hypotheses_docked`.
+  `hypotheses_docked`, `hypotheses_minimized`, `hypotheses_minimization_failed` and
+  `hypotheses_minimization_flagged`.
 
-Not yet implemented: minimization of the hypotheses (`md/minimize`) and presets.
+### Minimization
+
+Each final hypothesis is minimized with `md/minimize` in its own receptor: OpenMM
+L-BFGS with ff14SB, GAFF2/AM1-BCC and OBC2 implicit solvent, `mode:
+pocket_restrained` by default. This is local pose cleanup. The energy change
+belongs to the physical model and is **not a binding affinity**; do not rank
+different ligands by it.
+
+- **Inputs Cofoldia binds:** the hypothesis receptor (`protein_pdb_path`) and its
+  ligand pose with the authoritative chemistry (`ligand_path`). Predicted receptors
+  omit the chain-terminal `OXT`, so `terminal_oxt: reconstruct` places it
+  geometrically and records it. OpenMM CPU threads follow
+  `minimization.compute.slurm_cpus_per_task` (8 by default). Cofactors, metals,
+  ions and prepared Amber files are not part of predicted receptors and are not
+  configurable here.
+- **Histidines:** predicted receptors carry no hydrogens, and histidine tautomers
+  and charges are never inferred. Every histidine of `protein_chains` needs a
+  `minimization.settings.residue_states` entry (`chain:position`, one-based in the
+  declared sequence; `HID`, `HIE` or `HIP`). Submission fails with the missing keys
+  otherwise; set `minimization.enabled: false` to skip the phase.
+- **Failures keep hypotheses:** a hypothesis whose minimization fails keeps its
+  unminimized pose (`minimization_status: failed`, with the reason). Quality flags
+  (for example `large_ligand_rmsd`, `residual_nonbonded_clashes`) are reported, not
+  used to discard hypotheses; `strict_quality` rejections keep their structures
+  (`quality_rejected`). Minimization never changes coverage.
+- **Environment:** the phase's worker pack needs AmberTools (`pdb4amber`,
+  `antechamber`, `sqm`, `parmchk2`, `tleap`), ParmEd and OpenMM, besides
+  `caddforge-fold` for the collector. A phase's children and collector share one
+  pack.
+
+Not yet implemented: presets.

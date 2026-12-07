@@ -125,8 +125,9 @@ needed between a successful branch build and tagging that commit.
 
 A new local package, `caddforge-fold` (import `cadd_fold`), adds the
 `fold/databases` provisioning tool, the `fold/colabfold-search` MSA tool, the
-`fold/cofoldia` campaign workflow (prediction, clustering, GNINA docking and
-clustering as registered child jobs; minimization not yet implemented) and the
+`fold/cofoldia` campaign workflow (prediction, clustering, GNINA docking,
+clustering and `md/minimize` minimization of the final hypotheses as registered
+child jobs) and the
 `fold/predict` cofolding pilot with an OpenFold3 0.5.1 / OpenBind-0 adapter. The
 source is on branch `feature/cofoldia` of the private GitHub repository
 `idorsia/caddforge-fold` (pull request into `main` open); **no version has been
@@ -156,7 +157,9 @@ installs only against an editable core checkout.
 
 Branch `feature/cofoldia` of `caddforge-md` adds `md/cluster-complexes`, generic joint
 receptor–ligand clustering of pose manifests from any producer (Cofoldia
-predictions, GNINA poses, crystal structures). The last published `caddforge-md`
+predictions, GNINA poses, crystal structures), and an opt-in `terminal_oxt:
+reconstruct` option for `md/minimize` (missing chain-terminal OXT of predicted
+structures; the default is unchanged). The last published `caddforge-md`
 release is unchanged; **no new version has been chosen and no tag has been
 created, pushed or published by this work**, so the bundle pins above are
 unchanged. The tool adds `gemmi==0.7.5` (MPL-2.0) and an explicit `scipy>=1.11`
