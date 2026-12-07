@@ -49,13 +49,13 @@ caddforge show-config fep rbfe
 caddforge run fep rbfe --config rbfe.yaml
 ```
 
-The unreleased workbench adds **Compare topologies** to the Network step. For a
-saved network, it opens **Review** with a planning-only job ready to validate.
-Choose **Submit job** to generate Star, Minimal spanning tree, Minimal redundant
-and LOMAP proposals. Review their mapping strength, connectivity, closure cycles and sampling
-task counts. From the planning result, choose **Open network in setup**. Preview
-alternatives, apply one and save the reviewed network before running. The existing
-automatic and manual build modes are available for editing and extending networks.
+In the unreleased workbench, **Compare topologies** evaluates alternative
+transformations for the ligands already in the Network editor. Preview Star,
+Minimal spanning tree, Minimal redundant, and LOMAP on the molecular canvas.
+Compare mapping strength, closure cycles, and sampling task counts. Choose
+**Apply topology** to adopt an alternative, then save the network and continue
+to **Review** for the RBFE calculation. Use **Network layout** and **Arrange**
+to reposition the cards while keeping the same transformations.
 
 ### Affinity datasets
 
