@@ -331,6 +331,11 @@ local copies. These are path changes only, preserving scientific parameter value
 
 Plans, prepares, and optionally runs OpenFE SepTop RBFE campaigns.
 
+The workbench uses the same interactive network canvas as Hybrid RBFE. SepTop
+Results show the directed transformations, ligand depictions when published, and
+the binding ΔΔG and OpenFE-reported repeat spread for committed edges. Edges without
+a recorded spread use a dashed line.
+
 CLI:
 
 ```bash
