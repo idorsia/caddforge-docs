@@ -149,6 +149,7 @@ queries:
   - name: receptor
     chains:
       - {chain_ids: [A], sequence: MKTAYIAKQRQISFVKSHFSRQLEERLGLIEVQAPILSRVGDGTQDNLSGAEKAVQ}
+fasta_paths: [sequences/targets.fasta]   # optional; records become additional queries
 msa:
   mode: local            # local | server
   server_url: null       # server mode only
@@ -175,6 +176,33 @@ msa_cache_dir: /path/to/colabfold/msa_cache
   query sequence.
 - Each sequence is searched once, even if it appears in several queries. Chains
   with identical sequences are one entry with several `chain_ids`.
+- `fasta_paths` adds queries from FASTA files (optionally gzipped), after the
+  inline `queries`. The FASTA format follows ColabFold's batch input:
+
+    ```text
+    >receptor T4 lysozyme L99A
+    MNIFEMLRIDEGLRLKIYKDTEGYYTIGIGHLLTKSPSLNAAKSELDKAIGRNTNGVITKDEAEKLFNQDVDAAV
+    RGILRNAKLKPVYDSLDAVRRCALINMVFQMGETGVAGFTNSLRMLQQKRWDEAAVNLAKSRWYNQTPNRAKRVITTFRTGTWDAYKNL
+    >heterodimer
+    MKTAYIAKQRQISFVKSHFSRQLEERLGLIEVQ:GSHMLEDPVDAFQPGDLVRVKSGPFKG
+    ```
+
+    - Each record is one query.
+    - The first word of the header is the query name. Characters other than
+      letters, digits, `_`, `.` and `-` become `_`, so the UniProt header
+      `sp|P00720|ENLYS_BPT4` becomes `sp_P00720_ENLYS_BPT4`.
+    - `:` separates the chains of a complex. Chains get ids `A`, `B`, ... in
+      order, and identical chains become copies of one entity.
+    - Line breaks, lower case, one terminal `*` per chain and `;` comment lines
+      are accepted.
+    - These are errors: empty chains, invalid residue letters, names repeated
+      within or across files and inline `queries`, and sequence data before the
+      first header. Each error names the file and line.
+    - The files are read and digested at submission. Execution re-reads them and
+      fails if a file or the resulting query list changed.
+
+    Chain ids do not need to match `fold/predict`. Predict matches cached MSAs by
+    sequence and, for paired MSAs, by the exact set of entity sequences.
 - Databases are resolved from `active.json` (or a pinned `version`) at submission;
   workers search exactly the reviewed installations and require the same
   installation manifest digests, even if another version is activated meanwhile.
@@ -252,6 +280,7 @@ per model load: OpenFold3 loads once for all seeds, Boltz-2 and RF3 once per see
 | Seeds | All seeds in one process | One process per seed | One process per seed |
 | `sample` column | Generation index within the seed | Confidence rank within the seed (`confidence_score`) | Generation index within the seed |
 | Native ranking metric | `openfold3_sample_ranking_score` | `boltz_confidence_score` | `rf3_ranking_score` |
+| User templates | CIF-direct templates (`template_cif_paths`), every template of a chain | `templates:` entries, every template; optional `force` | One template per chain as known coordinates (`template_selection`) |
 
 All three engines reuse the same `fold/colabfold-search` alignments, so one search
 serves the whole ensemble; no engine contacts an MSA server. Boltz-2 and RF3 receive
@@ -291,8 +320,8 @@ Engine-specific behaviour:
   adapter must pass the shared checks in `cadd_fold.engines.conformance`, which
   `tests/test_engine_conformance.py` runs for each engine:
   - settings contract;
-  - alignments read only as staged copies;
-  - unsupported pocket constraints reported rather than dropped;
+  - alignments and templates read only as staged copies;
+  - unsupported pocket constraints and templates reported rather than dropped;
   - one process per seed or for all seeds, as the capabilities declare;
   - no MSA server or remote URL;
   - parsed members a subset of the expected ensemble, with one-based samples and
@@ -331,6 +360,9 @@ protein_chains:
   - chain_ids: [A]
     sequence: MKTAYIAKQRQISFVKSHFSRQLEERLGLIEVQAPILSRVGDGTQDNLSGAEKAVQ
     unpaired_msa_path: msas/receptor_A.a3m
+    templates:                 # optional; see "Templates" below
+      - path: templates/receptor_xtal.cif
+        chain_id: A
 ligands_path: ligands.sdf
 pocket_residues: ["A:12", "A:15"]
 engines:                     # list one entry to run a single engine
@@ -374,7 +406,8 @@ sbatch_options: ["--gres=gpu:1"]
   MSAs of a heteromer must come from one source (all explicit or all from the
   manifest). Files are checked against the manifest digests; the manifest digest
   and the assignments are recorded with the reviewed inputs.
-- The MSA server and template search are always disabled for every engine. Engine
+- The MSA server and template search are always disabled for every engine; the
+  only templates are those listed in `protein_chains[].templates`. Engine
   subprocesses run with offline environment variables and an unroutable proxy;
   this is a best-effort measure, not enforced network isolation.
 
@@ -386,6 +419,80 @@ job = workflow.prepare_job()
 result = workflow.run(job)
 print(result.status, result.metrics["microstates_with_usable_pose"])
 ```
+
+### Templates
+
+A template is a protein structure you supply, for example a crystal structure of
+the receptor, an apo structure or a homology model. The engines use its
+coordinates as a structural prior for one declared protein chain. Templates are
+optional, never searched for and never downloaded.
+
+```yaml
+protein_chains:
+  - chain_ids: [A]
+    sequence: MNIFEMLRIDEGLRLKIYKDTEGYYTIGIG...   # authoritative, as predicted
+    templates:
+      - path: templates/181L.cif     # PDB or mmCIF, optionally gzipped
+        chain_id: A                  # author chain; required if several protein chains
+        min_identity: 0.3            # of the aligned residues
+        min_coverage: 0.2            # fraction of the declared sequence
+        force: false                 # Boltz-2 only, with force_threshold_angstrom
+        force_threshold_angstrom: null
+```
+
+**The sequence comes from `protein_chains[].sequence`, never from the template.**
+The declared sequence defines what is predicted, the residue numbering
+(`pocket_residues`, QC, receptor export) and the MSA matching. A template only
+contributes coordinates for the residues it aligns to. The same file can serve
+as a template and as the source of the sequence you write into the configuration,
+but the tool does not take the sequence from it.
+
+If you take the sequence from a structure file, mind what the file records. An
+mmCIF `_entity_poly_seq` or a PDB `SEQRES` record gives the full deposited
+construct, including unresolved loops, tags and engineered mutations. The atom
+records give only the modelled residues, so unresolved loops and termini would be
+missing from the prediction. Prefer the UniProt sequence of the construct you
+want to model, or the entity sequence. Check engineered mutations: the entity
+sequence of 181L (T4 lysozyme L99A) has Ala97, whereas the sequence used in the
+T4L pilot has Cys97; both have Thr54 and Ala99. With 181L as a template that
+residue is a mismatch: OpenFold3 and Boltz-2 receive Ala97, and RF3 receives no
+coordinates for residue 97.
+
+How a template is prepared (once per job, in the prediction job):
+
+1. At submission the observed residues of the template chain are aligned to the
+   declared sequence. The alignment is semi-global with affine gaps, so
+   truncations and unresolved loops are gaps, not shifts. The job is rejected
+   below `min_identity` or `min_coverage`. Unrelated sequences score at most
+   about 0.15 identity with this aligner. Identity, coverage and the file's
+   SHA-256 are recorded with the reviewed inputs.
+2. The worker copies the file, verifies the digest and writes two normalized
+   single-chain mmCIF files. Both are renamed to the declared chain and numbered
+   by declared position, use the first model and the first alternate location,
+   and drop hydrogens, waters, ligands and other chains:
+    - `aligned`: every aligned residue, with the template's own residue names.
+      Used by OpenFold3 (CIF-direct `template_cif_paths`; the PDB fetch is
+      disabled) and Boltz-2 (`templates:`, bound to every copy of the entity).
+    - `identical`: only residues identical to the declared sequence. Used by RF3,
+      which treats `template_selection` coordinates as known coordinates of the
+      query residues. Unresolved residues are added without coordinates, so RF3
+      predicts the declared sequence.
+3. Each engine receives a verified copy in its input tree. Provenance lists, per
+   engine, the variant used, the alignment statistics and the file digests.
+
+Engine notes:
+
+- OpenFold3 skips unusable CIF templates with only a log message. The adapter
+  reads OpenFold3's template-preprocessing log and records `template_usage`.
+  Templates OpenFold3 did not select are listed under `unsupported_inputs`.
+- Boltz-2 can steer samples towards the template (`force: true` with
+  `force_threshold_angstrom`). OpenFold3 and RF3 have no such option and record
+  `force` as unsupported.
+- RF3 uses one template per chain, the first one listed; further templates are
+  recorded as unsupported.
+- A template biases the protein conformation; it is not evidence for a binding
+  mode. If the template is a holo structure of a related ligand, judge the
+  predicted ligand poses with that in mind.
 
 ### Chemistry mapping and QC
 
@@ -412,7 +519,7 @@ the engine and prediction order. Request CPUs for the prediction job accordingly
 ### Reviewed inputs
 
 At submission the tool validates and records the digests of the ligand library,
-every MSA, each engine pack (from its sidecar) and each engine asset (pinned
+every MSA, every template, each engine pack (from its sidecar) and each engine asset (pinned
 `*_sha256`, else its `.sha256` sidecar, else computed). Workers enforce them: the
 library is copied and parsed from the retained copy, MSAs are staged from the bytes
 that were hashed, the pack must still match the reviewed digest, and consumed
@@ -529,7 +636,8 @@ backend: slurm                        # default for scientific workers
 slurm_partition: cpu
 slurm_env_pack_path: /path/to/envs/cadd-fold-worker.tar.gz
 protein_chains:
-  - {chain_ids: [A], sequence: MKTAYIAKQRQISFVKSHFSRQLEERLGLIEVQAPILSRVGDGTQDNLSGAEKAVQ}
+  - {chain_ids: [A], sequence: MKTAYIAKQRQISFVKSHFSRQLEERLGLIEVQAPILSRVGDGTQDNLSGAEKAVQ,
+     templates: [{path: templates/receptor_xtal.cif}]}   # optional, see predict
 ligands_path: ligands.sdf
 pocket_residues: ["A:12", "A:15"]
 engines:                              # all registered engines run by default
@@ -588,6 +696,10 @@ orchestration: {backend: local, poll_interval_seconds: 30}
 - **Disabling phases:** clustering, docking and minimization can be disabled
   independently. The hypotheses then come from the last enabled phase; without
   minimization their `minimization_status` is `not_run` and cluster #3 does not run.
+- **Templates:** `protein_chains[].templates` is passed unchanged to every
+  prediction job (see [Templates](#templates)). Templates are aligned when the
+  campaign is submitted, so a missing or non-matching template is rejected before
+  any MSA search or GPU job starts.
 - **Engines:** `engines` has one block per registered engine (`openfold3`,
   `boltz`, `rf3`), and every engine runs unless it is opted out. An engine that is
   omitted still runs with its defaults, so its pack and parameter paths are

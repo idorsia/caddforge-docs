@@ -132,7 +132,12 @@ child jobs) and the
 `fold/predict` cofolding tool with three engine adapters: OpenFold3 0.5.1 /
 OpenBind-0, Boltz-2 (boltz-community 2.15.2) and RoseTTAFold3 (rc-foundry 1.0.0).
 Cofoldia runs all three by default (`engines.<engine>.enabled: false` opts out),
-with `prediction.gpus_per_engine` parallel GPU jobs per engine (default 1). The
+with `prediction.gpus_per_engine` parallel GPU jobs per engine (default 1).
+User-supplied structural templates (`protein_chains[].templates`, PDB/mmCIF; never
+downloaded) are passed to all three engines, and `fold/colabfold-search` reads
+queries from FASTA files (`fasta_paths`). Both are covered by the fake-engine tests
+and have been checked against the engines' own input parsers. **No GPU prediction
+with templates has been run yet.** The
 source is on branch `feature/cofoldia` of the private GitHub repository
 `idorsia/caddforge-fold` (pull request into `main` open); **no version has been
 chosen and no tag, release or package has been published**, and the package is not
