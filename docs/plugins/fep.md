@@ -143,6 +143,15 @@ the recorded signed ΔΔG, spread, status and provenance. Reopening it in Setup
 shows historical values where the exact mapping and chemical context match.
 The existing verified reuse checks govern whether a sampling result can be reused.
 
+### Network bundle format
+
+Hybrid RBFE and SepTop export the same versioned ZIP container. Its
+`bundle_manifest.json` records the protocol and the SHA-256 checksum of each payload file.
+It includes the reviewed network under `network/` and prepared receptor PDB files
+under `proteins/`. Keep the ZIP intact when moving it between installations.
+Legacy bundles still open in the tool that created them. Each tool validates
+its own network and applies its own calculation reuse rules.
+
 ## `openfe-abfe`
 
 Prepares and optionally runs OpenFE absolute binding free energy calculations.
@@ -354,6 +363,7 @@ project_compound_ids:
   - proj_anchor_01
   - proj_anchor_02
 export_network_bundle: true
+export_bundle_edge_records: true
 reuse_completed_edges: true
 partial_charge_method: am1bcc
 off_toolkit_backend: ambertools
@@ -396,6 +406,10 @@ if result is not None:
 
 Outputs to inspect: `network/ligand_network.json`, `results/ligand_network_bundle.zip`,
 `results/transformations_manifest.json`, `results/edge_records/`, `results/result_record.json`.
+Set `export_bundle_edge_records: false` to export the reviewed inputs without
+copying native edge records and logs into the ZIP. For Slurm campaigns, use
+`operation_mode: refresh_bundle` after the edge jobs finish to export their
+completed records.
 
 ## Compressed inputs
 
