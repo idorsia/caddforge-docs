@@ -363,7 +363,6 @@ project_compound_ids:
   - proj_anchor_01
   - proj_anchor_02
 export_network_bundle: true
-export_bundle_edge_records: true
 reuse_completed_edges: true
 partial_charge_method: am1bcc
 off_toolkit_backend: ambertools
