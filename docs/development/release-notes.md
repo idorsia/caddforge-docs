@@ -1,8 +1,22 @@
 # Documentation Release Notes
 
-## 0.6.0 — bundle 0.27.0 candidate
+## 0.7.0 — bundle 0.28.0 candidate
 
-The candidate bundle selects core 0.26.1, GUI 0.9.0, FEP 0.9.0,
+The candidate bundle updates GUI and FEP to 0.10.0 and docs to 0.7.0. It uses
+the existing published versions for every other component.
+
+- Generate affinity-guided Hybrid RBFE maps in Network, review weak connections
+  in batches, and compare experimental and computed free energies in Results.
+- Use the same network canvas for Hybrid RBFE and SepTop, with a themed edge
+  inspector, wheel zoom, tile dragging, and full-screen inspection.
+- Open saved Hybrid maps through Inputs. Review shows the embedded receptor's
+  provenance and the selected ligand poses.
+- Hybrid and SepTop exports share a versioned ZIP container with payload
+  checksums. Each tool still reads its own legacy bundles.
+
+## 0.6.0 — bundle 0.27.0
+
+The published bundle selects core 0.26.1, GUI 0.9.0, FEP 0.9.0,
 descriptors 0.14.0, ML 0.5.0, and docs 0.6.0. Docking, MD, data science,
 and QM retain their published versions.
 

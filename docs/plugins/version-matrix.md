@@ -1,6 +1,6 @@
 # CADDForge Version Matrix
 
-Candidate bundle **0.27.0** selects the component versions below. The bundle is a metadata-only
+Candidate bundle **0.28.0** selects the component versions below. The bundle is a metadata-only
 installer; `caddforge-core` owns the Python package and CLI. Component versions evolve
 independently. The `0.x` series permits API changes; `1.0.0` is reserved for a stable
 public API commitment.
@@ -10,37 +10,36 @@ public API commitment.
 | Distribution | Release version | Source tag | Bundle extras |
 | --- | --- | --- | --- |
 | `caddforge-core` | **`0.26.1`** | `v0.26.1` | None |
-| `caddforge-gui` | **`0.9.0`** | `v0.9.0` | None |
+| `caddforge-gui` | **`0.10.0`** | `v0.10.0` | None |
 | `caddforge-descriptors` | **`0.14.0`** | `v0.14.0` | `gui` |
 | `caddforge-docking` | **`0.8.0`** | `v0.8.0` | `gui` |
 | `caddforge-md` | **`0.15.0`** | `v0.15.0` | `gui,minimize,gamd` |
-| `caddforge-fep` | **`0.9.0`** | `v0.9.0` | `gui` |
-| `caddforge-docs` | **`0.6.0`** | `v0.6.0` | None |
+| `caddforge-fep` | **`0.10.0`** | `v0.10.0` | `gui` |
+| `caddforge-docs` | **`0.7.0`** | `v0.7.0` | None |
 | `caddforge-datascience` | **`0.5.0`** | `v0.5.0` | None |
 | `caddforge-ml` | **`0.5.0`** | `v0.5.0` | `annalog,ui` |
 | `caddforge-qm` | **`0.3.0`** | `v0.3.0` | None |
-| `caddforge` / `caddforge-bundle` | **`0.27.0`** | `v0.27.0` | Component extras above |
+| `caddforge` / `caddforge-bundle` | **`0.28.0`** | `v0.28.0` | Component extras above |
 
 The exact installation contract is `project.dependencies` in
 [`caddforge-bundle/pyproject.toml`](https://github.com/idorsia/caddforge-bundle/blob/main/pyproject.toml).
-Install the complete set with `python -m pip install caddforge==0.27.0`.
+Install the complete set with `python -m pip install caddforge==0.28.0`.
 The bundle enables descriptors, docking, FEP and MD GUI integrations, MD minimization
 and GaMD, ANNalog and ML UI support, and the offline documentation viewer. It excludes authoring
 and test extras and the separately installed private plugin.
 
 ## Compatibility
 
-GUI 0.9.0 and FEP 0.9.0 require **core >=0.26.1**. FEP's GUI extra
-requires **GUI >=0.9.0**. Descriptors and ML require **core >=0.25.0**.
+GUI 0.10.0 and FEP 0.10.0 require **core >=0.26.1**. FEP's GUI extra
+requires **GUI >=0.10.0**. Descriptors and ML require **core >=0.25.0**.
 Descriptors' GUI extra requires **GUI >=0.8.0**. Docking 0.8.0 and MD 0.15.0
 retain their declared core >=0.24.0 and GUI >=0.7.0 minimums. MD retains
 descriptors >=0.12.0 and docking >=0.8.0. Docs retains core >=0.21.0
 for CLI extension registration.
 
-Core 0.26.1, GUI 0.9.0, FEP 0.9.0, descriptors 0.14.0, ML 0.5.0,
-docs 0.6.0, and bundle 0.27.0 are prepared candidates. Their planned tags
-identify the versions intended for publication after validated release
-approval and CI. Other rows identify existing published releases.
+GUI 0.10.0, FEP 0.10.0, docs 0.7.0 and bundle 0.28.0 are release candidates.
+Their planned tags are pending approval and publication. The other component
+versions are already published.
 
 Update controller and allocated worker environments together and rebuild Slurm
 environment packs. Existing processes keep their original code and reporting.
@@ -49,20 +48,15 @@ runtime prerequisites; package installation does not establish scientific validi
 
 ## Changes in this component set
 
-- Core 0.26.1 adds opt-in deferred Slurm submission and shared setup warnings.
-  GUI 0.9.0 displays those warnings and expands RBFE views.
-- FEP 0.9.0 adds [Hybrid RBFE](fep.md#rbfe) with the OpenFE 1.13.0 runtime.
-- Descriptors 0.14.0 adds [Dimorphite-DL](descriptors.md#dimorphite) for predicted
-  protonation states, retaining input provenance through scatter and auditing failures.
-- ML 0.5.0 adds [ANNalog](ml.md#annalog) for analogue generation with mapped
-  structural gating, verified scatter collection, and partial SMILES output.
-  It requires core >=0.25.0. The bundle enables the ANNalog runtime extra.
-- Docs 0.6.0 includes examples and guidance for both tools.
+- GUI 0.10.0 shares an interactive RBFE canvas between setup and Results.
+- FEP 0.10.0 adds affinity-guided Hybrid RBFE planning and experimental
+  comparisons, and shares a verified bundle format with SepTop.
+- Docs 0.7.0 explains the new network, review, and bundle workflows.
+- Bundle 0.28.0 pins these candidates and reuses the other published components.
 
 ## Release order and validation
 
-Release core first, then GUI and ML, then descriptors and FEP. Release docs
-next and the bundle last.
+Release GUI, FEP, docs, and the bundle in that order.
 For each repository, push `main` first and wait for branch CI. Create an annotated
 version tag on that reviewed commit only after CI passes, then push that individual
 tag. Wait for its publication before testing the next package, whose dependencies

@@ -2,8 +2,8 @@
 
 Package: `caddforge-fep`
 
-!!! info "Version 0.9.0"
-    This page describes `caddforge-fep==0.9.0` with core 0.26.1 and GUI 0.9.0.
+!!! info "Version 0.10.0"
+    This page describes `caddforge-fep==0.10.0` with core 0.26.1 and GUI 0.10.0.
     See the [version matrix](version-matrix.md).
 
 The FEP plugin provides OpenFE-based absolute and relative free-energy workflows.
@@ -24,7 +24,7 @@ validation does not establish scientific validity or engine availability. See th
 
 ## `rbfe`
 
-FEP 0.9.0 introduces Hybrid RBFE. The workbench builds and edits ligand transformation networks
+FEP 0.10.0 extends Hybrid RBFE with affinity-guided planning. The workbench builds and edits ligand transformation networks
 for one prepared receptor state. It uses OpenFE 1.13.0 in the same scientific
 environment on the planning host and workers. Start with a prepared PDB and
 receptor-frame ligand SDFs. In **Network**, build, extend or merge a network,
