@@ -126,7 +126,8 @@ needed between a successful branch build and tagging that commit.
 A new local package, `caddforge-fold` (import `cadd_fold`), adds the
 `fold/databases` provisioning tool, the `fold/colabfold-search` MSA tool, the
 `fold/cofoldia` campaign workflow (prediction, clustering, GNINA docking,
-clustering and `md/minimize` minimization of the final hypotheses as registered
+clustering, `md/minimize` minimization and a third clustering of the minimized
+hypotheses as registered
 child jobs) and the
 `fold/predict` cofolding tool with three engine adapters: OpenFold3 0.5.1 /
 OpenBind-0, Boltz-2 (boltz-community 2.15.2) and RoseTTAFold3 (rc-foundry 1.0.0).
@@ -159,6 +160,63 @@ download) catalogue entries were installed and activated with `fold/databases` o
 three engines on 2026-12-07. It reached 100% execution coverage across 14
 microstates. The `colabfold` search environment (ColabFold 1.6.3, MIT, with
 MMseqs2 release `20-ae60e`, MIT) is also installed as an environment pack.
+
+### Three-engine T4L pilot (2026-12-07)
+
+Full `fold/cofoldia` pipeline with all three engines, GNINA and `md/minimize`
+on T4 lysozyme L99A with the 14 crystal ligands of the sampling benchmark
+(181L–188L, 4W53–4W59). Sources: `caddforge-fold` `feature/cofoldia` equivalent
+to `7a2daa6` (engine adapters on top of the minimization commit `59389a4`; the
+packed sources differ from that commit only by import formatting in two files);
+it predates `0bbbe9a` (execution hardening and preference for cofolded
+representatives), so hypothesis composition may differ on current sources. Worker
+pack `cadd-fold-worker-dev-ens_2026-12-07.tar.gz`
+(SHA-256 `1e77a621cc3cab61e6983ca08213f0e956950e2a8c2f9930294c385e14bd036b`).
+Settings: seeds `[42, 43]` × 5 samples per engine, `gpus_per_engine: 3` (nine
+RTX 5080 jobs), `chunk_size: 7`, cached MSAs, GNINA on CPU with 5 modes,
+pocket-restrained minimization with His31 as HIP. The ligands are pre-2021 PDB
+complexes and are expected to be in every engine's training data, so the results
+measure pipeline behaviour and sampling, not generalisation. Ligand RMSDs are
+symmetry-corrected heavy-atom values after pocket C-alpha superposition on the
+crystal structure; success is RMSD < 2 Å.
+
+| | OpenFold3 | Boltz-2 | RF3 | Pooled |
+| --- | --- | --- | --- | --- |
+| Cofolded poses (fatal QC) | 140 (4) | 140 (0) | 140 (1) | 420 (5) |
+| Top-1 by the engine's own ranking score | 12/14 | 12/14 | 11/14 | no cross-engine ranking |
+| Best usable pose (oracle) | 13/14 | 13/14 | 13/14 | 14/14 |
+| Median top-1 / best RMSD (Å) | 0.61 / 0.39 | 0.75 / 0.36 | 0.52 / 0.36 | – / 0.28 |
+
+The pooled oracle reaches 14/14 because n-pentylbenzene (4W58, opened cavity) is
+below 2 Å only in a Boltz-2 pose (1.26 Å; OpenFold3 2.94 Å, RF3 2.62 Å).
+Downstream: 84 GNINA tasks gave 420 docked poses (top-1 by CNNscore 12/14, oracle
+13/14), and cluster #2 kept 222 hypotheses (140 docked, 82 cofolded; by originating
+engine Boltz-2 88, RF3 84, OpenFold3 50). Hypotheses: oracle 14/14, largest
+cluster 12/14. Minimization finished for 206 hypotheses. The median change of the
+crystal RMSD was −0.01 Å, and the largest ligand RMSD reported by `md/minimize`
+was 1.0 Å. After minimization the oracle was 13/13 and the largest cluster 10/12.
+The pilot predates the post-minimization clustering step (cluster #3); clustering
+its 206 minimized hypotheses offline with the cluster #2 settings left 133
+clusters (best representative 12/13, largest cluster 9/13).
+
+The campaign took 56.6 min wall time and 1.7 GPU-hours. The phases took:
+prediction 26.4 min, cluster #1 3.4 min, docking 9.2 min, cluster #2 1.3 min,
+minimization 14.9 min and finalization 1.1 min. Prediction time was set by one
+RF3 job on chall-slurm02, which took 25.6 min including an 8.7 min first-use pack
+unpack. The other eight prediction jobs finished within 21.3 min. Per-engine rates
+are listed in the [Fold guide](fold.md#scaling-the-prediction).
+
+Open findings:
+
+- 16 minimizations failed: every hypothesis of o-xylene (11), and 3 for
+  isobutylbenzene and 1 each for (R)-sec-butylbenzene and n-hexylbenzene. In each
+  case the `md/minimize` charge check rejected the AM1-BCC charges, with a total
+  residual of 0.002–0.003 e against a per-atom bound of 0.0001 e. The unminimized
+  hypotheses were kept as designed. Coverage was not affected.
+- `residual_one_four_overlaps` is set on every minimized hypothesis, so it does
+  not discriminate in this setting; its threshold needs review.
+- Planning GNINA and minimization children on the CIFS run directory took about
+  4 and 10 min, during which no Slurm job was queued.
 
 Branch `feature/cofoldia` of `caddforge-core` (pull request open) adds `caddforge.core.env_cache`
 (node-local acquisition of verified environment packs with optional enforcement

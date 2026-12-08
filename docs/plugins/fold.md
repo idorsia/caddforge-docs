@@ -7,7 +7,7 @@ and parameter provisioning), `fold/colabfold-search` (cached local MSAs),
 `fold/predict` with three engines (OpenFold3 0.5.1 with OpenBind-0 parameters,
 Boltz-2 from boltz-community 2.15.2 and RoseTTAFold3 from rc-foundry 1.0.0) and the
 campaign workflow `fold/cofoldia` (MSA → prediction with every engine → clustering
-→ GNINA → clustering → `md/minimize` of the final hypotheses); see the
+→ GNINA → clustering → `md/minimize` of the final hypotheses → clustering); see the
 [version matrix](version-matrix.md#unreleased-cofoldia-development) for status.
 
 Cofolding outputs are structural hypotheses. Native confidences are engine-specific
@@ -467,7 +467,7 @@ Under `results/predict/`:
 A cofolding campaign for one receptor and a prepared ligand library:
 
 ```text
-MSA (cache first) → fold/predict (every engine) → md/cluster-complexes #1 → docking/gnina → md/cluster-complexes #2 → md/minimize → hypotheses
+MSA (cache first) → fold/predict (every engine) → md/cluster-complexes #1 → docking/gnina → md/cluster-complexes #2 → md/minimize → md/cluster-complexes #3 → hypotheses
 ```
 
 The coordinator always runs locally and in the background as a registered job
@@ -484,7 +484,8 @@ that runs on a worker. Clustering and docking run per chunk of
 | Cluster #1 | `md/cluster-complexes` | One per chunk on the usable cofolded poses of all engines; `cluster_id_prefix: c1` |
 | Docking | `docking/gnina` | One per cluster-#1 representative: receptor of the prediction, authoritative microstate as ligand, autobox around the cofolded pose; CPU by default |
 | Cluster #2 | `md/cluster-complexes` | One per chunk on all usable cofolded poses plus the docked poses; `cluster_id_prefix: c2` |
-| Minimization | `md/minimize` | One per final hypothesis (cluster-#2 representative) in its own receptor; CPU array, 8 CPUs by default |
+| Minimization | `md/minimize` | One per cluster-#2 representative in its own receptor; CPU array, 8 CPUs by default |
+| Cluster #3 | `md/cluster-complexes` | One per chunk on the hypotheses after minimization; `cluster_id_prefix: c3`. Its representatives are the final hypotheses (see [Clustering after minimization](#clustering-after-minimization)) |
 
 The docking collector maps every GNINA pose onto the authoritative microstate
 exactly like cofolded poses (bond orders, charges and hydrogens restored,
@@ -553,6 +554,9 @@ minimization:
     mode: pocket_restrained           # free pocket side chains, restrained backbone and shell
     residue_states: {"A:18": HIE}     # every histidine needs an explicit state
   compute: {slurm_cpus_per_task: 8, sbatch_options: []}
+clustering_post_minimization:         # cluster #3 on the minimized hypotheses
+  enabled: true
+  compute: {slurm_cpus_per_task: 4, sbatch_options: []}
 campaign: {min_coverage: 1.0, allow_partial_ensemble: false}
 orchestration: {backend: local, poll_interval_seconds: 30}
 ```
@@ -569,7 +573,7 @@ orchestration: {backend: local, poll_interval_seconds: 30}
   `cpu_threads`), so new tool options appear automatically.
 - **Disabling phases:** clustering, docking and minimization can be disabled
   independently. The hypotheses then come from the last enabled phase; without
-  minimization their `minimization_status` is `not_run`.
+  minimization their `minimization_status` is `not_run` and cluster #3 does not run.
 - **Engines:** `engines` has one block per registered engine (`openfold3`,
   `boltz`, `rf3`), and every engine runs unless it is opted out. An engine that is
   omitted still runs with its defaults, so its pack and parameter paths are
@@ -611,19 +615,28 @@ first job on a node also unpacks the engine pack (3–4.4 GB) into the node cach
 More GPUs per engine therefore shorten a campaign only when each job still has
 enough microstates to amortize that start-up.
 
-Measured reference (OpenFold3 only, 2026-12-07, T4L L99A, 164 residues, seeds
-`[42, 43]` × 5 samples, one RTX 5080, caches warm): one job predicted 14 microstates
-in 487 s. About 70–80 s of that was start-up and about 25 s per microstate was
-inference. QC (8 processes) took 21 s and publication 32 s. Boltz-2 and RF3 have
-not been measured yet. Expect at least one extra model load per job from their
-per-seed processes, and Boltz-2 sampling with `use_potentials: true` about 2.4–3×
-slower than without. Times grow with receptor and ligand size; measure your
-target before sizing a large campaign.
+Measured reference (2026-12-07, T4L L99A, 164 residues, 14 crystal ligands, seeds
+`[42, 43]` × 5 samples per engine, RTX 5080, `gpus_per_engine: 3`, so 4–5
+microstates per job; full run statistics are in the
+[version matrix](version-matrix.md#unreleased-cofoldia-development)):
+
+| Engine | Inference per microstate (fast nodes) | Start-up per job | Notes |
+| --- | --- | --- | --- |
+| OpenFold3 | 29–39 s, including one model load per job | 2.3–5.1 min | A single 14-microstate job earlier took 25.6 s per microstate, so the model load is roughly 30 s |
+| Boltz-2 | 88 s, including two model loads per job | 3.5–5.4 min | `use_potentials: true` (default); the slowest engine |
+| RF3 | 31–33 s, including two model loads per job | 2.4–3.7 min | |
+
+Start-up is everything outside inference and QC: Slurm start and worker
+environment activation, parameter staging and verification, and unpacking the
+engine pack on the first use on a node. On the 2013-era hosts chall-slurm01/02
+(Xeon E5-2690 v2) the same jobs ran 2–2.5× slower (Boltz-2 225 s, RF3 60 s per
+microstate) and the first unpack of the RF3 pack took 8.7 min. Times grow with
+receptor and ligand size; measure your target before sizing a large campaign.
 
 A rule of thumb from these numbers: keep at least about 10 microstates per job,
 which keeps start-up below about 30% of the GPU time; a few dozen keep it below
 about 10%. Beyond that, raise `gpus_per_engine` until the jobs fit the GPUs you can
-use at once.
+use at once. The slowest engine (Boltz-2) sets the prediction time of the campaign.
 
 #### Example: focused set on one GPU per engine
 
@@ -642,12 +655,12 @@ docking:
   max_concurrent: 50
 ```
 
-For OpenFold3 the measured rates give about 1.5 min of start-up plus
-8 × 25 s ≈ 3.5 min of inference, so about 5 min per job. Splitting this set over
-two GPUs per engine would save under 2 min of inference per engine, and each extra
-job would spend about the same time on its own start-up. Boltz-2 and RF3 take
-longer, but the same reasoning applies. Clustering and GNINA run as one chunk
-with one GNINA task per cluster-#1 representative.
+With the measured rates, the three jobs take about 6 min (OpenFold3: 2.5 min of
+start-up plus 8 × 30 s), 7 min (RF3: 3 min plus 8 × 31 s) and 16 min (Boltz-2:
+4 min plus 8 × 88 s). Splitting this set over two GPUs per engine would save about
+6 min on Boltz-2 and 2 min on the others, while each extra job spends 2.5–5 min on
+its own start-up. Clustering and GNINA run as one chunk with one GNINA task per
+cluster-#1 representative, and minimization as one task per final hypothesis.
 
 #### Example: screening 500 ligands
 
@@ -668,17 +681,19 @@ docking:
   compute: {slurm_cpus_per_task: 8, slurm_time: "02:00:00", sbatch_options: []}
 ```
 
-For OpenFold3 the measured rates give about 125 × 25 s ≈ 52 min of inference per
-job plus about 1.5 min of start-up, under 5% overhead. One GPU per engine would
-need about 3.5 h of inference per engine. Twelve GPUs per engine would cut each job
-to about 42 microstates (about 18 min) and needs 36 GPUs. Boltz-2 with potentials
-and RF3 are expected to be slower per microstate, and the slowest engine sets the
-campaign time, so check their measured stage times (`caddforge logs <job-id>`)
-in a pilot before the full screen. Set `slurm_time` with margin for the slowest
-engine; `prediction.engine_compute` can give an engine its own time limit or GPU
-type. Downstream, a 500-microstate ensemble produces several representatives per
-microstate and therefore thousands of GNINA tasks; `docking.max_concurrent` limits
-how many run at once.
+With the measured rates, each job of about 125 microstates needs roughly 55 min
+(OpenFold3, 125 × 25 s), 65 min (RF3, 125 × 31 s) and 3 h (Boltz-2, 125 × 88 s;
+an upper estimate, because larger jobs share the per-seed model loads over more
+microstates), each plus 2.5–5 min of start-up, under 5% overhead. One GPU per
+engine would need about 12 h for Boltz-2 alone. Because Boltz-2 sets the
+prediction time, check the measured stage times of a pilot
+(`caddforge logs <job-id>`) and set `slurm_time` with margin for it;
+`prediction.engine_compute` can give an engine its own time limit, and excluding
+the slower hosts (chall-slurm01/02) avoids 2–2.5× slower jobs. Downstream, the
+T4L run produced 6 cluster-#1 representatives, 30 docked poses and 16 final
+hypotheses per microstate on average; 500 microstates would therefore give about
+3,000 GNINA tasks and 8,000 minimization tasks. `docking.max_concurrent` and
+`minimization.max_concurrent` limit how many run at once.
 
 If fewer GPUs are free, lower `gpus_per_engine` or disable an engine for the
 screen and reserve the full ensemble for the selected hits:
@@ -737,7 +752,9 @@ Minimization failures never mark microstates as failed.
 
 Under `results/cofoldia/`:
 
-- `hypotheses.csv` (port `hypotheses`): cluster #2 representatives. Each row has
+- `hypotheses.csv` (port `hypotheses`): the final hypotheses: cluster #3
+  representatives, or cluster #2 representatives when cluster #3 is disabled or
+  minimization is off. Each row has
   `pose_id`, `parent_id` (the cofolded pose a docked pose came from), `ligand_id`,
   `microstate_id`, `source` (`cofold` or `gnina`), `engine`, `seed`, `sample`,
   `qc_class`, `cluster_pre_docking_id`, `cluster_post_docking_id`, `cluster_size`,
@@ -752,6 +769,12 @@ Under `results/cofoldia/`:
   `minimized_receptor_file`, `minimized_complex_file` and
   `minimization_diagnostics_file`; the unminimized paths are kept. Ports
   `minimized_complexes` and `minimized_ligands` expose the minimized structures.
+  Cluster #3 adds `cluster_post_minimization_id`, `cluster_post_minimization_size`,
+  `cluster_post_minimization_support` and `cluster_post_minimization_coordinates`
+  (`minimized` or `unminimized`: the coordinates the clustering used).
+- `minimized_hypotheses.csv` (port `minimized_hypotheses`, only with cluster #3):
+  every cluster #2 representative with its minimization outcome and cluster #3
+  assignment, the same columns as `hypotheses.csv`.
 - `microstates.csv`: per microstate `completed`, `no_valid_pose` or `failed`, with
   the failure cause and the number of hypotheses.
 - `cofoldia_state.json` (run directory): retained inputs, prediction groups,
@@ -762,7 +785,8 @@ Under `results/cofoldia/`:
 - `results/result_record.json`: `coverage`, `microstates_failed`,
   `microstates_without_valid_pose`, `hypotheses`, `hypotheses_cofolded`,
   `hypotheses_docked`, `hypotheses_minimized`, `hypotheses_minimization_failed` and
-  `hypotheses_minimization_flagged`.
+  `hypotheses_minimization_flagged` (minimization counts refer to every minimized
+  hypothesis), and with cluster #3 `hypotheses_before_post_minimization_clustering`.
 
 ### Minimization
 
@@ -798,5 +822,40 @@ different ligands by it.
   `antechamber`, `sqm`, `parmchk2`, `tleap`), ParmEd and OpenMM, besides
   `caddforge-fold` for the collector. A phase's children and collector share one
   pack.
+
+### Clustering after minimization
+
+Minimization moves near-duplicate hypotheses into the same local minimum.
+`clustering_post_minimization` (cluster #3, enabled by default; runs only when
+minimization is enabled) clusters the minimized hypotheses again per microstate
+with `md/cluster-complexes`, and its representatives become the final hypotheses.
+
+- **Coordinates:** each hypothesis enters with the coordinates it is reported
+  with. Minimized structures are used when minimization produced them; otherwise
+  the unminimized ones are used (`cluster_post_minimization_coordinates`). A
+  microstate whose minimizations all failed therefore keeps hypotheses. One
+  cluster can mix both coordinate types.
+- **Representatives:** by default they prefer `minimization_status: minimized`,
+  then cofolded over docked poses, then QC class (`plausible`, `repairable`), then
+  the medoid. No confidence or docking score is used. Rules can use the columns
+  `minimization_status`, `source`, `engine`, `qc_class` and `seed`.
+- **Settings:** `clustering_post_minimization.settings` has the same fields and
+  defaults as the other clustering steps (ligand RMSD 1.5 Å, pocket Cα 1.0 Å,
+  side chain 1.5 Å, interaction similarity 0.8). These thresholds are not yet
+  benchmarked for minimized poses.
+- **Outputs:** the representatives' rows keep their original and minimized paths,
+  not cluster copies. `minimized_hypotheses.csv` lists every hypothesis that
+  entered the step.
+- **Failures:** a failed cluster #3 job marks its chunk's microstates as failed,
+  like the other clustering steps, and keeps all of that chunk's hypotheses in
+  `hypotheses.csv`. A resumed campaign reruns only that chunk.
+
+Clustering the 206 minimized hypotheses of the T4L pilot offline with these
+settings merged them into 133 clusters (5–23 per microstate, 83 singletons). The
+best representative stayed below 2 Å for 12 of 13 microstates: n-pentylbenzene
+kept a 1.26 Å pose that was not selected as representative. The largest-cluster
+representative was below 2 Å for 9 of 13, so cluster size is not a reliable
+ranking criterion here. That offline run left out the 16 unminimized hypotheses,
+including all of o-xylene; the integrated step clusters them too.
 
 Not yet implemented: presets.
