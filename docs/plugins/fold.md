@@ -285,6 +285,19 @@ Engine-specific behaviour:
 - Advanced options: `runner_overrides` (OpenFold3), `extra_args` (Boltz `boltz
   predict` options) and `extra_overrides` (RF3 Hydra `key=value`). Options the
   adapter controls (seeds, samples, outputs, checkpoints, MSA server) are rejected.
+- Adding an engine: one adapter module (a settings model with an `engine` literal
+  and an engine class), a registry entry in `engines/registry.py`, a pinned
+  environment spec under `envs/` and a fake engine for the tests. Every registered
+  adapter must pass the shared checks in `cadd_fold.engines.conformance`, which
+  `tests/test_engine_conformance.py` runs for each engine:
+  - settings contract;
+  - alignments read only as staged copies;
+  - unsupported pocket constraints reported rather than dropped;
+  - one process per seed or for all seeds, as the capabilities declare;
+  - no MSA server or remote URL;
+  - parsed members a subset of the expected ensemble, with one-based samples and
+    numeric native scores;
+  - required provenance fields.
 
 ### Requirements
 
@@ -484,7 +497,8 @@ that runs on a worker. Clustering and docking run per chunk of
 | Cluster #1 | `md/cluster-complexes` | One per chunk on the usable cofolded poses of all engines; `cluster_id_prefix: c1` |
 | Docking | `docking/gnina` | One per cluster-#1 representative: receptor of the prediction, authoritative microstate as ligand, autobox around the cofolded pose; CPU by default |
 | Cluster #2 | `md/cluster-complexes` | One per chunk on all usable cofolded poses plus the docked poses; `cluster_id_prefix: c2` |
-| Minimization | `md/minimize` | One per cluster-#2 representative in its own receptor; CPU array, 8 CPUs by default |
+| Ligand parameters | `md/ligand-parameters` | One per microstate with hypotheses (default `minimization.ligand_parameters: per_microstate`); CPU, minimization compute |
+| Minimization | `md/minimize` | One per cluster-#2 representative in its own receptor, reusing its microstate's parameters; CPU array, 8 CPUs by default |
 | Cluster #3 | `md/cluster-complexes` | One per chunk on the hypotheses after minimization; `cluster_id_prefix: c3`. Its representatives are the final hypotheses (see [Clustering after minimization](#clustering-after-minimization)) |
 
 The docking collector maps every GNINA pose onto the authoritative microstate
@@ -804,6 +818,20 @@ different ligands by it.
   `minimization.compute.slurm_cpus_per_task` (8 by default). Cofactors, metals,
   ions and prepared Amber files are not part of predicted receptors and are not
   configurable here.
+- **Ligand parameters once per microstate:** with the default
+  `minimization.ligand_parameters: per_microstate`, `md/ligand-parameters` (see the
+  [MD guide](md.md#reusing-ligand-parameters)) generates GAFF2/AM1-BCC parameters
+  once per microstate (`phases/ligparams-NNNN`). The input is the authoritative
+  microstate rebuilt with the atom order of its hypothesis poses: authoritative
+  heavy atoms with RDKit-added hydrogens. Every hypothesis of that microstate
+  reuses the same parameters, so all its hypotheses share identical charges,
+  computed from the authoritative conformer. In the T4L pilot this would have
+  replaced 222 AM1-BCC calculations with 14.
+  - If a microstate's parameterization fails, its hypotheses are not minimized.
+    They keep their unminimized poses, and `minimization_error` starts with
+    `ligand parameterization:`.
+  - `per_hypothesis` restores one parameterization per hypothesis from its own
+    pose.
 - **Histidines:** predicted receptors carry no hydrogens, and histidine tautomers
   and charges are never inferred. Every histidine of `protein_chains` needs a
   `minimization.settings.residue_states` entry (`chain:position`, one-based in the

@@ -138,7 +138,8 @@ source is on branch `feature/cofoldia` of the private GitHub repository
 chosen and no tag, release or package has been published**, and the package is not
 part of the bundle. Its dependencies are `caddforge-core`, `caddforge-docking>=0.8.0`,
 `caddforge-md>=0.16.0` (the planned next MD release with `md/cluster-complexes`,
-**not yet tagged or published**), `gemmi==0.7.5` (MPL-2.0), `posebusters==0.6.5`
+`md/minimize` `terminal_oxt` and `ligand_parameters_path`, and the new
+`md/ligand-parameters` tool; **not yet tagged or published**), `gemmi==0.7.5` (MPL-2.0), `posebusters==0.6.5`
 (BSD-3-Clause), `numpy`, `pyyaml` and `rdkit`.
 Cofolding engines are not Python dependencies; each runs from a verified
 conda-pack environment built from a pinned lock under `envs/`:

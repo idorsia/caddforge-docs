@@ -1007,6 +1007,51 @@ match the actual topology; the short arrays above illustrate the schema only.
 Parameter sources and oxidation states are declarations, not an automatic
 validation of a metal model's physical accuracy.
 
+### Reusing ligand parameters
+
+`md/ligand-parameters` generates the GAFF2/AM1-BCC parameters of one ligand once,
+and `md/minimize` reuses them through `ligand_parameters_path`. Several poses of
+the same ligand then need one semiempirical charge calculation instead of one
+per pose. Every pose gets identical charges.
+
+```yaml
+# md/ligand-parameters
+ligand_path: ligand.sdf             # one explicitly hydrogenated 3D record
+lig_resname: LIG                    # must match md/minimize
+ligand_net_charge: null             # optional check against the formal charges
+```
+
+```yaml
+# md/minimize, for each pose of that ligand
+protein_pdb_path: receptor.pdb
+ligand_path: pose.sdf
+ligand_parameters_path: runs/<job>/results/ligand_parameters/ligand_parameters.json
+```
+
+- **Outputs:** `results/ligand_parameters/` holds `ligand.mol2` (normalized
+  charges), `ligand.frcmod`, the raw MOL2 and charge-validation report, the
+  AmberTools command logs and `ligand_parameters.json`. The manifest records the
+  ordered-graph digest, net charge, residue name, the MOL2-to-ligand atom map, the
+  source ligand checksum and the file checksums. Output ports: `ligand_parameters`,
+  `mol2`, `frcmod`.
+- **Binding:** the manifest is tied to the ordered ligand graph: elements, formal
+  charges and isotopes in atom order, plus every bond with its order. A pose must
+  have exactly that ordered graph, so the ligand must be written with the same atom
+  order (including hydrogens). A different graph, atom order or residue name fails
+  preparation with the reason. Changed MOL2 or FRCMOD files fail on their checksum.
+  Stereochemistry is not part of the digest; check it on the pose.
+- **Validation:** the pose coordinates replace the MOL2 coordinates, and atom names,
+  types and charges stay byte-identical. The rewritten MOL2 then passes the same
+  graph, coordinate and charge validation and Amber charge check as freshly
+  generated parameters. No antechamber command runs. The preparation summary
+  records the supplied manifest and its digest under `generated_parameters`, and
+  `physical_model.charges` states that the charges were supplied.
+- **Scientific note:** AM1-BCC charges depend on the conformer antechamber starts
+  from. With supplied parameters every pose uses the charges of the parameterization
+  conformer rather than charges from its own geometry. The parameters apply only to
+  the target ligand; cofactors are still parameterized per job. The option cannot
+  be combined with prepared Amber input.
+
 ### Minimize regions and modes
 
 Pocket residues have any heavy atom within `pocket_radius_angstrom: 5.0` of any
