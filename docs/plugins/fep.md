@@ -54,7 +54,10 @@ transformations for the ligands already in the Network editor. Preview Star,
 Minimal spanning tree, Minimal redundant, and LOMAP on the molecular canvas.
 Compare mapping strength, closure cycles, and sampling task counts. Choose
 **Apply topology** to adopt an alternative, then save the network and continue
-to **Review** for the RBFE calculation. Use **Network layout** and **Arrange**
+to **Review** for the RBFE calculation. The saved map stays on the canvas. To
+reopen a reviewed bundle in a different draft, choose **Inputs → Saved network**.
+The bundle carries the prepared receptor and selected poses. Review lists their
+source filenames when available and identifies selected ligand records. Use **Network layout** and **Arrange**
 to reposition the cards while keeping the same transformations.
 When the mapping cutoff splits the ligands, the editor compares the mapped groups
 and lists isolated ligands. It offers a weaker-link preview when the tested
