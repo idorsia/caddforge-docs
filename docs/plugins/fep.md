@@ -49,10 +49,108 @@ caddforge show-config fep rbfe
 caddforge run fep rbfe --config rbfe.yaml
 ```
 
-Results pair the complex and solvent legs by directed edge, with repeat-level
-MBAR errors, repeat spreads, quality flags, and cycle closure residuals. The
-network links to native diagnostics for each leg and repeat. Relative affinity
-rankings have an independent zero for each connected component.
+In the unreleased workbench, **Compare topologies** evaluates alternative
+transformations for the ligands already in the Network editor. Preview Star,
+Minimal spanning tree, Minimal redundant, and LOMAP on the molecular canvas.
+Compare mapping strength, closure cycles, and sampling task counts. Choose
+**Apply topology** to adopt an alternative, then save the network and continue
+to **Review** for the RBFE calculation. The saved map stays on the canvas. To
+reopen a reviewed bundle in a different draft, choose **Inputs → Saved network**.
+The bundle carries the prepared receptor and selected poses. Review lists their
+source filenames when available and identifies selected ligand records. Use **Network layout** and **Arrange**
+to reposition the cards while keeping the same transformations.
+When the mapping cutoff splits the ligands, the editor compares the mapped groups
+and lists isolated ligands. It offers a weaker-link preview when the tested
+mappings can connect the set. Previously approved mappings remain eligible.
+To connect the current network, choose **Find connections**. It lists the strongest
+tested links between components and lets you inspect the atom mappings before
+adding the set. Adding the set approves the listed below-cutoff mappings and
+keeps existing transformations. New below-cutoff edges in a topology preview
+appear dashed. After applying the topology, review and approve them together in
+**Weak mappings in this network** before saving.
+
+### Affinity datasets
+
+Choose **Affinity dataset** in Inputs to plan a validation subset from an SDF or
+compressed SDF. Supply prepared poses in the receptor coordinate frame and values
+from one comparable assay. Provide the SDF field name, measurement type, unit and,
+when needed, the conversion temperature. Kd and Ki use concentration units, while
+pKd and pKi use `unitless`. IC50 and pIC50 are supported as apparent-affinity
+proxies for same-assay comparisons.
+
+```yaml
+operation_mode: plan
+backend: local
+protein_pdb: prepared-receptor.pdb
+validation_sdf: affinity-poses.sdf.gz
+validation_topology: star
+reference: "1"
+validation:
+  affinity_field: experimental_Kd
+  measurement: Kd
+  unit: nM
+  temperature_kelvin: 298.15
+  ligand_budget: 24
+  transformation_budget: 36
+  affinity_bins: 5
+  max_closure_cycle: 5
+```
+
+Choose **Validation map topology** before planning. **Automatic** compares all four
+topologies and recommends a proposal. **Star** selects the subset directly from
+eligible hub-to-ligand mappings. It may select fewer compounds when only a small
+set can map to that hub. The planner reports affinity bins it could not cover.
+In the workbench, click **Generate validation map** in **Network**. Compare the
+available maps, then **Apply topology** and **Save network**. **Review** is for
+submitting the RBFE calculation with the saved network.
+The optional reference can identify a one-based SDF record, an unambiguous name,
+or a stable ligand ID. It serves as the star hub unless `star_hub` is provided.
+Without either, the planner chooses a hub by the coverage of its eligible spokes.
+In YAML, use `validation_topology` with `automatic`, `star`, `spanning_tree`,
+`redundant` or `lomap`. Existing dataset configs can also use `planning_mode`.
+Use `compare_topologies: true` with ordinary prepared poses to compare all four.
+On the CLI, a planning job performs atom mapping and publishes bundles, a topology
+report and, for datasets, the input-record report. Run the reviewed bundle to
+calculate binding free energies.
+
+Affinity bins are equal-width over the usable affinity range. The planner searches
+for a connected map that covers the range within the ligand and transformation
+budgets. A compatible connector can be included to reach another affinity bin.
+Weak mappings are subject to the configured minimum score. The report identifies
+empty or uncovered bins, disconnected options, missing short closure cycles and
+long shortest paths. The closure limit applies when a redundant edge is added.
+The dataset reader accepts up to 10,000 records or 128 MiB of decoded SDF data.
+
+### Ranking and diagnostics
+
+The Network editor can assign a reference compound and its measured ΔG. Results
+fit each fully calculated component independently and report ΔΔG relative to the
+component reference. A measured reference gives an anchored ΔG. An unweighted
+fit is labelled explicitly when repeat-spread weights cannot connect the component.
+
+**Experimental vs computed** shows paired ligand points, the identity line,
+fit errors where available, and a CSV download. The reference point is identified
+as calibration and excluded from MAE, RMSE and Spearman correlation. If an entered
+reference energy differs from the dataset value, the anchored plot identifies which
+value each axis uses. These are
+retrospective metrics on the selected compounds.
+
+The Results graph shows 2D structures, directed transformations, sampling spreads,
+and links to per-leg, per-repeat diagnostics. Adjacent λ states are outlined in
+the overlap and exchange matrices. Forward and reverse convergence share an axis
+and preserve their analytical MBAR error bands. **Download network bundle** exports
+the recorded signed ΔΔG, spread, status and provenance. Reopening it in Setup
+shows historical values where the exact mapping and chemical context match.
+The existing verified reuse checks govern whether a sampling result can be reused.
+
+### Network bundle format
+
+Hybrid RBFE and SepTop export the same versioned ZIP container. Its
+`bundle_manifest.json` records the protocol and the SHA-256 checksum of each payload file.
+It includes the reviewed network under `network/` and prepared receptor PDB files
+under `proteins/`. Keep the ZIP intact when moving it between installations.
+Legacy bundles still open in the tool that created them. Each tool validates
+its own network and applies its own calculation reuse rules.
 
 ## `openfe-abfe`
 
@@ -242,6 +340,11 @@ local copies. These are path changes only, preserving scientific parameter value
 
 Plans, prepares, and optionally runs OpenFE SepTop RBFE campaigns.
 
+The workbench uses the same interactive network canvas as Hybrid RBFE. SepTop
+Results show the directed transformations, ligand depictions when published, and
+the binding ΔΔG and OpenFE-reported repeat spread for committed edges. Edges without
+a recorded spread use a dashed line.
+
 CLI:
 
 ```bash
@@ -302,6 +405,10 @@ if result is not None:
 
 Outputs to inspect: `network/ligand_network.json`, `results/ligand_network_bundle.zip`,
 `results/transformations_manifest.json`, `results/edge_records/`, `results/result_record.json`.
+Set `export_bundle_edge_records: false` to export the reviewed inputs without
+copying native edge records and logs into the ZIP. For Slurm campaigns, use
+`operation_mode: refresh_bundle` after the edge jobs finish to export their
+completed records.
 
 ## Compressed inputs
 
