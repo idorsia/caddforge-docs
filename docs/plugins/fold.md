@@ -13,6 +13,18 @@ campaign workflow `fold/cofoldia` (MSA → prediction with every engine → clus
 Cofolding outputs are structural hypotheses. Native confidences are engine-specific
 and are not binding affinities; they are never averaged across engines.
 
+## Engine environment cache
+
+All four Fold tools accept the optional `engine_env_cache_dir` setting. It
+specifies where Fold unpacks engine or ColabFold environment packs on the
+execution host. If unset, Fold uses the default compute-node scratch cache on
+Slurm or the user's cache for local runs.
+
+`slurm_env_cache_dir` separately controls where Slurm unpacks the CADDForge
+worker environment. Existing Fold configurations may use
+`environment_cache_dir` as an input alias. Use one spelling per configuration.
+`show-config` and saved configs use `engine_env_cache_dir`.
+
 ## `databases`
 
 Download, verify, install and activate the ColabFold MMseqs2 search databases and
@@ -858,8 +870,9 @@ campaign instead. The coordinator reloads `cofoldia_state.json`, where every
 phase's child configs and job identities were persisted before submission. It
 reuses completed children and resubmits only failed or missing ones. Transient
 child preparation failures can be retried using the recorded plan and each attempt
-is retained. Prediction
-fingerprints include the alignment files and any MSA manifest. Downstream
+is retained. If an older pilot marked a phase complete with unprepared children,
+restart the campaign. Prediction fingerprints include the alignment files and
+any MSA manifest. Downstream
 fingerprints include the pose manifests and the ligand and receptor files they
 reference. When those inputs change, the affected phases get a new generation
 (`phases/<phase>-g2`, listed under `superseded` in the state file); unaffected
