@@ -856,7 +856,9 @@ Recovery uses core resume (`ToolResumeSpec`, coordinator only). It is available
 through the GUI and the core resume API; `caddforge restart` creates a new
 campaign instead. The coordinator reloads `cofoldia_state.json`, where every
 phase's child configs and job identities were persisted before submission. It
-reuses completed children and resubmits only failed or missing ones. Prediction
+reuses completed children and resubmits only failed or missing ones. Transient
+child preparation failures can be retried using the recorded plan and each attempt
+is retained. Prediction
 fingerprints include the alignment files and any MSA manifest. Downstream
 fingerprints include the pose manifests and the ligand and receptor files they
 reference. When those inputs change, the affected phases get a new generation
@@ -867,14 +869,24 @@ directory, absolute paths to the committed prediction files).
 
 Submission validates `docking.gnina`, the clustering settings and
 `minimization.settings` with the tools' own validators, so invalid combinations
-fail immediately. Each phase's array and collector use the phase's compute
-profile. `docking.max_concurrent` and `minimization.max_concurrent` cap the total
+fail immediately. Prediction arrays keep their per-engine worker profile. Their Slurm collectors use
+a CPU allocation and inherit the worker environment. Set
+`prediction.collector_compute.slurm_partition` for sites that need a separate CPU
+partition. Resumed phases retain the recorded allocation profiles. `docking.max_concurrent` and `minimization.max_concurrent` cap the total
 array slots across the active chunk graphs (`phases/gnina-NNNN`,
 `phases/minimize-NNNN`). As a chunk finishes, its slots become available to the
 next chunk.
 Minimization failures never mark microstates as failed.
 
 ### Outputs to inspect
+
+Incomplete prediction ensembles are eligible for downstream stages only when
+`campaign.allow_partial_ensemble` permits them. Prediction and docking QC JSON
+records include `geometry_qc` alongside the existing classification. Use
+`proteins` for receptor structures and `complex_structures` or
+`minimized_complex_structures` for the corresponding complexes when available.
+`complexes` and `minimized_complexes` retain their legacy behavior. Use the
+hypothesis manifest to preserve pose record and receptor identity across stages.
 
 Under `results/cofoldia/`:
 

@@ -229,20 +229,17 @@ private directory under `TMPDIR` and publish them with a verified, content-only
 copy, so CIFS/SMB destinations that reject `chmod`/`utime` are supported. When a
 Slurm job activates an environment pack, inherited variables that point into the
 submitting environment prefix (for example `RDBASE`) are now dropped and
-`CONDA_PREFIX` names the unpacked environment. The
-last published core release is unchanged (**0.25.0**). `caddforge-fold` declares
-`caddforge-core>=0.26.0`, the planned next core version, which has **not been
-chosen formally, tagged or published**; until that release exists the package
-installs only against an editable core checkout.
+`CONDA_PREFIX` names the unpacked environment.
+The published Core 0.26.1 lacks these APIs. Fold requires Core 0.27.0 or later.
+Core 0.27.0 and MD 0.16.0 are candidate versions. Until both distributions are
+published, validate Fold with the matching candidate wheels.
 
 Branch `feature/cofoldia` of `caddforge-md` adds `md/cluster-complexes`, generic joint
 receptor–ligand clustering of pose manifests from any producer (Cofoldia
 predictions, GNINA poses, crystal structures), and an opt-in `terminal_oxt:
 reconstruct` option for `md/minimize` (missing chain-terminal OXT of predicted
 structures; the default is unchanged). The last published `caddforge-md`
-release is unchanged; **no new version has been chosen and no tag has been
-created, pushed or published by this work**, so the bundle pins above are
-unchanged. The tool adds `gemmi==0.7.5` (MPL-2.0) and an explicit `scipy>=1.11`
+release remains 0.15.0. Candidate 0.16.0 is unpublished and the bundle pins above remain unchanged. The tool adds `gemmi==0.7.5` (MPL-2.0) and an explicit `scipy>=1.11`
 (already present through `scikit-learn`) to the `caddforge-md` runtime
 dependencies, and works with the declared core floor (`>=0.24.0`). See the
 [MD guide](md.md#cluster-complexes) for criteria, outputs and limitations.
