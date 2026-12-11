@@ -1,9 +1,24 @@
 # CADDForge Version Matrix
 
-Candidate bundle **0.29.0** selects the component versions below. The bundle is a metadata-only
+Published bundle **0.29.0** selects the component versions below. The bundle is a metadata-only
 installer; `caddforge-core` owns the Python package and CLI. Component versions evolve
 independently. The `0.x` series permits API changes; `1.0.0` is reserved for a stable
 public API commitment.
+
+## Cofoldia release candidates
+
+| Distribution | Candidate version | Planned tag | Role |
+| --- | --- | --- | --- |
+| `caddforge-core` | `0.27.0` | `v0.27.0` | Verified environment packs and task-graph support |
+| `caddforge-md` | `0.16.0` | `v0.16.0` | Complex clustering and reusable ligand parameters |
+| `caddforge-fold` | `0.1.0` | `v0.1.0` | First standalone Fold distribution |
+| `caddforge-docs` | `0.9.0` | `v0.9.0` | Documentation for this release set |
+
+These versions are pending publication. Fold requires Core >=0.27.0,
+MD >=0.16.0 and the already published Docking >=0.8.0. Release Core and MD
+before Fold, then Docs. The published bundle's component pins are listed below.
+Install Fold separately in a fresh environment after its first release. See the
+[Fold guide](fold.md) for engine and worker requirements.
 
 ## Component versions
 
@@ -37,9 +52,7 @@ retain their declared core >=0.24.0 and GUI >=0.7.0 minimums. MD retains
 descriptors >=0.12.0 and docking >=0.8.0. Docs retains core >=0.21.0
 for CLI extension registration.
 
-GUI 0.11.0, FEP 0.11.0, docs 0.8.0 and bundle 0.29.0 are release candidates.
-Their planned tags are pending approval and publication. The other component
-versions are already published.
+All versions pinned by bundle 0.29.0 are published.
 
 Update controller and allocated worker environments together and rebuild Slurm
 environment packs. Existing processes keep their original code and reporting.
@@ -52,12 +65,12 @@ runtime prerequisites; package installation does not establish scientific validi
 - FEP 0.11.0 adds optional reference-analogue prioritization to affinity-guided
   Hybrid RBFE and shows the mapping evidence behind each comparison.
 - Docs 0.8.0 explains reference comparisons and the updated setup controls.
-- Bundle 0.29.0 pins these candidates and reuses the other published components.
+- Bundle 0.29.0 pins these releases and reuses the other published components.
 
 ## Release order and validation
 
-Release GUI, FEP, docs, and the bundle in that order.
-For each repository, push `main` first and wait for branch CI. Create an annotated
+For a coordinated release, push each reviewed release branch first and wait for
+branch CI on its exact commit. Create an annotated
 version tag on that reviewed commit only after CI passes, then push that individual
 tag. Wait for its publication before testing the next package, whose dependencies
 resolve from public PyPI. Prepare all versions, dependency floors, docs and bundle
@@ -120,7 +133,7 @@ needed between a successful branch build and tagging that commit.
 
 ## Unreleased Cofoldia development
 
-A new local package, `caddforge-fold` (import `cadd_fold`), adds the
+The standalone `caddforge-fold` package (import `cadd_fold`) adds the
 `fold/databases` provisioning tool, the `fold/colabfold-search` MSA tool, the
 `fold/cofoldia` campaign workflow (prediction, clustering, GNINA docking,
 clustering, `md/minimize` minimization and a third clustering of the minimized
@@ -134,14 +147,11 @@ User-supplied structural templates (`protein_chains[].templates`, PDB/mmCIF; nev
 downloaded) are passed to all three engines, and `fold/colabfold-search` reads
 queries from FASTA files (`fasta_paths`). Both are covered by the fake-engine tests
 and have been checked against the engines' own input parsers. **No GPU prediction
-with templates has been run yet.** The
-source is on branch `feature/cofoldia` of the private GitHub repository
-`idorsia/caddforge-fold` (pull request into `main` open); **no version has been
-chosen and no tag, release or package has been published**, and the package is not
-part of the bundle. Its dependencies are `caddforge-core`, `caddforge-docking>=0.8.0`,
-`caddforge-md>=0.16.0` (the planned next MD release with `md/cluster-complexes`,
-`md/minimize` `terminal_oxt` and `ligand_parameters_path`, and the new
-`md/ligand-parameters` tool; **not yet tagged or published**), `gemmi==0.7.5` (MPL-2.0), `posebusters==0.6.5`
+with templates has been run yet.** The public source is in `idorsia/caddforge-fold`.
+The planned first version is 0.1.0. Its dependencies are `caddforge-core>=0.27.0`,
+`caddforge-docking>=0.8.0`, `caddforge-md>=0.16.0` (for `md/cluster-complexes`,
+terminal oxygen repair and ligand-parameter reuse in `md/minimize`),
+`gemmi==0.7.5` (MPL-2.0), `posebusters==0.6.5`
 (BSD-3-Clause), `numpy`, `pyyaml` and `rdkit`.
 Cofolding engines are not Python dependencies; each runs from a verified
 conda-pack environment built from a pinned lock under `envs/`:

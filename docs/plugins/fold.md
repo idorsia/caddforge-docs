@@ -1,6 +1,10 @@
 # Fold Plugin
 
-Package: `caddforge-fold` (import `cadd_fold`), **unreleased development pilot**.
+`caddforge-fold` (import `cadd_fold`) is preparing its first release, **0.1.0**.
+After publication, install it in a fresh environment with
+`python -m pip install caddforge-fold==0.1.0`. This installs the CADDForge Python
+dependencies. Engine packs, model weights and reference databases are provisioned
+separately as described below.
 
 Protein–ligand cofolding (Cofoldia). The pilot provides `fold/databases` (database
 and parameter provisioning), `fold/colabfold-search` (cached local MSAs),
