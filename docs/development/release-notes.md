@@ -1,8 +1,21 @@
 # Documentation Release Notes
 
-## 0.7.0 — bundle 0.28.0 candidate
+## 0.8.0 — bundle 0.29.0 candidate
 
-The candidate bundle updates GUI and FEP to 0.10.0 and docs to 0.7.0. It uses
+This candidate pairs GUI and FEP 0.11.0 with docs 0.8.0. It retains the other
+published component versions.
+
+- Use the optional reference-analogue checkbox to reserve one ligand slot for a
+  close analogue with a vetted direct mapping and the largest measured affinity
+  difference among eligible pairs.
+- Inspect the recorded evidence for selected and omitted reference comparisons
+  in Network or in the CLI planning CSV.
+- Find technical settings in collapsible groups and open contextual help with
+  a keyboard or touch. The plugin authoring guide documents the schema controls.
+
+## 0.7.0 — bundle 0.28.0
+
+The published bundle updates GUI and FEP to 0.10.0 and docs to 0.7.0. It uses
 the existing published versions for every other component.
 
 - Generate affinity-guided Hybrid RBFE maps in Network, review weak connections

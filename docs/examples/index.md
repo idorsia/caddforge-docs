@@ -25,7 +25,7 @@ These templates accompany the public plugin pages. They need prepared inputs and
 | [`md/openbpmd`](../plugins/md.md#openbpmd) | [YAML](tools/md-openbpmd.yaml) | OpenMM, OpenBPMD preparation stack and AmberTools; complete complex and ligand chemistry |
 | [`md/grand`](../plugins/md.md#grand) | [YAML](tools/md-grand.yaml) | grand, OpenMM, OpenMMTools/force fields and OpenFF; ligand-centered pocket and parameterized complex |
 | [`md/inducia`](../plugins/md.md#inducia) | [YAML](tools/md-inducia.yaml) | Public descriptor/docking dependencies, GNINA, grand, OpenMM, AmberTools and OpenBPMD; prepared inputs |
-| [`fep/rbfe`](../plugins/fep.md#rbfe) | [YAML](tools/fep-rbfe.yaml) | FEP 0.10.0, OpenFE 1.13.0, and a reviewed network bundle |
+| [`fep/rbfe`](../plugins/fep.md#rbfe) | [YAML](tools/fep-rbfe.yaml) | FEP 0.11.0, OpenFE 1.13.0, and a reviewed network bundle |
 | [`fep/openfe-abfe`](../plugins/fep.md#openfe-abfe) | [YAML](tools/fep-openfe-abfe.yaml) | OpenFE, OpenFF and parameterization stack; prepared complex, convergence assessment |
 | [`fep/openfe-rbfe-septop`](../plugins/fep.md#openfe-rbfe-septop) | [YAML](tools/fep-openfe-rbfe-septop.yaml) | OpenFE/SepTop runtime, ligand mapping and parameterization; scientifically suitable paired systems |
 | [`qm/transfer-free-energy`](../plugins/qm.md#transfer-free-energy) | [YAML](tools/qm-transfer-free-energy.yaml) | PySCF/openCOSMO-RS stack; conformers, solvent structures, and standard state |

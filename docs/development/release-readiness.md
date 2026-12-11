@@ -1,6 +1,6 @@
 # Public Release Checklist
 
-The [version matrix](../plugins/version-matrix.md) describes candidate bundle 0.28.0 and
+The [version matrix](../plugins/version-matrix.md) describes candidate bundle 0.29.0 and
 its exact component versions. Use this checklist when preparing a release.
 
 ## Freeze the complete source set
@@ -15,10 +15,10 @@ requires no edits to source files. Preserve all historical tags.
 
 | Order | Repository | Candidate version |
 | --- | --- | --- |
-| 1 | `caddforge-gui` | `0.10.0` |
-| 2 | `caddforge-fep` | `0.10.0` |
-| 3 | `caddforge-docs` | `0.7.0` |
-| 4 | `caddforge-bundle` | `0.28.0` |
+| 1 | `caddforge-gui` | `0.11.0` |
+| 2 | `caddforge-fep` | `0.11.0` |
+| 3 | `caddforge-docs` | `0.8.0` |
+| 4 | `caddforge-bundle` | `0.29.0` |
 
 These candidates are pending approval and publication. Reuse the already
 published components listed in the matrix.

@@ -2,8 +2,8 @@
 
 Package: `caddforge-fep`
 
-!!! info "Version 0.10.0"
-    This page describes `caddforge-fep==0.10.0` with core 0.26.1 and GUI 0.10.0.
+!!! info "Version 0.11.0"
+    This page describes `caddforge-fep==0.11.0` with core 0.26.1 and GUI 0.11.0.
     See the [version matrix](version-matrix.md).
 
 The FEP plugin provides OpenFE-based absolute and relative free-energy workflows.
@@ -24,7 +24,7 @@ validation does not establish scientific validity or engine availability. See th
 
 ## `rbfe`
 
-FEP 0.10.0 extends Hybrid RBFE with affinity-guided planning. The workbench builds and edits ligand transformation networks
+Hybrid RBFE supports affinity-guided planning. The workbench builds and edits ligand transformation networks
 for one prepared receptor state. It uses OpenFE 1.13.0 in the same scientific
 environment on the planning host and workers. Start with a prepared PDB and
 receptor-frame ligand SDFs. In **Network**, build, extend or merge a network,
@@ -49,7 +49,7 @@ caddforge show-config fep rbfe
 caddforge run fep rbfe --config rbfe.yaml
 ```
 
-In the unreleased workbench, **Compare topologies** evaluates alternative
+In Network, **Compare topologies** evaluates alternative
 transformations for the ligands already in the Network editor. Preview Star,
 Minimal spanning tree, Minimal redundant, and LOMAP on the molecular canvas.
 Compare mapping strength, closure cycles, and sampling task counts. Choose
@@ -85,6 +85,7 @@ protein_pdb: prepared-receptor.pdb
 validation_sdf: affinity-poses.sdf.gz
 validation_topology: star
 reference: "1"
+prioritize_reference_analogue: true
 validation:
   affinity_field: experimental_Kd
   measurement: Kd
@@ -101,11 +102,27 @@ topologies and recommends a proposal. **Star** selects the subset directly from
 eligible hub-to-ligand mappings. It may select fewer compounds when only a small
 set can map to that hub. The planner reports affinity bins it could not cover.
 In the workbench, click **Generate validation map** in **Network**. Compare the
-available maps, then **Apply topology** and **Save network**. **Review** is for
+available maps, then **Use this map** and **Save network**. **Review** is for
 submitting the RBFE calculation with the saved network.
 The optional reference can identify a one-based SDF record, an unambiguous name,
 or a stable ligand ID. It serves as the star hub unless `star_hub` is provided.
 Without either, the planner chooses a hub by the coverage of its eligible spokes.
+
+**Prioritize a close analogue of the reference** is off by default. When enabled,
+the planner gives one ligand slot to the shortlisted analogue with the largest
+measured affinity difference and a direct atom map that passes the usual checks.
+The map must cover at least 80% of the heavy atoms in each compound, leaving at
+most two unmapped heavy atoms per compound and at least one across the pair.
+There is no minimum affinity difference. The remaining slots follow the usual
+coverage policy. A star with a different hub can only prioritize the direct
+reference-to-hub comparison. If the planner cannot prioritize an analogue, it
+reports the reason and tries the usual coverage plan.
+
+Open **Reference comparisons** to see signed differences from the reference,
+selection and mapping statuses, and the recorded atom map for direct comparisons.
+Negative values indicate stronger affinity. IC50 and pIC50 comparisons are labeled
+as apparent affinity. The CLI publishes the same evidence as
+`reference-comparisons.csv`, including evidence for unavailable map options.
 In YAML, use `validation_topology` with `automatic`, `star`, `spanning_tree`,
 `redundant` or `lomap`. Existing dataset configs can also use `planning_mode`.
 Use `compare_topologies: true` with ordinary prepared poses to compare all four.

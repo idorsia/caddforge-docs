@@ -5,7 +5,7 @@ The `caddforge` CLI is the main user interface for running workflows and inspect
 ## Open documentation
 
 Install the published `caddforge-docs` package to enable the optional
-documentation command. Version `0.7.0` supplies the installed viewer:
+documentation command. Version `0.8.0` supplies the installed viewer:
 
 ```bash
 python -m pip install caddforge-docs
