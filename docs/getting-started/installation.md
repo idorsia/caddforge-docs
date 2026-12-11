@@ -12,7 +12,7 @@ engine, GPU driver, or prepared input dataset.
 | Component | Declared Python support | Validation / runtime scope |
 | --- | --- | --- |
 | Core and docs | Python 3.10+ | Package CI targets Linux/Python 3.10 and 3.12; local documentation checks also use 3.13 |
-| Full bundle | Check each pinned component | Clean public-PyPI installation and smoke checks passed on Linux/Python 3.10 and 3.12; external engines are separate |
+| Full bundle | Check each pinned component | Public-index installation and smoke checks are release gates on Linux with Python 3.10 and 3.12. External engines are validated separately. |
 | Scientific tools | Check plugin and engine requirements | External binaries, platform/GPU support, and conda stacks vary; this is not a claim of universal support |
 
 ## Install conda-managed scientific stacks first
@@ -29,7 +29,7 @@ conda activate caddforge
 # Install heavy scientific/runtime packages first.
 conda install -c conda-forge openfe openff-toolkit rdkit pdbfixer openmm
 
-# Install published CADDForge components after the conda environment is complete.
+# Install CADDForge components after the conda environment is complete.
 python -m pip install caddforge-core==0.26.1 caddforge-fep==0.11.0
 ```
 
