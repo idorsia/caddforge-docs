@@ -411,6 +411,199 @@ Outputs to inspect: `results/output/largest_cluster_representative_complex.pdb`,
 `results/output/largest_cluster_representative_protein.pdb`, optional corrected ligand SDF,
 `results/output/clustering_summary.json`, `results/result_record.json`.
 
+## `cluster-complexes`
+
+Joint receptor–ligand clustering of complexes from any producer: cofolding
+predictions, GNINA poses, Inducia outputs, MD snapshots or crystal structures. Input
+is one or more pose manifests (CSV) with `pose_id`, a coordinate-bearing SDF
+`pose_file` with one-based `source_record_index`, and the matching `receptor_file`
+(PDB or mmCIF). Relative paths resolve against the manifest's directory; absolute
+paths are used as given. Several manifests can be combined, for example
+`fold/predict`'s `usable_pose_manifest.csv` plus a GNINA pose manifest.
+
+Unlike `cluster-representative`, which clusters frames of one trajectory on one
+selection, this tool compares complexes that live in different coordinate frames and
+keeps receptor conformations apart even when the ligand poses agree.
+
+Method, per group (`group_by`, default `ligand_id`; use `microstate_id` for Cofoldia):
+
+1. The group's reference is the first pose (by `pose_id`) carrying the group's majority
+   ligand graph; poses with another graph are reported as `unprocessable`. Residues are
+   mapped to the reference receptor by chain, number and insertion code
+   (`residue_mapping: numbering`, exact for predictions of one sequence and receptors
+   derived from them) or by per-chain global sequence alignment
+   (`sequence_alignment`, for renumbered or external structures). A pose whose mapped
+   pocket residues match the reference residue names less often than
+   `min_pocket_residue_identity` (0.9) is `unprocessable`, which catches shifted
+   numbering; the identity is reported per pose.
+2. The pocket is the union of residues with a heavy atom within
+   `pocket.cutoff_angstrom` (6 Å) of any pose's ligand, evaluated in each complex's own
+   frame, or an explicit `pocket.residues` list in reference numbering.
+3. Each pair is superposed by a Kabsch fit on common pocket Cα atoms with iterative
+   outlier rejection (`superposition`). Reported Cα RMSD uses every common pocket Cα.
+4. Metrics per pair: symmetry-corrected ligand heavy-atom RMSD without refitting
+   (automorphisms of the heavy-atom graph labelled by element and hydrogen count, so
+   `=CH2` and `-CH3` differ while carboxylate, amidinium and nitro atoms stay
+   equivalent), pocket Cα RMSD, pocket side-chain heavy-atom RMSD with flip-equivalent
+   atoms (Asp, Glu, Phe, Tyr, Arg, Leu, Val), and Tanimoto similarity of residue contact
+   fingerprints.
+5. `d = max(metric / threshold)` over the enabled criteria; complete linkage at
+   `d ≤ 1`, so every pair inside a cluster satisfies every criterion.
+6. The representative is the member ranked first by the `representative.prefer` rules
+   (ordered column preferences, for example `qc_class: [plausible, repairable]`), then
+   by smallest summed `d` (the medoid), then by `pose_id`. Without rules it is the
+   medoid, which `clusters.csv` always reports as `medoid_pose_id`. Do not prefer by
+   native confidence scores across engines; they are not comparable.
+   Value counts of `support_columns` (default `source`, `engine`, `seed`) record which
+   models, sources and seeds support each cluster.
+
+CLI:
+
+```bash
+caddforge show-config md cluster-complexes > cluster.yaml
+caddforge run md cluster-complexes --config cluster.yaml
+```
+
+YAML:
+
+```yaml
+backend: local
+pose_manifest_paths:
+  - runs/<predict-job>/results/predict/usable_pose_manifest.csv
+group_by: [microstate_id]
+residue_mapping: numbering          # numbering | sequence_alignment
+min_pocket_residue_identity: 0.9
+pocket:
+  mode: auto                        # auto | residues
+  residues: []                      # e.g. ["A:194", "A:195"] with mode: residues
+  cutoff_angstrom: 6.0
+  min_residues: 3
+superposition:
+  outlier_cutoff_angstrom: 2.0
+  max_iterations: 5
+  min_core_fraction: 0.5
+criteria:                           # null disables a criterion
+  ligand_rmsd_angstrom: 1.5
+  pocket_ca_rmsd_angstrom: 1.0
+  sidechain_rmsd_angstrom: 1.5
+  sidechain_aggregate: pooled       # pooled | max_residue
+  interaction_similarity: 0.8
+contacts:
+  contact_cutoff_angstrom: 4.0
+  polar_cutoff_angstrom: 3.5
+  hydrophobic_cutoff_angstrom: 4.0
+  ionic_cutoff_angstrom: 4.0
+representative:
+  prefer:                           # empty: medoid
+    - {column: qc_class, values: [plausible, repairable]}
+cluster_id_prefix: null             # e.g. c1 / c2 for two clustering stages
+max_symmetry_matches: 10000
+support_columns: [source, engine, seed]
+allow_excluded_poses: false
+write_pairwise_metrics: true
+```
+
+Python:
+
+```python
+from caddforge.core.execution import load_result_for_job, submit_workflow
+from caddforge.plugins import get_tool
+
+spec = get_tool("md", "cluster-complexes")
+cfg = spec.config_cls(
+    pose_manifest_paths=["results/predict/usable_pose_manifest.csv", "gnina/pose_manifest.csv"],
+    # Every manifest needs the group_by columns: fold manifests carry ligand_id and
+    # microstate_id, docking pose manifests carry ligand_id only.
+    group_by=["ligand_id"],
+    backend="local",
+)
+workflow = spec.workflow_cls(cfg)
+job = submit_workflow(
+    workflow, cfg, backend_name=cfg.backend,
+    input_ports=tuple(getattr(spec.plugin, "input_ports", ())),
+)
+result = load_result_for_job(job)
+if result is not None:
+    print(result.status, result.metrics)
+```
+
+Pipelines bind a `POSE_MANIFEST` artifact to the `pose_manifest` input; outputs are
+`representatives` (pose manifest), `membership`, `clusters`, `pockets`,
+`pairwise_metrics` and the `complexes`, `proteins` and `ligands` path collections of
+the representatives. Bind the manifest when consumers need paired structures; do not
+join the path collections by position.
+
+`source_record_index` is a required column and must be set for every row that is
+clustered; the first record of a multi-record SDF is never assumed. Rows with an
+`execution_error` or `scene_error`, a `qc_class` of `fatal` or
+`not_assessed`, or no pose or receptor file are not clustered and are reported as
+`input_rejected`; they never fail the job. Poses that cannot be processed (missing or
+unparsable files, a ligand graph different from the group's majority graph, fewer than
+three pocket Cα atoms mapping to the reference) are reported as `unprocessable` and fail
+the job unless `allow_excluded_poses: true`. A group that cannot be clustered (for
+example a pocket residue absent from the reference receptor, or a filesystem error while
+reading its structures) is reported in `failed_groups` and its poses as `group_failed`.
+The other groups are still clustered and committed, but the job finishes `FAILED`
+whenever a group failed, regardless of `allow_excluded_poses`.
+
+Outputs to inspect, under `results/cluster_complexes/`:
+
+- `representatives.csv`: one medoid per cluster as a pose manifest. `pose_file`
+  (`ligands/<cluster_id>.sdf`, one record), `receptor_file` and `complex_file`
+  (content-addressed copies under `structures/`) are relative to the manifest and
+  verified against `manifest_checksums.json`. The original locations are in
+  `source_pose_file`, `source_pose_record_index`, `source_receptor_file` and
+  `source_complex_file`; other input columns pass through, and other `*_file` values
+  become absolute source paths. This manifest is written last and is the commit point.
+- `membership.csv`: every input row with `group_id`, `cluster_id`, `cluster_size`,
+  `is_representative`, the metrics to its representative, or `exclusion_kind` and
+  `excluded_reason`.
+- `clusters.csv`: members, representative and medoid, maximum within-cluster `d` and
+  support counts per cluster.
+- `pockets.json`: reference pose, pocket residues, ligand automorphism count per group.
+- `pairwise_metrics.csv.gz`: every pairwise metric, for threshold benchmarking.
+- `results/result_record.json`: `groups`, `groups_failed`, `poses_clustered`,
+  `poses_input_rejected`, `poses_unprocessable`, `clusters`.
+
+Group ids are derived from the group values, so they are stable across reruns and
+unique across jobs that each process part of a campaign. Cluster ids
+(`<group_id>_c<n>`) are stable only for identical inputs; when the same groups are
+clustered more than once (for example before and after docking), set distinct
+`cluster_id_prefix` values so the ids never collide.
+
+Scientific limitations:
+
+- The thresholds are starting points that require benchmarking (near-native retention
+  before and after clustering); they are not validated defaults.
+- With `pocket.mode: auto` the pocket is the union over all poses of the group, so
+  adding poses (for example docked poses) can change the pocket and therefore the
+  metrics of the same pair.
+- Flip-equivalent atoms cover Asp, Glu, Phe, Tyr, Arg, Leu and Val. Asn/Gln amide and
+  His ring orientations are compared as written, because their flips change hydrogen
+  bonding.
+- Pooled side-chain RMSD dilutes a single residue's rotamer change by the pocket size.
+  `sidechain_aggregate: max_residue` is sensitive to one residue, including flexible
+  rim residues. Both values are always reported. When no side-chain atom pair is
+  comparable (for example only Gly or substituted residues), the side-chain criterion
+  contributes nothing to `d`; `sidechain_atoms` in `pairwise_metrics.csv.gz` shows this.
+- Ligand symmetry uses element, hydrogen count and connectivity; bond orders are not
+  compared. Hydrogen counts come from explicit hydrogens or valence, so producers must
+  agree on protonation and charges for poses to match.
+- The contact fingerprint is geometric (heavy-atom distances; no hydrogens, angles or
+  protonation states; Asp/Glu negative and Lys/Arg positive by assumption). It is not
+  an interaction annotation; ProLIF is not used.
+- Only polymer amino-acid residues are compared; cofactors, ions, waters and nucleic
+  acids are ignored. Alternate conformations are reduced to the first.
+- Symmetry correction enumerates graph automorphisms; for highly symmetric ligands the
+  enumeration is capped by `max_symmetry_matches`, and groups that hit the cap are
+  listed in `truncated_symmetry_groups`.
+- Source pose and receptor files are read in place and are not verified against an
+  upstream `manifest_checksums.json`; only the input manifests' digests are bound at
+  submission.
+- Each job processes its groups sequentially and compares pairs in a Python loop
+  (quadratic in poses per group); scale campaigns by splitting manifests by group
+  across jobs.
+
 ## `plain-md`
 
 Runs a standard OpenMM simulation, with optional OpenFF/SMIRNOFF parameterization for non-standard
@@ -714,7 +907,12 @@ residue is selected by `lig_resname`, which must occur exactly once.
 
 Preparation preserves supplied atoms, protonation, ligand stereochemistry, and
 disulfides, adds only missing hydrogens, and rejects missing protein heavy atoms.
-Repair missing protein heavy atoms upstream before submitting the complex; this tool only adds missing hydrogens. Bare histidines need
+Repair missing protein heavy atoms upstream before submitting the complex; this tool only adds missing hydrogens. The one
+opt-in exception is `terminal_oxt: reconstruct`, which places a missing chain-terminal `OXT` geometrically (structure
+predictors often omit it). The charged-terminal repair also normalizes terminal oxygen aliases and removes recognized
+terminal acid protons. `preparation/inputs/terminal_oxt_repair.json` lists these edits and records the input and output
+checksums. The default `require` treats absent OXT as a missing heavy atom. Reconstruction cannot be combined with
+prepared Amber input or supplied protein-state records. Bare histidines need
 unambiguous hydrogen evidence or an explicit `residue_states` entry. Optional
 `protein_states_path` and `protein_links_path` must be provided together and match
 the input structure checksum. Covalent target ligands are rejected.
@@ -808,6 +1006,51 @@ exactly once. `null` is allowed only for an added hydrogen. Array lengths must
 match the actual topology; the short arrays above illustrate the schema only.
 Parameter sources and oxidation states are declarations, not an automatic
 validation of a metal model's physical accuracy.
+
+### Reusing ligand parameters
+
+`md/ligand-parameters` generates the GAFF2/AM1-BCC parameters of one ligand once,
+and `md/minimize` reuses them through `ligand_parameters_path`. Several poses of
+the same ligand then need one semiempirical charge calculation instead of one
+per pose. Every pose gets identical charges.
+
+```yaml
+# md/ligand-parameters
+ligand_path: ligand.sdf             # one explicitly hydrogenated 3D record
+lig_resname: LIG                    # must match md/minimize
+ligand_net_charge: null             # optional check against the formal charges
+```
+
+```yaml
+# md/minimize, for each pose of that ligand
+protein_pdb_path: receptor.pdb
+ligand_path: pose.sdf
+ligand_parameters_path: runs/<job>/results/ligand_parameters/ligand_parameters.json
+```
+
+- **Outputs:** `results/ligand_parameters/` holds `ligand.mol2` (normalized
+  charges), `ligand.frcmod`, the raw MOL2 and charge-validation report, the
+  AmberTools command logs and `ligand_parameters.json`. The manifest records the
+  ordered-graph digest, net charge, residue name, the MOL2-to-ligand atom map, the
+  source ligand checksum and the file checksums. Output ports: `ligand_parameters`,
+  `mol2`, `frcmod`.
+- **Binding:** the manifest is tied to the ordered ligand graph: elements, formal
+  charges and isotopes in atom order, plus every bond with its order. A pose must
+  have exactly that ordered graph, so the ligand must be written with the same atom
+  order (including hydrogens). A different graph, atom order or residue name fails
+  preparation with the reason. Changed MOL2 or FRCMOD files fail on their checksum.
+  Stereochemistry is not part of the digest; check it on the pose.
+- **Validation:** the pose coordinates replace the MOL2 coordinates, and atom names,
+  types and charges stay byte-identical. The rewritten MOL2 then passes the same
+  graph, coordinate and charge validation and Amber charge check as freshly
+  generated parameters. No antechamber command runs. The preparation summary
+  records the supplied manifest and its digest under `generated_parameters`, and
+  `physical_model.charges` states that the charges were supplied.
+- **Scientific note:** AM1-BCC charges depend on the conformer antechamber starts
+  from. With supplied parameters every pose uses the charges of the parameterization
+  conformer rather than charges from its own geometry. The parameters apply only to
+  the target ligand; cofactors are still parameterized per job. The option cannot
+  be combined with prepared Amber input.
 
 ### Minimize regions and modes
 

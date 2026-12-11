@@ -1,9 +1,24 @@
 # CADDForge Version Matrix
 
-Candidate bundle **0.29.0** selects the component versions below. The bundle is a metadata-only
+Published bundle **0.29.0** selects the component versions below. The bundle is a metadata-only
 installer; `caddforge-core` owns the Python package and CLI. Component versions evolve
 independently. The `0.x` series permits API changes; `1.0.0` is reserved for a stable
 public API commitment.
+
+## Cofoldia release candidates
+
+| Distribution | Candidate version | Planned tag | Role |
+| --- | --- | --- | --- |
+| `caddforge-core` | `0.27.0` | `v0.27.0` | Verified environment packs and task-graph support |
+| `caddforge-md` | `0.16.0` | `v0.16.0` | Complex clustering and reusable ligand parameters |
+| `caddforge-fold` | `0.1.0` | `v0.1.0` | First standalone Fold distribution |
+| `caddforge-docs` | `0.9.0` | `v0.9.0` | Documentation for this release set |
+
+These versions are pending publication. Fold requires Core >=0.27.0,
+MD >=0.16.0 and the already published Docking >=0.8.0. Release Core and MD
+before Fold, then Docs. The published bundle's component pins are listed below.
+Install Fold separately in a fresh environment after its first release. See the
+[Fold guide](fold.md) for engine and worker requirements.
 
 ## Component versions
 
@@ -37,9 +52,7 @@ retain their declared core >=0.24.0 and GUI >=0.7.0 minimums. MD retains
 descriptors >=0.12.0 and docking >=0.8.0. Docs retains core >=0.21.0
 for CLI extension registration.
 
-GUI 0.11.0, FEP 0.11.0, docs 0.8.0 and bundle 0.29.0 are release candidates.
-Their planned tags are pending approval and publication. The other component
-versions are already published.
+All versions pinned by bundle 0.29.0 are published.
 
 Update controller and allocated worker environments together and rebuild Slurm
 environment packs. Existing processes keep their original code and reporting.
@@ -52,12 +65,12 @@ runtime prerequisites; package installation does not establish scientific validi
 - FEP 0.11.0 adds optional reference-analogue prioritization to affinity-guided
   Hybrid RBFE and shows the mapping evidence behind each comparison.
 - Docs 0.8.0 explains reference comparisons and the updated setup controls.
-- Bundle 0.29.0 pins these candidates and reuses the other published components.
+- Bundle 0.29.0 pins these releases and reuses the other published components.
 
 ## Release order and validation
 
-Release GUI, FEP, docs, and the bundle in that order.
-For each repository, push `main` first and wait for branch CI. Create an annotated
+For a coordinated release, push each reviewed release branch first and wait for
+branch CI on its exact commit. Create an annotated
 version tag on that reviewed commit only after CI passes, then push that individual
 tag. Wait for its publication before testing the next package, whose dependencies
 resolve from public PyPI. Prepare all versions, dependency floors, docs and bundle
@@ -117,3 +130,128 @@ installation examples and release notes together. Keep source tags immutable.
 Release metadata checks require the annotated tag version to match the version
 already declared in the reviewed source. No version or documentation edits are
 needed between a successful branch build and tagging that commit.
+
+## Unreleased Cofoldia development
+
+The standalone `caddforge-fold` package (import `cadd_fold`) adds the
+`fold/databases` provisioning tool, the `fold/colabfold-search` MSA tool, the
+`fold/cofoldia` campaign workflow (prediction, clustering, GNINA docking,
+clustering, `md/minimize` minimization and a third clustering of the minimized
+hypotheses as registered
+child jobs) and the
+`fold/predict` cofolding tool with three engine adapters: OpenFold3 0.5.1 /
+OpenBind-0, Boltz-2 (boltz-community 2.15.2) and RoseTTAFold3 (rc-foundry 1.0.0).
+Cofoldia runs all three by default (`engines.<engine>.enabled: false` opts out),
+with `prediction.gpus_per_engine` parallel GPU jobs per engine (default 1).
+User-supplied structural templates (`protein_chains[].templates`, PDB/mmCIF; never
+downloaded) are passed to all three engines, and `fold/colabfold-search` reads
+queries from FASTA files (`fasta_paths`). Both are covered by the fake-engine tests
+and have been checked against the engines' own input parsers. **No GPU prediction
+with templates has been run yet.** The public source is in `idorsia/caddforge-fold`.
+The planned first version is 0.1.0. Its dependencies are `caddforge-core>=0.27.0`,
+`caddforge-docking>=0.8.0`, `caddforge-md>=0.16.0` (for `md/cluster-complexes`,
+terminal oxygen repair and ligand-parameter reuse in `md/minimize`),
+`gemmi==0.7.5` (MPL-2.0), `posebusters==0.6.5`
+(BSD-3-Clause), `numpy`, `pyyaml` and `rdkit`.
+Cofolding engines are not Python dependencies; each runs from a verified
+conda-pack environment built from a pinned lock under `envs/`:
+`openfold3-0.5.1` (Apache-2.0 code and parameters), `boltz-community-2.15.2`
+(torch 2.11.0, CUDA 13.0; `MIT AND Apache-2.0 AND BSD-3-Clause`, Boltz-2 parameters
+MIT per the boltz-community model card) and `rf3-foundry-1.0.0` (torch 2.11.0,
+CUDA 12.8, atomworks 3.0.4; BSD-3-Clause covering code and parameters). Engine
+packs and parameters are not redistributed with the package; licence statements
+are recorded for review and are not legal advice. Packs built on 2026-12-07 for
+the T4L pilot: `cadd-fold-boltz-community-2.15.2_2026-12-07.tar.gz`
+(SHA-256 `54359f53b1e93ab1f8ae4db7f70729a6505ae3998b1ed60e33e7b11b5b1024e0`) and
+`cadd-fold-rf3-foundry-1.0.0_2026-12-07.tar.gz` (SHA-256
+`a504a9d8cd26c0014173f2beaac2604c13bef80df175bd73aade1fa0594593c4`). The
+`boltz2_weights` (`hf-6fdef46d`, published LFS digests verified) and `rf3_weights`
+(`rf3-foundry-01-24-latest`, SHA-256
+`364ef592fd8042a9cf4176d045015190f8322f961ccca38d891b20ca578d3bb0` recorded on
+download) catalogue entries were installed and activated with `fold/databases` on
+2026-12-07. The T4L L99A pilot completed all 420 GPU predictions across the
+three engines on 2026-12-07. It reached 100% execution coverage across 14
+microstates. The `colabfold` search environment (ColabFold 1.6.3, MIT, with
+MMseqs2 release `20-ae60e`, MIT) is also installed as an environment pack.
+
+### Three-engine T4L pilot (2026-12-07)
+
+Full `fold/cofoldia` pipeline with all three engines, GNINA and `md/minimize`
+on T4 lysozyme L99A with the 14 crystal ligands of the sampling benchmark
+(181L–188L, 4W53–4W59). Sources: `caddforge-fold` `feature/cofoldia` equivalent
+to `7a2daa6` (engine adapters on top of the minimization commit `59389a4`; the
+packed sources differ from that commit only by import formatting in two files);
+it predates `0bbbe9a` (execution hardening and preference for cofolded
+representatives), so hypothesis composition may differ on current sources. Worker
+pack `cadd-fold-worker-dev-ens_2026-12-07.tar.gz`
+(SHA-256 `1e77a621cc3cab61e6983ca08213f0e956950e2a8c2f9930294c385e14bd036b`).
+Settings: seeds `[42, 43]` × 5 samples per engine, `gpus_per_engine: 3` (nine
+RTX 5080 jobs), `chunk_size: 7`, cached MSAs, GNINA on CPU with 5 modes,
+pocket-restrained minimization with His31 as HIP. The ligands are pre-2021 PDB
+complexes and are expected to be in every engine's training data, so the results
+measure pipeline behaviour and sampling, not generalisation. Ligand RMSDs are
+symmetry-corrected heavy-atom values after pocket C-alpha superposition on the
+crystal structure; success is RMSD < 2 Å.
+
+| | OpenFold3 | Boltz-2 | RF3 | Pooled |
+| --- | --- | --- | --- | --- |
+| Cofolded poses (fatal QC) | 140 (4) | 140 (0) | 140 (1) | 420 (5) |
+| Top-1 by the engine's own ranking score | 12/14 | 12/14 | 11/14 | no cross-engine ranking |
+| Best usable pose (oracle) | 13/14 | 13/14 | 13/14 | 14/14 |
+| Median top-1 / best RMSD (Å) | 0.61 / 0.39 | 0.75 / 0.36 | 0.52 / 0.36 | – / 0.28 |
+
+The pooled oracle reaches 14/14 because n-pentylbenzene (4W58, opened cavity) is
+below 2 Å only in a Boltz-2 pose (1.26 Å; OpenFold3 2.94 Å, RF3 2.62 Å).
+Downstream: 84 GNINA tasks gave 420 docked poses (top-1 by CNNscore 12/14, oracle
+13/14), and cluster #2 kept 222 hypotheses (140 docked, 82 cofolded; by originating
+engine Boltz-2 88, RF3 84, OpenFold3 50). Hypotheses: oracle 14/14, largest
+cluster 12/14. Minimization finished for 206 hypotheses. The median change of the
+crystal RMSD was −0.01 Å, and the largest ligand RMSD reported by `md/minimize`
+was 1.0 Å. After minimization the oracle was 13/13 and the largest cluster 10/12.
+The pilot predates the post-minimization clustering step (cluster #3); clustering
+its 206 minimized hypotheses offline with the cluster #2 settings left 133
+clusters (best representative 12/13, largest cluster 9/13).
+
+The campaign took 56.6 min wall time and 1.7 GPU-hours. The phases took:
+prediction 26.4 min, cluster #1 3.4 min, docking 9.2 min, cluster #2 1.3 min,
+minimization 14.9 min and finalization 1.1 min. Prediction time was set by one
+RF3 job on chall-slurm02, which took 25.6 min including an 8.7 min first-use pack
+unpack. The other eight prediction jobs finished within 21.3 min. Per-engine rates
+are listed in the [Fold guide](fold.md#scaling-the-prediction).
+
+Open findings:
+
+- 16 minimizations failed: every hypothesis of o-xylene (11), and 3 for
+  isobutylbenzene and 1 each for (R)-sec-butylbenzene and n-hexylbenzene. In each
+  case the `md/minimize` charge check rejected the AM1-BCC charges, with a total
+  residual of 0.002–0.003 e against a per-atom bound of 0.0001 e. The unminimized
+  hypotheses were kept as designed. Coverage was not affected.
+- `residual_one_four_overlaps` is set on every minimized hypothesis, so it does
+  not discriminate in this setting; its threshold needs review.
+- Planning GNINA and minimization children on the CIFS run directory took about
+  4 and 10 min, during which no Slurm job was queued.
+
+Branch `feature/cofoldia` of `caddforge-core` (pull request open) adds `caddforge.core.env_cache`
+(node-local acquisition of verified environment packs with optional enforcement
+of a reviewed digest, sharing the Slurm worker
+environment cache layout) and change `caddforge pack-env` to build archives in a
+private directory under `TMPDIR` and publish them with a verified, content-only
+copy, so CIFS/SMB destinations that reject `chmod`/`utime` are supported. When a
+Slurm job activates an environment pack, inherited variables that point into the
+submitting environment prefix (for example `RDBASE`) are now dropped and
+`CONDA_PREFIX` names the unpacked environment.
+The published Core 0.26.1 lacks these APIs. Fold requires Core 0.27.0 or later.
+Core 0.27.0 and MD 0.16.0 are candidate versions. Until both distributions are
+published, validate Fold with the matching candidate wheels.
+
+Branch `feature/cofoldia` of `caddforge-md` adds `md/cluster-complexes`, generic joint
+receptor–ligand clustering of pose manifests from any producer (Cofoldia
+predictions, GNINA poses, crystal structures), and an opt-in `terminal_oxt:
+reconstruct` option for `md/minimize` (missing chain-terminal OXT of predicted
+structures; the default is unchanged). The last published `caddforge-md`
+release remains 0.15.0. Candidate 0.16.0 is unpublished and the bundle pins above remain unchanged. The tool adds `gemmi==0.7.5` (MPL-2.0) and an explicit `scipy>=1.11`
+(already present through `scikit-learn`) to the `caddforge-md` runtime
+dependencies, and works with the declared core floor (`>=0.24.0`). See the
+[MD guide](md.md#cluster-complexes) for criteria, outputs and limitations.
+
+See the [Fold guide](fold.md) for configuration, QC classes and outputs.

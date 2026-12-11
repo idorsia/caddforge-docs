@@ -94,6 +94,13 @@ be incomplete, so use this only when those omissions are understood:
 caddforge pack-env --output /shared/envs/caddforge-dev.tar.gz --ignore-missing-files
 ```
 
+Large environments (several GB, for example with PyTorch) compress much faster in parallel;
+`--threads N` (`-j N`) forwards `--n-threads N` to `conda-pack`:
+
+```bash
+caddforge pack-env --prefix /path/to/env --output /shared/envs/caddforge-dev.tar.gz --threads 16
+```
+
 The command keeps the `conda-pack` percentage bar on one updating terminal line, streams normal
 messages, prints periodic elapsed-time and archive-size heartbeats during quiet periods, and reports
 hashing progress. On success it prints the archive path, sidecar path, digest, size, elapsed time,
