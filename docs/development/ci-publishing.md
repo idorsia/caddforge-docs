@@ -107,8 +107,7 @@ For each PyPI project, configure a Trusted Publisher with GitHub owner
 and environment `pypi`. For the bundle the PyPI project is `caddforge`,
 while the repository is `caddforge-bundle`. GitHub environments may require
 reviewer approval if desired. Repository workflows cannot configure these
-PyPI account settings for you. Publish core, GUI, descriptors, docking, MD, FEP,
-docs and bundle in that order. For each, push the branch without tags, wait for
+PyPI account settings for you. Use the dependency order in the release checklist. For each, push the branch without tags, wait for
 branch CI, then create and push its individual annotated tag. Wait for publication
 before proceeding; see the [release checklist](release-readiness.md).
 

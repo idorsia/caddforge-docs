@@ -12,7 +12,7 @@ engine, GPU driver, or prepared input dataset.
 | Component | Declared Python support | Validation / runtime scope |
 | --- | --- | --- |
 | Core and docs | Python 3.10+ | Package CI targets Linux/Python 3.10 and 3.12; local documentation checks also use 3.13 |
-| Full bundle | Check each pinned component | Clean public-PyPI installation and smoke checks passed on Linux/Python 3.10 and 3.12; external engines are separate |
+| Full bundle | Check each pinned component | Public-index installation and smoke checks are release gates on Linux with Python 3.10 and 3.12. External engines are validated separately. |
 | Scientific tools | Check plugin and engine requirements | External binaries, platform/GPU support, and conda stacks vary; this is not a claim of universal support |
 
 ## Install conda-managed scientific stacks first
@@ -29,8 +29,8 @@ conda activate caddforge
 # Install heavy scientific/runtime packages first.
 conda install -c conda-forge openfe openff-toolkit rdkit pdbfixer openmm
 
-# Install published CADDForge components after the conda environment is complete.
-python -m pip install caddforge-core==0.25.0 caddforge-fep==0.8.0
+# Install CADDForge components after the conda environment is complete.
+python -m pip install caddforge-core==0.26.1 caddforge-fep==0.11.0
 ```
 
 Installing conda packages after pip packages have already populated the environment can replace or
@@ -42,25 +42,25 @@ For Slurm jobs, the compute node also needs access to this environment. See the
 
 ## Install CADDForge packages
 
-Bundle **0.26.0** installs the complete toolbox with GUI integrations, MD minimization
-and GaMD, ML UI dependencies and docs 0.5.0:
+Bundle **0.29.0** installs the complete toolbox with GUI integrations, MD minimization
+and GaMD, ANNalog, the ML UI, and docs 0.8.0:
 
 ```bash
-python -m pip install caddforge==0.26.0
+python -m pip install caddforge==0.29.0
 python -m pip check
 caddforge list-tools
 caddforge docs
 ```
 
-The metadata-only bundle owns no modules or commands. It pins core 0.25.0,
-GUI 0.8.0, descriptors 0.13.0, docking 0.8.0, MD 0.15.0, FEP 0.8.0,
-docs 0.5.0, data science 0.5.0, ML 0.4.0 and QM 0.3.0.
+The metadata-only bundle owns no modules or commands. It pins core 0.26.1,
+GUI 0.11.0, descriptors 0.14.0, docking 0.8.0, MD 0.15.0, FEP 0.11.0,
+docs 0.8.0, data science 0.5.0, ML 0.5.0 and QM 0.3.0.
 Documentation authoring and test extras remain outside runtime installations.
 
 For core alone or selected plugins:
 
 ```bash
-python -m pip install caddforge-core==0.25.0
+python -m pip install caddforge-core==0.26.1
 python -m pip install caddforge-qm==0.3.0
 ```
 
@@ -78,7 +78,7 @@ their original code.
 For editable installs, select the release tags before installing the sources:
 
 ```bash
-git -C ../caddforge-core switch --detach v0.25.0
+git -C ../caddforge-core switch --detach v0.26.1
 python -m pip install -e ../caddforge-core
 git -C ../caddforge-docking switch --detach v0.8.0
 python -m pip install -e '../caddforge-docking[gui]'
@@ -92,7 +92,7 @@ Install GaMD with its supported OpenMM range after provisioning AmberTools:
 python -m pip install 'caddforge-md[gui,gamd]==0.15.0'
 ```
 
-MD also installs compatible descriptors and docking packages. GUI 0.8.0 provides
+MD also installs compatible descriptors and docking packages. GUI 0.11.0 provides
 GaMD setup, monitoring, checkpoint recovery and independent analysis. See the
 [GaMD guide](../plugins/md.md#gamd) for scientific inputs and qualification limits.
 
@@ -123,11 +123,11 @@ Java runtime; see [troubleshooting](../how-to/troubleshooting.md#pyocl-or-java-f
 
 ## Documentation package
 
-Bundle `0.26.0` includes docs `0.5.0` automatically. Core-only and selective plugin installations can
+Bundle `0.29.0` includes docs `0.8.0` automatically. Core-only and selective plugin installations can
 install it separately:
 
 ```bash
-python -m pip install caddforge-docs==0.5.0
+python -m pip install caddforge-docs==0.8.0
 caddforge docs
 ```
 
@@ -145,10 +145,10 @@ The complete bundle includes GUI extras. For selective installations,
 install the plugin's GUI extra:
 
 ```bash
-python -m pip install "caddforge-descriptors[gui]==0.13.0"
+python -m pip install "caddforge-descriptors[gui]==0.14.0"
 python -m pip install "caddforge-docking[gui]==0.8.0"
 python -m pip install "caddforge-md[gui]==0.15.0"
-python -m pip install "caddforge-fep[gui]==0.8.0"
+python -m pip install "caddforge-fep[gui]==0.11.0"
 ```
 
 ## Migrating an existing installation

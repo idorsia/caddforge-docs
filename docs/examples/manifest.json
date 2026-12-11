@@ -42,6 +42,12 @@
     "path": "tools/descriptors-cluster-molecules.yaml"
   },
   {
+    "section": "descriptors",
+    "tool": "dimorphite",
+    "config": "cadd_descriptors.dimorphite.workflow.DimorphiteConfig",
+    "path": "tools/descriptors-dimorphite.yaml"
+  },
+  {
     "section": "md",
     "tool": "fix-structure",
     "config": "cadd_md.fix_structure.workflow.FixStructureConfig",
@@ -109,6 +115,12 @@
   },
   {
     "section": "fep",
+    "tool": "rbfe",
+    "config": "cadd_fep.openfe_rbfe.settings.RbfeConfig",
+    "path": "tools/fep-rbfe.yaml"
+  },
+  {
+    "section": "fep",
     "tool": "openfe-abfe",
     "config": "cadd_fep.openfe_abfe.workflow.OpenfeAbfeConfig",
     "path": "tools/fep-openfe-abfe.yaml"
@@ -148,6 +160,12 @@
     "tool": "model-factory",
     "config": "cadd_ml.model_factory.workflow.ModelFactoryConfig",
     "path": "tools/ml-model-factory.yaml"
+  },
+  {
+    "section": "ml",
+    "tool": "annalog",
+    "config": "cadd_ml.analogs.config.AnnalogConfig",
+    "path": "tools/ml-annalog.yaml"
   },
   {
     "section": "ml",

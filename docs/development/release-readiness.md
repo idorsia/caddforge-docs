@@ -1,6 +1,6 @@
 # Public Release Checklist
 
-The [version matrix](../plugins/version-matrix.md) describes candidate bundle 0.26.0 and
+The [version matrix](../plugins/version-matrix.md) describes candidate bundle 0.29.0 and
 its exact component versions. Use this checklist when preparing a release.
 
 ## Freeze the complete source set
@@ -15,23 +15,21 @@ requires no edits to source files. Preserve all historical tags.
 
 | Order | Repository | Candidate version |
 | --- | --- | --- |
-| 1 | `caddforge-core` | `0.25.0` |
-| 2 | `caddforge-gui` | `0.8.0` |
-| 3 | `caddforge-descriptors` | `0.13.0` |
-| 4 | `caddforge-docs` | `0.5.0` |
-| 5 | `caddforge-bundle` | `0.26.0` |
+| 1 | `caddforge-gui` | `0.11.0` |
+| 2 | `caddforge-fep` | `0.11.0` |
+| 3 | `caddforge-docs` | `0.8.0` |
+| 4 | `caddforge-bundle` | `0.29.0` |
 
-These candidates are pending validation, approval, tags and publication.
-Docking 0.8.0, MD 0.15.0, FEP 0.8.0, data science 0.5.0, ML 0.4.0 and QM 0.3.0
-retain their published versions. Derive the order from current metadata and workflow
-validation requirements using the workspace caddforge-release helper.
+These candidates are pending approval and publication. Reuse the already
+published components listed in the matrix.
 
 For each repository:
 
 1. Push only the reviewed branch commit: `git push --no-follow-tags origin main`.
 2. Wait for all required GitHub Actions branch checks to pass on that exact commit.
-3. Create an annotated `v<version>` tag on the reviewed commit, then push only that
-   tag: `git push --no-follow-tags origin tag v<version>`.
+3. Create an annotated `v<version>` tag on the reviewed commit. Use the approved
+   package release notes as its message, then push only that tag with
+   `git push --no-follow-tags origin tag v<version>`.
 4. Wait for tag CI and PyPI publication before proceeding to the next repository.
 
 Avoid `--tags` and `--follow-tags`: existing local tags are independent of this

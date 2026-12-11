@@ -86,6 +86,15 @@ retains its own licence and upstream notices. Refer to its published distributio
 and [OpenChemLib upstream](https://github.com/Actelion/openchemlib) for attribution
 and redistribution terms.
 
+The ANNalog extra installs [ANNalog](https://github.com/DVNecromancer/ANNalog)
+(MIT), [ChEMBL Gen Check](https://github.com/eloyfelix/chembl_gen_check) (MIT),
+and [PyTorch](https://pytorch.org/) from their respective distributions.
+Descriptors and ANNalog use [Dimorphite-DL](https://github.com/durrantlab/dimorphite_dl)
+(Apache-2.0). Hybrid RBFE uses OpenFE 1.13.0 from a separately provisioned runtime. No
+checkpoint, screening database, or copy of these libraries is
+shipped inside a CADDForge wheel. Their distributions carry the applicable
+licences and data notices.
+
 The `third-party/` workspace maintains two independent distributions published
 on PyPI. They are not vendored into CADDForge runtime wheels. Their upstream
 Python code and parameter data are unchanged; Uni-Dock Tools

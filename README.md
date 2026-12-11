@@ -2,17 +2,17 @@
 
 Central documentation site for the CADDForge toolbox.
 
-Documentation **0.5.0** describes bundle **0.26.0** and its compatible core,
+Documentation **0.8.0** describes bundle **0.29.0** and its compatible core,
 GUI and scientific plugins. See the [version matrix](docs/plugins/version-matrix.md)
 and [release notes](docs/development/release-notes.md).
 
 ## View installed documentation
 
-Bundle 0.26.0 installs `caddforge-docs==0.5.0` automatically. For a selective
+Bundle 0.29.0 installs `caddforge-docs==0.8.0` automatically. For a selective
 installation, add the documentation package in the same environment:
 
 ```bash
-python -m pip install caddforge-docs==0.5.0
+python -m pip install caddforge-docs==0.8.0
 caddforge docs
 ```
 

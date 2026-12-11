@@ -1,6 +1,6 @@
 # CADDForge Version Matrix
 
-Candidate bundle **0.26.0** selects the component versions below. The bundle is a metadata-only
+Candidate bundle **0.29.0** selects the component versions below. The bundle is a metadata-only
 installer; `caddforge-core` owns the Python package and CLI. Component versions evolve
 independently. The `0.x` series permits API changes; `1.0.0` is reserved for a stable
 public API commitment.
@@ -9,37 +9,37 @@ public API commitment.
 
 | Distribution | Release version | Source tag | Bundle extras |
 | --- | --- | --- | --- |
-| `caddforge-core` | **`0.25.0`** | `v0.25.0` | None |
-| `caddforge-gui` | **`0.8.0`** | `v0.8.0` | None |
-| `caddforge-descriptors` | **`0.13.0`** | `v0.13.0` | `gui` |
+| `caddforge-core` | **`0.26.1`** | `v0.26.1` | None |
+| `caddforge-gui` | **`0.11.0`** | `v0.11.0` | None |
+| `caddforge-descriptors` | **`0.14.0`** | `v0.14.0` | `gui` |
 | `caddforge-docking` | **`0.8.0`** | `v0.8.0` | `gui` |
 | `caddforge-md` | **`0.15.0`** | `v0.15.0` | `gui,minimize,gamd` |
-| `caddforge-fep` | **`0.8.0`** | `v0.8.0` | `gui` |
-| `caddforge-docs` | **`0.5.0`** | `v0.5.0` | None |
+| `caddforge-fep` | **`0.11.0`** | `v0.11.0` | `gui` |
+| `caddforge-docs` | **`0.8.0`** | `v0.8.0` | None |
 | `caddforge-datascience` | **`0.5.0`** | `v0.5.0` | None |
-| `caddforge-ml` | **`0.4.0`** | `v0.4.0` | `ui` |
+| `caddforge-ml` | **`0.5.0`** | `v0.5.0` | `annalog,ui` |
 | `caddforge-qm` | **`0.3.0`** | `v0.3.0` | None |
-| `caddforge` / `caddforge-bundle` | **`0.26.0`** | `v0.26.0` | Component extras above |
+| `caddforge` / `caddforge-bundle` | **`0.29.0`** | `v0.29.0` | Component extras above |
 
 The exact installation contract is `project.dependencies` in
 [`caddforge-bundle/pyproject.toml`](https://github.com/idorsia/caddforge-bundle/blob/main/pyproject.toml).
-Install the complete set with `python -m pip install caddforge==0.26.0`.
+Install the complete set with `python -m pip install caddforge==0.29.0`.
 The bundle enables descriptors, docking, FEP and MD GUI integrations, MD minimization
-and GaMD, ML UI support, and the offline documentation viewer. It excludes authoring
+and GaMD, ANNalog and ML UI support, and the offline documentation viewer. It excludes authoring
 and test extras and the separately installed private plugin.
 
 ## Compatibility
 
-GUI 0.8.0 and descriptors 0.13.0 require **core >=0.25.0**.
-Descriptors' GUI extra requires **GUI >=0.8.0**. Unchanged docking 0.8.0,
-MD 0.15.0 and FEP 0.8.0 retain their declared core >=0.24.0 and GUI >=0.7.0
-minimums. MD retains descriptors >=0.12.0 and docking >=0.8.0.
-Docs retains core >=0.21.0 for CLI extension registration. Bundle 0.26.0
-selects core 0.25.0 and the exact component versions above.
+GUI 0.11.0 and FEP 0.11.0 require **core >=0.26.1**. FEP's GUI extra
+requires **GUI >=0.11.0**. Descriptors and ML require **core >=0.25.0**.
+Descriptors' GUI extra requires **GUI >=0.8.0**. Docking 0.8.0 and MD 0.15.0
+retain their declared core >=0.24.0 and GUI >=0.7.0 minimums. MD retains
+descriptors >=0.12.0 and docking >=0.8.0. Docs retains core >=0.21.0
+for CLI extension registration.
 
-The five new versions and their source tags in this table are **prepared candidates**;
-they are not yet tagged or published. Existing component tags remain published.
-Publication requires approval of the validated release plan and successful CI.
+GUI 0.11.0, FEP 0.11.0, docs 0.8.0 and bundle 0.29.0 are release candidates.
+Their planned tags are pending approval and publication. The other component
+versions are already published.
 
 Update controller and allocated worker environments together and rebuild Slurm
 environment packs. Existing processes keep their original code and reporting.
@@ -48,18 +48,15 @@ runtime prerequisites; package installation does not establish scientific validi
 
 ## Changes in this component set
 
-- Core 0.25.0 adds declared distribution, Slurm array submission and collection,
-  execution-family reconciliation, reviewed recovery and cluster pipeline coordinators.
-- GUI 0.8.0 exposes distribution and coordinator compute settings with durable
-  submission preparation and acknowledgement.
-- Descriptors 0.13.0 partitions PhESa candidates while preserving exact candidate,
-  reference and source-record identities and verified reusable inputs.
-- Docs 0.5.0 covers this set and updates the generated public API reference.
-- Docking, MD, FEP, data science, ML and QM retain their published versions.
+- GUI 0.11.0 adds schema-based checkboxes, contextual help and collapsible advanced fields.
+- FEP 0.11.0 adds optional reference-analogue prioritization to affinity-guided
+  Hybrid RBFE and shows the mapping evidence behind each comparison.
+- Docs 0.8.0 explains reference comparisons and the updated setup controls.
+- Bundle 0.29.0 pins these candidates and reuses the other published components.
 
 ## Release order and validation
 
-Release core → GUI → descriptors → docs → bundle. Unchanged components are reused from PyPI.
+Release GUI, FEP, docs, and the bundle in that order.
 For each repository, push `main` first and wait for branch CI. Create an annotated
 version tag on that reviewed commit only after CI passes, then push that individual
 tag. Wait for its publication before testing the next package, whose dependencies
