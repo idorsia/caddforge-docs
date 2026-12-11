@@ -647,6 +647,7 @@ caddforge logs <job-id> --follow
 backend: slurm                        # default for scientific workers
 slurm_partition: cpu
 slurm_env_pack_path: /path/to/envs/cadd-fold-worker.tar.gz
+preset: standard                      # phase defaults; see Presets
 protein_chains:
   - {chain_ids: [A], sequence: MKTAYIAKQRQISFVKSHFSRQLEERLGLIEVQAPILSRVGDGTQDNLSGAEKAVQ,
      templates: [{path: templates/receptor_xtal.cif}]}   # optional, see predict
@@ -695,6 +696,31 @@ campaign: {min_coverage: 1.0, allow_partial_ensemble: false}
 orchestration: {backend: local, poll_interval_seconds: 30}
 ```
 
+### Presets
+
+`preset` names a bundle of defaults for the optional phases. A phase whose
+`enabled` is unset or `null` takes the preset's value; an explicit `enabled`
+always wins. `show-config` emits `enabled: null` for these phases, so changing
+`preset` in a generated configuration takes effect.
+
+| `preset` | Cluster #1 | GNINA | Cluster #2 | Minimization | Cluster #3 |
+| --- | --- | --- | --- | --- | --- |
+| `standard` (default) | on | on | on | on | on |
+| `fast` | on | off | off | on | off |
+| `prediction_only` | off | off | off | off | off |
+| `custom` | decides nothing: unset phases keep their model default (all on) |
+
+A preset is resolved **before** validation, so the validated configuration and the
+campaign's persisted `config.json` hold concrete values. A resumed campaign
+therefore re-validates a fully resolved configuration and is unaffected by a later
+change to a preset definition.
+
+A preset decides nothing else. It does not select engines (every registered engine
+runs unless opted out, and each needs site-specific paths), and it never supplies
+sampling, environment packs, parameter files, the GNINA executable, protein states
+or compute profiles. `fast` is "no docking", not "one model": with the default
+ensemble it still runs every installed engine.
+
 - **Compute:** top-level `BaseConfig` fields are the worker defaults. Each phase's
   `compute` block overrides them; `sbatch_options` never inherit. On Slurm the
   prediction phase must request a GPU; CPU phases (clustering, `docking.gnina.no_gpu:
@@ -706,7 +732,8 @@ orchestration: {backend: local, poll_interval_seconds: 30}
   the receptor, ligand, components, prepared Amber files, `terminal_oxt` and
   `cpu_threads`), so new tool options appear automatically.
 - **Disabling phases:** clustering, docking and minimization can be disabled
-  independently. The hypotheses then come from the last enabled phase; without
+  independently, with `enabled` or through a [preset](#presets). The hypotheses then
+  come from the last enabled phase; without
   minimization their `minimization_status` is `not_run` and cluster #3 does not run.
 - **Templates:** `protein_chains[].templates` is passed unchanged to every
   prediction job (see [Templates](#templates)). Templates are aligned when the
@@ -1023,4 +1050,5 @@ representative was below 2 Å for 9 of 13, so cluster size is not a reliable
 ranking criterion here. That offline run left out the 16 unminimized hypotheses,
 including all of o-xylene; the integrated step clusters them too.
 
-Not yet implemented: presets.
+Presets (`preset: standard | fast | prediction_only | custom`) bundle the optional
+phase switches; see [Presets](#presets).
