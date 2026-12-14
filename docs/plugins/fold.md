@@ -84,6 +84,15 @@ dry_run: false
 download: {connections: 8, segment_mib: 1024}
 ```
 
+- `keep_archives` keeps downloaded archives in `archive_dir`. It applies to the
+  MMseqs2 recipes, whose installation is a derived product (extracted, converted,
+  optionally indexed) that would otherwise require downloading hundreds of
+  gigabytes again. Model parameters (`file` recipe) are downloaded straight into
+  their installation directory and published by the same atomic rename, so they
+  never occupy `archive_dir` and are written once. A parameter file already
+  present in `archive_dir` — provisioned by hand, or left by an earlier release —
+  is verified and taken over instead of downloaded again.
+
 - `gpu_compatible: true` (default) requires the padded layout used by MMseqs2-GPU,
   read from the database's `.dbtype` flag; prebuilt databases without it fail
   unless set to `false`. FASTA databases are padded when true.
