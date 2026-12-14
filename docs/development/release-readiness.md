@@ -1,7 +1,7 @@
 # Public Release Checklist
 
-The [version matrix](../plugins/version-matrix.md) describes candidate bundle 0.29.0 and
-its exact component versions. Use this checklist when preparing a release.
+The [version matrix](../plugins/version-matrix.md) records the Cofoldia candidates
+and the published bundle's exact component versions.
 
 ## Freeze the complete source set
 
@@ -15,13 +15,13 @@ requires no edits to source files. Preserve all historical tags.
 
 | Order | Repository | Candidate version |
 | --- | --- | --- |
-| 1 | `caddforge-gui` | `0.11.0` |
-| 2 | `caddforge-fep` | `0.11.0` |
-| 3 | `caddforge-docs` | `0.8.0` |
-| 4 | `caddforge-bundle` | `0.29.0` |
+| 1 | `caddforge-core` | `0.27.0` |
+| 2 | `caddforge-md` | `0.16.0` |
+| 3 | `caddforge-fold` | `0.1.0` |
+| 4 | `caddforge-docs` | `0.9.0` |
 
-These candidates are pending approval and publication. Reuse the already
-published components listed in the matrix.
+These candidates are pending approval and publication. Fold also uses the already
+published Docking 0.8.0. Bundle 0.29.0 retains its published pins.
 
 For each repository:
 

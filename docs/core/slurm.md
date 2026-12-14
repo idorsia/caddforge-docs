@@ -84,6 +84,16 @@ The sidecar is written in standard `sha256sum` format. During a long build, `pac
 `conda-pack` percentage bar on one updating terminal line, streams normal messages, reports elapsed
 time and the growing archive size during quiet periods, and displays hashing progress.
 
+The archive is built in a private directory under `TMPDIR` and then published to `--output` with
+a verified, content-only copy, so shared filesystems that reject permission or timestamp changes
+(for example CIFS/SMB) are supported. `TMPDIR` needs free space for one complete archive; point it
+at a local scratch disk when `/tmp` is small.
+
+When a job activates the pack, environment variables inherited from the submitting shell that point
+into the submitting environment prefix (for example `RDBASE` set by RDKit activation) are removed,
+and `CONDA_PREFIX` is set to the unpacked environment, so packed libraries never read data from a
+prefix the worker cannot see.
+
 Existing output is protected by default. Use `--force` for a deliberate fixed-name replacement:
 
 ```bash
@@ -122,6 +132,11 @@ The default per-user cache root is:
 ```text
 $SCRATCH_BASE/caddforge_environments/$USER
 ```
+
+If another user created the shared `caddforge_environments` directory without write access for
+others, jobs fall back to `$SCRATCH_BASE/$USER/caddforge_environments` and, if that is not writable
+either, to a job-private directory (no reuse between jobs). Engine packs that tools unpack on
+workers follow the same order, so both keep sharing one cache.
 
 It contains separate environment, lock, and staging directories. Cache locks are node-local and
 never lock or modify the source archive. Jobs retain a shared usage lock while running, preventing

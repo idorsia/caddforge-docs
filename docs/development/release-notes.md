@@ -1,8 +1,17 @@
 # Documentation Release Notes
 
-## 0.8.0 — bundle 0.29.0 candidate
+## 0.9.0 — Cofoldia release candidate
 
-This candidate pairs GUI and FEP 0.11.0 with docs 0.8.0. It retains the other
+- Document Fold's database provisioning, cached MSA search, three-engine predictions
+  and campaign workflow, including engine-specific confidence and pose provenance.
+- Explain engine pack verification, `engine_env_cache_dir`, and how to recover an
+  incomplete campaign without discarding completed jobs.
+- Document MD's complex clustering, terminal oxygen repair and ligand-parameter
+  reuse. The version matrix lists Fold's Core, Docking and MD requirements.
+
+## 0.8.0 — bundle 0.29.0
+
+This bundle pairs GUI and FEP 0.11.0 with docs 0.8.0. It retains the other
 published component versions.
 
 - Use the optional reference-analogue checkbox to reserve one ligand slot for a

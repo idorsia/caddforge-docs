@@ -829,11 +829,13 @@ input_ports: tuple[InputPort, ...] = ()
 ### `submit_task_graph`
 
 ```python
-def submit_task_graph(parent: Job, tasks: list[Task], finalizer: Task, *, backend_options: BackendOptions | None=None, local_async: bool=False, emit: Callable[[str], None] | None=None, bulk_options: dict[str, Any] | None=None) -> Job
+def submit_task_graph(parent: Job, tasks: list[Task], finalizer: Task, *, backend_options: BackendOptions | None=None, local_async: bool=False, emit: Callable[[str], None] | None=None, bulk_options: dict[str, Any] | None=None, bulk_config: BaseConfig | None=None) -> Job
 ```
 
 ```text
 Validate, lock and submit all nodes with a backend-owned dependency policy.
+
+A bulk worker profile may differ from the finalizer's profile.
 ```
 
 ### `cancel_task_graph`

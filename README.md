@@ -2,14 +2,15 @@
 
 Central documentation site for the CADDForge toolbox.
 
-Documentation **0.8.0** describes bundle **0.29.0** and its compatible core,
-GUI and scientific plugins. See the [version matrix](docs/plugins/version-matrix.md)
+Documentation **0.9.0** covers the Cofoldia release candidates and the published
+bundle **0.29.0**. See the [version matrix](docs/plugins/version-matrix.md)
 and [release notes](docs/development/release-notes.md).
 
 ## View installed documentation
 
 Bundle 0.29.0 installs `caddforge-docs==0.8.0` automatically. For a selective
-installation, add the documentation package in the same environment:
+installation, add the documentation package in the same environment. Use
+`caddforge-docs==0.9.0` after that version is published.
 
 ```bash
 python -m pip install caddforge-docs==0.8.0
