@@ -10,8 +10,8 @@ groups under `caddforge`. Adding a public plugin to the bundle requires an expli
 exact dependency pin and a newly tested bundle release. Only reviewed public components belong in the public bundle.
 
 Raise the core minimum to the first release containing the APIs the plugin uses.
-The current workbench, lifecycle and progress integrations require core
-`0.24.0`; MD `0.15.0` declares that minimum.
+The Host API and the MD 0.16.0 integration require Core
+`0.27.0`.
 See the [version matrix](../plugins/version-matrix.md#component-versions) for
 release availability.
 
