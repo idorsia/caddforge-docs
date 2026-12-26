@@ -1,6 +1,6 @@
 # CADDForge Version Matrix
 
-Candidate bundle **0.29.0** selects the component versions below. The bundle is a metadata-only
+Published bundle **0.29.0** selects the component versions below. The bundle is a metadata-only
 installer; `caddforge-core` owns the Python package and CLI. Component versions evolve
 independently. The `0.x` series permits API changes; `1.0.0` is reserved for a stable
 public API commitment.
@@ -37,9 +37,8 @@ retain their declared core >=0.24.0 and GUI >=0.7.0 minimums. MD retains
 descriptors >=0.12.0 and docking >=0.8.0. Docs retains core >=0.21.0
 for CLI extension registration.
 
-GUI 0.11.0, FEP 0.11.0, docs 0.8.0 and bundle 0.29.0 are release candidates.
-Their planned tags are pending approval and publication. The other component
-versions are already published.
+These component releases are published. The [Host API preview](../core/host.md)
+requires newer source builds and has no published compatibility set yet.
 
 Update controller and allocated worker environments together and rebuild Slurm
 environment packs. Existing processes keep their original code and reporting.
@@ -52,11 +51,11 @@ runtime prerequisites; package installation does not establish scientific validi
 - FEP 0.11.0 adds optional reference-analogue prioritization to affinity-guided
   Hybrid RBFE and shows the mapping evidence behind each comparison.
 - Docs 0.8.0 explains reference comparisons and the updated setup controls.
-- Bundle 0.29.0 pins these candidates and reuses the other published components.
+- Bundle 0.29.0 pins these releases and reuses the other published components.
 
 ## Release order and validation
 
-Release GUI, FEP, docs, and the bundle in that order.
+Derive the order from the dependencies of the proposed release set.
 For each repository, push `main` first and wait for branch CI. Create an annotated
 version tag on that reviewed commit only after CI passes, then push that individual
 tag. Wait for its publication before testing the next package, whose dependencies

@@ -1,8 +1,8 @@
 # Documentation Release Notes
 
-## 0.8.0 — bundle 0.29.0 candidate
+## 0.8.0 — bundle 0.29.0
 
-This candidate pairs GUI and FEP 0.11.0 with docs 0.8.0. It retains the other
+The published bundle pairs GUI and FEP 0.11.0 with docs 0.8.0. It retains the other
 published component versions.
 
 - Use the optional reference-analogue checkbox to reserve one ligand slot for a

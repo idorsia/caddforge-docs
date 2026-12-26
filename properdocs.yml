@@ -84,6 +84,7 @@ nav:
       - Jobs and Results: core/jobs-results.md
       - Slurm Backend: core/slurm.md
       - Plugins: core/plugins.md
+      - Portable tools and Host API: core/host.md
   - Pipelines:
       - pipelines/index.md
       - Specification: pipelines/specification.md
