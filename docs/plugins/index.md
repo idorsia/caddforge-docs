@@ -14,10 +14,10 @@ pages.
 | Plugin | Tools |
 | --- | --- |
 | Docking | `unidock`, `idockya`, `gnina` |
-| Descriptors | `ani-psa`, `phesa`, `ani-conformers`, `cluster-molecules` |
-| MD | [`fix-structure`](md.md#fix-structure), `center-and-align`, `extract-frames`, `cluster-representative`, [`cluster-complexes`](md.md#cluster-complexes), `plain-md`, `trajectory-analysis`, `gamd`, `gamd-analysis`, [`minimize`](md.md#minimize), `openbpmd`, `grand`, `inducia` |
-| FEP | `openfe-abfe`, `openfe-rbfe-septop` |
+| Descriptors | `ani-psa`, `phesa`, `ani-conformers`, `cluster-molecules`, `dimorphite` |
+| MD | [`fix-structure`](md.md#fix-structure), `center-and-align`, `extract-frames`, `cluster-representative`, [`cluster-complexes`](md.md#cluster-complexes), `plain-md`, `trajectory-analysis`, `gamd`, `gamd-analysis`, [`minimize`](md.md#minimize), `openbpmd`, `grand`, `inducia`, `ligand-parameters` |
+| FEP | [`rbfe`](fep.md#rbfe), `openfe-abfe`, [`openfe-abfe-extend`](fep.md#extend-selected-abfe-states), `openfe-rbfe-septop` |
 | QM | `transfer-free-energy` |
-| ML | `simple-gp`, `pca`, `model-zoo`, `model-factory`, `explore-classifier` |
-| [Structure](structure.md) (0.1.0 candidate) | [`databases`](structure.md#databases), [`colabfold-search`](structure.md#colabfold-search), [`predict`](structure.md#predict), [`cofoldia`](structure.md#cofoldia) |
-| Data Science | CSV scatter, distribution diagnostics |
+| ML | `simple-gp`, `pca`, `model-zoo`, `model-factory`, `explore-classifier`, `classifier-threshold`, `annalog` |
+| [Structure](structure.md) (0.1.0, installed separately) | [`databases`](structure.md#databases), [`colabfold-search`](structure.md#colabfold-search), [`predict`](structure.md#predict), [`cofoldia`](structure.md#cofoldia) |
+| Data Science | `csv-scatter`, `distribution-diagnostics` |

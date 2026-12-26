@@ -37,20 +37,20 @@ selection. Use `poses.extract`, scatter the pose collection, collect metrics wit
 Inspect manifests and failures before treating a reduced table as complete.
 See [artifacts](../pipelines/artifacts.md) and [built-ins](../pipelines/built-ins.md).
 
-## Distributed tools (release candidate)
+## Distributed tools
 
 For a declared tool such as PhESa, add `submission: auto` (or `array`/`individual`)
 to `scatter` to use the shared distributed execution contract. Ordinary tool configs
 can instead enable `distribution`, with exactly one of `chunk_size` and `chunks`.
 Do not enable both on one stage. Existing scatter specifications are unchanged.
-See the [PhESa example](../plugins/descriptors.md#distributed-phesa-execution-release-candidate).
+See the [PhESa example](../plugins/descriptors.md#distributed-phesa-execution).
 
 New distribution-only policies can set `legacy_scatter=False` to preserve the
 previous uncontracted pipeline reduction behavior. Distributed scatter leaves
 `strategy: auto`; the tool owns record parsing and scientific work-unit boundaries.
 
 
-### Slurm execution independence (release candidate)
+### Slurm execution independence
 
 Standalone distributed Slurm jobs submit all chunk arrays (or individual jobs)
 and an all-done collector before reporting submission success. The collector uses
