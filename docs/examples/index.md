@@ -19,6 +19,7 @@ These templates accompany the public plugin pages. They need prepared inputs and
 | [`md/center-and-align`](../plugins/md.md#center-and-align) | [YAML](tools/md-center-and-align.yaml) | MDAnalysis; matching topology and trajectory, atom selections |
 | [`md/extract-frames`](../plugins/md.md#extract-frames) | [YAML](tools/md-extract-frames.yaml) | MDAnalysis and applicable trajectory readers; frame/time selections |
 | [`md/cluster-representative`](../plugins/md.md#cluster-representative) | [YAML](tools/md-cluster-representative.yaml) | MDAnalysis and clustering stack; matching topology/trajectory and representative criteria |
+| [`md/cluster-complexes` (unreleased)](../plugins/md.md#cluster-complexes) | [YAML](tools/md-cluster-complexes.yaml) | Gemmi, RDKit, SciPy; pose manifests with SDF poses and PDB/mmCIF receptors; benchmark the thresholds |
 | [`md/gamd`](../plugins/md.md#gamd) | [YAML](tools/md-gamd.yaml) | Core 0.24.0 and MD 0.15.0, AmberTools, OpenMM; resolved protein/ligand chemistry |
 | [`md/plain-md`](../plugins/md.md#plain-md) | [YAML](tools/md-plain-md.yaml) | OpenMM and preparation/parameterization stack; authoritative protein/ligand chemistry |
 | [`md/minimize`](../plugins/md.md#minimize) | [YAML](tools/md-minimize.yaml) | OpenMM, ParmEd and AmberTools for automatic preparation; or validated prepared topology and mapping |

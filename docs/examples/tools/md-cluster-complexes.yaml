@@ -1,0 +1,35 @@
+# Configuration template: supply pose manifests whose files exist.
+backend: local
+pose_manifest_paths:
+  - runs/<predict-job>/results/predict/usable_pose_manifest.csv
+group_by: [microstate_id]
+residue_mapping: numbering          # numbering | sequence_alignment
+min_pocket_residue_identity: 0.9
+pocket:
+  mode: auto                        # auto | residues
+  residues: []                      # e.g. ["A:194", "A:195"] with mode: residues
+  cutoff_angstrom: 6.0
+  min_residues: 3
+superposition:
+  outlier_cutoff_angstrom: 2.0
+  max_iterations: 5
+  min_core_fraction: 0.5
+criteria:                           # null disables a criterion
+  ligand_rmsd_angstrom: 1.5
+  pocket_ca_rmsd_angstrom: 1.0
+  sidechain_rmsd_angstrom: 1.5
+  sidechain_aggregate: pooled       # pooled | max_residue
+  interaction_similarity: 0.8
+contacts:
+  contact_cutoff_angstrom: 4.0
+  polar_cutoff_angstrom: 3.5
+  hydrophobic_cutoff_angstrom: 4.0
+  ionic_cutoff_angstrom: 4.0
+representative:
+  prefer:                           # empty: medoid
+    - {column: qc_class, values: [plausible, repairable]}
+cluster_id_prefix: null             # e.g. c1 / c2 for two clustering stages
+max_symmetry_matches: 10000
+support_columns: [source, engine, seed]
+allow_excluded_poses: false
+write_pairwise_metrics: true
