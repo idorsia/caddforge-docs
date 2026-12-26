@@ -419,7 +419,7 @@ is one or more pose manifests (CSV) with `pose_id`, a coordinate-bearing SDF
 `pose_file` with one-based `source_record_index`, and the matching `receptor_file`
 (PDB or mmCIF). Relative paths resolve against the manifest's directory; absolute
 paths are used as given. Several manifests can be combined, for example
-`fold/predict`'s `usable_pose_manifest.csv` plus a GNINA pose manifest.
+`structure/predict`'s `usable_pose_manifest.csv` plus a GNINA pose manifest.
 
 Unlike `cluster-representative`, which clusters frames of one trajectory on one
 selection, this tool compares complexes that live in different coordinate frames and
@@ -512,7 +512,7 @@ from caddforge.plugins import get_tool
 spec = get_tool("md", "cluster-complexes")
 cfg = spec.config_cls(
     pose_manifest_paths=["results/predict/usable_pose_manifest.csv", "gnina/pose_manifest.csv"],
-    # Every manifest needs the group_by columns: fold manifests carry ligand_id and
+    # Every manifest needs the group_by columns: structure manifests carry ligand_id and
     # microstate_id, docking pose manifests carry ligand_id only.
     group_by=["ligand_id"],
     backend="local",
@@ -585,7 +585,7 @@ Scientific limitations:
   `sidechain_aggregate: max_residue` is sensitive to one residue, including flexible
   rim residues. Both values are always reported. When no side-chain atom pair is
   comparable (for example only Gly or substituted residues), the side-chain criterion
-  contributes nothing to `d`; `sidechain_atoms` in `pairwise_metrics.csv.gz` shows this.
+  is excluded from `d`. Pairs with no comparable enabled metrics remain in separate clusters. `sidechain_atoms` in `pairwise_metrics.csv.gz` shows this.
 - Ligand symmetry uses element, hydrogen count and connectivity; bond orders are not
   compared. Hydrogen counts come from explicit hydrogens or valence, so producers must
   agree on protonation and charges for poses to match.
@@ -912,7 +912,7 @@ opt-in exception is `terminal_oxt: reconstruct`, which places a missing chain-te
 predictors often omit it). The charged-terminal repair also normalizes terminal oxygen aliases and removes recognized
 terminal acid protons. `preparation/inputs/terminal_oxt_repair.json` lists these edits and records the input and output
 checksums. The default `require` treats absent OXT as a missing heavy atom. Reconstruction cannot be combined with
-prepared Amber input or supplied protein-state records. Bare histidines need
+prepared Amber input, supplied protein-state records or explicit ligand or cofactor atom maps. Reconstruct the terminal oxygen before generating the maps. Bare histidines need
 unambiguous hydrogen evidence or an explicit `residue_states` entry. Optional
 `protein_states_path` and `protein_links_path` must be provided together and match
 the input structure checksum. Covalent target ligands are rejected.
@@ -943,7 +943,7 @@ fail preparation; supplied Amber charges are never normalized.
 Preparation retains the original `*.raw.mol2`, the final MOL2, and a
 `*.charge_validation.json` report with raw/final sums, correction, policy limits,
 checksums, and the decision. `charge_validation` in the preparation summary links
-the reports, including rejected corrections. Applied corrections also produce a
+the reports, including rejected corrections. A rejected residual lists the total or per-atom limits exceeded. Applied corrections also produce a
 log warning. A residual within the charge-token rounding bound is distinguished
 from a larger generation residual; the latter is not assumed to be rounding.
 Changing `ligand_net_charge` or disabling quality checks is not a remedy for this
@@ -1039,11 +1039,12 @@ ligand_parameters_path: runs/<job>/results/ligand_parameters/ligand_parameters.j
   have exactly that ordered graph, so the ligand must be written with the same atom
   order (including hydrogens). A different graph, atom order or residue name fails
   preparation with the reason. Changed MOL2 or FRCMOD files fail on their checksum.
+  Keep the entire v2 parameter directory together, including `authoritative.sdf` and
+  `commands/antechamber/ANTECHAMBER_AC.AC`. Regenerate older bundles without this evidence.
   Stereochemistry is not part of the digest; check it on the pose.
 - **Validation:** the pose coordinates replace the MOL2 coordinates, and atom names,
-  types and charges stay byte-identical. The rewritten MOL2 then passes the same
-  graph, coordinate and charge validation and Amber charge check as freshly
-  generated parameters. No antechamber command runs. The preparation summary
+  types and charges stay byte-identical. The worker verifies the original conformer and AC bond evidence, checks the
+  rewritten pose mapping, and validates the Amber charges. No antechamber command runs. The preparation summary
   records the supplied manifest and its digest under `generated_parameters`, and
   `physical_model.charges` states that the charges were supplied.
 - **Scientific note:** AM1-BCC charges depend on the conformer antechamber starts
@@ -1632,6 +1633,13 @@ scientist to know how those parameters were generated.
 
 
 ### GaMD workbench setup, monitoring and analysis
+
+Keep each new replica’s `bonded_topology.json` beside `simulation.json`.
+The topology PDB provides reference coordinates and selection labels.
+Validation and reanalysis use verified Amber connectivity for imaging and
+centroids. The default backbone fit excludes the mapped ligand. Legacy PDBs
+with extended serials cannot establish connectivity without this companion.
+
 
 The workbench exposes **GaMD** (`md/gamd`) and the independent **GaMD analysis**
 (`md/gamd-analysis`) tool. Use core 0.24.0, MD 0.15.0 and GUI 0.7.0 in matching

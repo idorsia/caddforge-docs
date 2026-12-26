@@ -17,10 +17,10 @@ requires no edits to source files. Preserve all historical tags.
 | --- | --- | --- |
 | 1 | `caddforge-core` | `0.27.0` |
 | 2 | `caddforge-md` | `0.16.0` |
-| 3 | `caddforge-fold` | `0.1.0` |
+| 3 | `caddforge-structure` | `0.1.0` |
 | 4 | `caddforge-docs` | `0.9.0` |
 
-These candidates are pending approval and publication. Fold also uses the already
+These candidates are pending approval and publication. Structure also uses the already
 published Docking 0.8.0. Bundle 0.29.0 retains its published pins.
 
 For each repository:

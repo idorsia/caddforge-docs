@@ -2,12 +2,12 @@
 
 ## 0.9.0 — Cofoldia release candidate
 
-- Document Fold's database provisioning, cached MSA search, three-engine predictions
+- Document Structure's database provisioning, cached MSA search, three-engine predictions
   and campaign workflow, including engine-specific confidence and pose provenance.
 - Explain engine pack verification, `engine_env_cache_dir`, and how to recover an
   incomplete campaign without discarding completed jobs.
 - Document MD's complex clustering, terminal oxygen repair and ligand-parameter
-  reuse. The version matrix lists Fold's Core, Docking and MD requirements.
+  reuse. The version matrix lists Structure's Core, Docking and MD requirements.
 
 ## 0.8.0 — bundle 0.29.0
 

@@ -99,7 +99,7 @@ nav:
       - FEP: plugins/fep.md
       - QM: plugins/qm.md
       - ML: plugins/ml.md
-      - Fold: plugins/fold.md
+      - Structure: plugins/structure.md
       - Data Science: plugins/datascience.md
   - GUI:
       - gui/index.md

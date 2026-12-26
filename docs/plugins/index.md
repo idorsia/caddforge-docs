@@ -19,5 +19,5 @@ pages.
 | FEP | `openfe-abfe`, `openfe-rbfe-septop` |
 | QM | `transfer-free-energy` |
 | ML | `simple-gp`, `pca`, `model-zoo`, `model-factory`, `explore-classifier` |
-| [Fold](fold.md) (0.1.0 candidate) | [`databases`](fold.md#databases), [`colabfold-search`](fold.md#colabfold-search), [`predict`](fold.md#predict), [`cofoldia`](fold.md#cofoldia) |
+| [Structure](structure.md) (0.1.0 candidate) | [`databases`](structure.md#databases), [`colabfold-search`](structure.md#colabfold-search), [`predict`](structure.md#predict), [`cofoldia`](structure.md#cofoldia) |
 | Data Science | CSV scatter, distribution diagnostics |

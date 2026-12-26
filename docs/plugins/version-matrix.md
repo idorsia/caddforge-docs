@@ -11,14 +11,14 @@ public API commitment.
 | --- | --- | --- | --- |
 | `caddforge-core` | `0.27.0` | `v0.27.0` | Verified environment packs and task-graph support |
 | `caddforge-md` | `0.16.0` | `v0.16.0` | Complex clustering and reusable ligand parameters |
-| `caddforge-fold` | `0.1.0` | `v0.1.0` | First standalone Fold distribution |
+| `caddforge-structure` | `0.1.0` | `v0.1.0` | First standalone Structure distribution |
 | `caddforge-docs` | `0.9.0` | `v0.9.0` | Documentation for this release set |
 
-These versions are pending publication. Fold requires Core >=0.27.0,
+These versions are pending publication. Structure requires Core >=0.27.0,
 MD >=0.16.0 and the already published Docking >=0.8.0. Release Core and MD
-before Fold, then Docs. The published bundle's component pins are listed below.
-Install Fold separately in a fresh environment after its first release. See the
-[Fold guide](fold.md) for engine and worker requirements.
+before Structure, then Docs. The published bundle's component pins are listed below.
+Install Structure separately in a fresh environment after its first release. See the
+[Structure guide](structure.md) for engine and worker requirements.
 
 ## Component versions
 
@@ -133,21 +133,21 @@ needed between a successful branch build and tagging that commit.
 
 ## Unreleased Cofoldia development
 
-The standalone `caddforge-fold` package (import `cadd_fold`) adds the
-`fold/databases` provisioning tool, the `fold/colabfold-search` MSA tool, the
-`fold/cofoldia` campaign workflow (prediction, clustering, GNINA docking,
+The standalone `caddforge-structure` package (import `cadd_structure`) adds the
+`structure/databases` provisioning tool, the `structure/colabfold-search` MSA tool, the
+`structure/cofoldia` campaign workflow (prediction, clustering, GNINA docking,
 clustering, `md/minimize` minimization and a third clustering of the minimized
 hypotheses as registered
 child jobs) and the
-`fold/predict` cofolding tool with three engine adapters: OpenFold3 0.5.1 /
+`structure/predict` cofolding tool with three engine adapters: OpenFold3 0.5.1 /
 OpenBind-0, Boltz-2 (boltz-community 2.15.2) and RoseTTAFold3 (rc-foundry 1.0.0).
 Cofoldia runs all three by default (`engines.<engine>.enabled: false` opts out),
 with `prediction.gpus_per_engine` parallel GPU jobs per engine (default 1).
 User-supplied structural templates (`protein_chains[].templates`, PDB/mmCIF; never
-downloaded) are passed to all three engines, and `fold/colabfold-search` reads
+downloaded) are passed to all three engines, and `structure/colabfold-search` reads
 queries from FASTA files (`fasta_paths`). Both are covered by the fake-engine tests
 and have been checked against the engines' own input parsers. **No GPU prediction
-with templates has been run yet.** The public source is in `idorsia/caddforge-fold`.
+with templates has been run yet.** The public source is in `idorsia/caddforge-structure`.
 The planned first version is 0.1.0. Its dependencies are `caddforge-core>=0.27.0`,
 `caddforge-docking>=0.8.0`, `caddforge-md>=0.16.0` (for `md/cluster-complexes`,
 terminal oxygen repair and ligand-parameter reuse in `md/minimize`),
@@ -168,7 +168,7 @@ the T4L pilot: `cadd-fold-boltz-community-2.15.2_2026-12-07.tar.gz`
 `boltz2_weights` (`hf-6fdef46d`, published LFS digests verified) and `rf3_weights`
 (`rf3-foundry-01-24-latest`, SHA-256
 `364ef592fd8042a9cf4176d045015190f8322f961ccca38d891b20ca578d3bb0` recorded on
-download) catalogue entries were installed and activated with `fold/databases` on
+download) catalogue entries were installed and activated with `structure/databases` on
 2026-12-07. The T4L L99A pilot completed all 420 GPU predictions across the
 three engines on 2026-12-07. It reached 100% execution coverage across 14
 microstates. The `colabfold` search environment (ColabFold 1.6.3, MIT, with
@@ -176,9 +176,9 @@ MMseqs2 release `20-ae60e`, MIT) is also installed as an environment pack.
 
 ### Three-engine T4L pilot (2026-12-07)
 
-Full `fold/cofoldia` pipeline with all three engines, GNINA and `md/minimize`
+Full `structure/cofoldia` pipeline with all three engines, GNINA and `md/minimize`
 on T4 lysozyme L99A with the 14 crystal ligands of the sampling benchmark
-(181L–188L, 4W53–4W59). Sources: `caddforge-fold` `feature/cofoldia` equivalent
+(181L–188L, 4W53–4W59). Sources: `caddforge-structure` `feature/cofoldia` equivalent
 to `7a2daa6` (engine adapters on top of the minimization commit `59389a4`; the
 packed sources differ from that commit only by import formatting in two files);
 it predates `0bbbe9a` (execution hardening and preference for cofolded
@@ -217,7 +217,7 @@ prediction 26.4 min, cluster #1 3.4 min, docking 9.2 min, cluster #2 1.3 min,
 minimization 14.9 min and finalization 1.1 min. Prediction time was set by one
 RF3 job on chall-slurm02, which took 25.6 min including an 8.7 min first-use pack
 unpack. The other eight prediction jobs finished within 21.3 min. Per-engine rates
-are listed in the [Fold guide](fold.md#scaling-the-prediction).
+are listed in the [Structure guide](structure.md#scaling-the-prediction).
 
 Open findings:
 
@@ -240,9 +240,9 @@ copy, so CIFS/SMB destinations that reject `chmod`/`utime` are supported. When a
 Slurm job activates an environment pack, inherited variables that point into the
 submitting environment prefix (for example `RDBASE`) are now dropped and
 `CONDA_PREFIX` names the unpacked environment.
-The published Core 0.26.1 lacks these APIs. Fold requires Core 0.27.0 or later.
+The published Core 0.26.1 lacks these APIs. Structure requires Core 0.27.0 or later.
 Core 0.27.0 and MD 0.16.0 are candidate versions. Until both distributions are
-published, validate Fold with the matching candidate wheels.
+published, validate Structure with the matching candidate wheels.
 
 Branch `feature/cofoldia` of `caddforge-md` adds `md/cluster-complexes`, generic joint
 receptor–ligand clustering of pose manifests from any producer (Cofoldia
@@ -254,4 +254,4 @@ release remains 0.15.0. Candidate 0.16.0 is unpublished and the bundle pins abov
 dependencies, and works with the declared core floor (`>=0.24.0`). See the
 [MD guide](md.md#cluster-complexes) for criteria, outputs and limitations.
 
-See the [Fold guide](fold.md) for configuration, QC classes and outputs.
+See the [Structure guide](structure.md) for configuration, QC classes and outputs.

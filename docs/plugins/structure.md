@@ -1,16 +1,21 @@
-# Fold Plugin
+# Structure Plugin
 
-`caddforge-fold` (import `cadd_fold`) is preparing its first release, **0.1.0**.
+`caddforge-structure` (import `cadd_structure`) is preparing its first release, **0.1.0**.
 After publication, install it in a fresh environment with
-`python -m pip install caddforge-fold==0.1.0`. This installs the CADDForge Python
+`python -m pip install caddforge-structure==0.1.0`. This installs the CADDForge Python
 dependencies. Engine packs, model weights and reference databases are provisioned
 separately as described below.
 
-Protein–ligand cofolding (Cofoldia). The pilot provides `fold/databases` (database
-and parameter provisioning), `fold/colabfold-search` (cached local MSAs),
-`fold/predict` with three engines (OpenFold3 0.5.1 with OpenBind-0 parameters,
+The renamed package uses the `structure` CLI section. Rebuild worker packs
+and update imports and commands before using it. The pilot reported below
+predates this integration. A separate held-out three-engine evaluation has
+not been run for this revision.
+
+Protein–ligand cofolding (Cofoldia). The pilot provides `structure/databases` (database
+and parameter provisioning), `structure/colabfold-search` (cached local MSAs),
+`structure/predict` with three engines (OpenFold3 0.5.1 with OpenBind-0 parameters,
 Boltz-2 from boltz-community 2.15.2 and RoseTTAFold3 from rc-foundry 1.0.0) and the
-campaign workflow `fold/cofoldia` (MSA → prediction with every engine → clustering
+campaign workflow `structure/cofoldia` (MSA → prediction with every engine → clustering
 → GNINA → clustering → `md/minimize` of the final hypotheses → clustering); see the
 [version matrix](version-matrix.md#unreleased-cofoldia-development) for status.
 
@@ -19,13 +24,13 @@ and are not binding affinities; they are never averaged across engines.
 
 ## Engine environment cache
 
-All four Fold tools accept the optional `engine_env_cache_dir` setting. It
-specifies where Fold unpacks engine or ColabFold environment packs on the
-execution host. If unset, Fold uses the default compute-node scratch cache on
+All four Structure tools accept the optional `engine_env_cache_dir` setting. It
+specifies where Structure unpacks engine or ColabFold environment packs on the
+execution host. If unset, Structure uses the default compute-node scratch cache on
 Slurm or the user's cache for local runs.
 
 `slurm_env_cache_dir` separately controls where Slurm unpacks the CADDForge
-worker environment. Existing Fold configurations may use
+worker environment. Existing Structure configurations may use
 `environment_cache_dir` as an input alias. Use one spelling per configuration.
 `show-config` and saved configs use `engine_env_cache_dir`.
 
@@ -60,17 +65,17 @@ own terms.
 ### Configuration
 
 ```bash
-caddforge show-config fold databases > databases.yaml
-caddforge run fold databases --config databases.yaml
+caddforge show-config structure databases > databases.yaml
+caddforge run structure databases --config databases.yaml
 ```
 
 ```yaml
 archive_dir: /path/to/colabfold/archives          # archives, kept permanently
 databases_dir: /path/to/colabfold/databases       # installed versions + active.json
 work_dirs:                                        # MMseqs2 temporary files, tried in order
-  - /path/to/local_scratch/cadd_fold_work
-  - /path/to/shared_tmp/cadd_fold_work
-colabfold_env_pack_path: /path/to/envs/cadd-fold-colabfold-1.6.3.tar.gz
+  - /path/to/local_scratch/cadd_structure_work
+  - /path/to/shared_tmp/cadd_structure_work
+colabfold_env_pack_path: /path/to/envs/cadd-structure-colabfold-1.6.3.tar.gz
 databases:
   - {name: uniref30, version: "2601"}
   - {name: colabfold_envdb, version: "2023"}
@@ -111,7 +116,7 @@ download: {connections: 8, segment_mib: 1024}
   Quadro P5000) and Volta are not supported.
 
 ```python
-from cadd_fold.databases import DatabasesConfig, DatabasesWorkflow
+from cadd_structure.databases import DatabasesConfig, DatabasesWorkflow
 
 workflow = DatabasesWorkflow(DatabasesConfig.from_yaml("databases.yaml"))
 job = workflow.prepare_job()
@@ -165,8 +170,8 @@ MSAs. Ligand information is never part of a query.
 ### Configuration
 
 ```bash
-caddforge show-config fold colabfold-search > search.yaml
-caddforge run fold colabfold-search --config search.yaml
+caddforge show-config structure colabfold-search > search.yaml
+caddforge run structure colabfold-search --config search.yaml
 ```
 
 ```yaml
@@ -191,7 +196,7 @@ search:
   sensitivity: 8.0              # CPU search only
   gpu: false                    # MMseqs2-GPU; Turing or newer, padded databases
   db_load_mode: 0
-colabfold_env_pack_path: /path/to/envs/cadd-fold-colabfold-1.6.3.tar.gz
+colabfold_env_pack_path: /path/to/envs/cadd-structure-colabfold-1.6.3.tar.gz
 msa_cache_dir: /path/to/colabfold/msa_cache
 ```
 
@@ -226,7 +231,7 @@ msa_cache_dir: /path/to/colabfold/msa_cache
     - The files are read and digested at submission. Execution re-reads them and
       fails if a file or the resulting query list changed.
 
-    Chain ids do not need to match `fold/predict`. Predict matches cached MSAs by
+    Chain ids do not need to match `structure/predict`. Predict matches cached MSAs by
     sequence and, for paired MSAs, by the exact set of entity sequences.
 - Databases are resolved from `active.json` (or a pinned `version`) at submission;
   workers search exactly the reviewed installations and require the same
@@ -248,7 +253,7 @@ msa_cache_dir: /path/to/colabfold/msa_cache
   (2026-12-03). The GPU only accelerates the prefilter.
 
 ```python
-from cadd_fold.colabfold import ColabFoldSearchConfig, ColabFoldSearchWorkflow
+from cadd_structure.colabfold import ColabFoldSearchConfig, ColabFoldSearchWorkflow
 
 workflow = ColabFoldSearchWorkflow(ColabFoldSearchConfig.from_yaml("search.yaml"))
 job = workflow.prepare_job()
@@ -280,7 +285,7 @@ Under `results/colabfold_search/`:
 - `msa_manifest.json` (port `msa_manifest`): per query and chain the sequence and
   its SHA-256, `unpaired_msa`, `paired_msa` (heteromers), their digests, cache keys
   and paired slot, plus the database identities, producer versions and settings.
-  Bind it to `fold/predict`'s `msa_manifest` input.
+  Bind it to `structure/predict`'s `msa_manifest` input.
 - `msas/<query>/<chain ids>.unpaired.a3m` and `.paired.a3m` (port `msas_dir`).
 - `logs/colabfold_*.log`: driver and MMseqs2 output (`caddforge logs --follow`).
   MMseqs2 reports no measurable progress, so the stage has no ETA.
@@ -307,7 +312,7 @@ per model load: OpenFold3 loads once for all seeds, Boltz-2 and RF3 once per see
 | Native ranking metric | `openfold3_sample_ranking_score` | `boltz_confidence_score` | `rf3_ranking_score` |
 | User templates | CIF-direct templates (`template_cif_paths`), every template of a chain | `templates:` entries, every template; optional `force` | One template per chain as known coordinates (`template_selection`) |
 
-All three engines reuse the same `fold/colabfold-search` alignments, so one search
+All three engines reuse the same `structure/colabfold-search` alignments, so one search
 serves the whole ensemble; no engine contacts an MSA server. Boltz-2 and RF3 receive
 the exact rows ColabFold paired: Boltz through its CSV `key` column, RF3 through a
 `TaxID` per paired row that is identical across the entities (RF3 pairs by header
@@ -327,7 +332,7 @@ Engine-specific behaviour:
   affinity is predicted; it is size-checked instead of staged.
   `use_potentials: true` is the default: upstream reports that Boltz enforces ligand
   stereocentres only with potentials, and without them most samples of chiral
-  ligands have wrong stereochemistry (fatal in fold QC). Potentials make sampling
+  ligands have wrong stereochemistry (fatal in structure QC). Potentials make sampling
   about 2.4–3× slower.
 - **RF3** early stopping is off by default (`early_stopping_plddt_threshold: null`).
   When set, RF3 writes no structure for examples below the threshold, and they
@@ -342,7 +347,7 @@ Engine-specific behaviour:
 - Adding an engine: one adapter module (a settings model with an `engine` literal
   and an engine class), a registry entry in `engines/registry.py`, a pinned
   environment spec under `envs/` and a fake engine for the tests. Every registered
-  adapter must pass the shared checks in `cadd_fold.engines.conformance`, which
+  adapter must pass the shared checks in `cadd_structure.engines.conformance`, which
   `tests/test_engine_conformance.py` runs for each engine:
   - settings contract;
   - alignments and templates read only as staged copies;
@@ -368,7 +373,7 @@ Engine-specific behaviour:
   `msa.on_missing: single_sequence` explicitly; accuracy is usually much lower.
 - A GPU allocation for prediction, set through `sbatch_options`. The Boltz pack is a
   CUDA 13 build, which needs sm_75 or newer GPUs.
-- For Slurm: a worker environment pack containing `caddforge-fold`
+- For Slurm: a worker environment pack containing `caddforge-structure`
   (`slurm_env_pack_path`), inputs readable from the compute nodes and a
   `run_directory` on shared storage. Engine packs and parameters are staged into
   the node-local cache on first use and reused afterwards.
@@ -376,8 +381,8 @@ Engine-specific behaviour:
 ### Configuration
 
 ```bash
-caddforge show-config fold predict > predict.yaml
-caddforge run fold predict --config predict.yaml --backend slurm
+caddforge show-config structure predict > predict.yaml
+caddforge run structure predict --config predict.yaml --backend slurm
 ```
 
 ```yaml
@@ -392,13 +397,13 @@ ligands_path: ligands.sdf
 pocket_residues: ["A:12", "A:15"]
 engines:                     # list one entry to run a single engine
   - engine: openfold3
-    env_pack_path: /path/to/cadd-fold-openfold3-0.5.1.tar.gz
+    env_pack_path: /path/to/cadd-structure-openfold3-0.5.1.tar.gz
     checkpoint_path: /path/to/of3-ob-2025-06-30-174k.pt
     seeds: [42, 43]
     diffusion_samples: 5
     use_pocket_constraint: true
   - engine: boltz
-    env_pack_path: /path/to/cadd-fold-boltz-community-2.15.2.tar.gz
+    env_pack_path: /path/to/cadd-structure-boltz-community-2.15.2.tar.gz
     checkpoint_path: /path/to/boltz2/boltz2_conf.ckpt
     mols_archive_path: /path/to/boltz2/mols.tar
     affinity_checkpoint_path: /path/to/boltz2/boltz2_aff.ckpt
@@ -406,7 +411,7 @@ engines:                     # list one entry to run a single engine
     diffusion_samples: 5
     use_potentials: true
   - engine: rf3
-    env_pack_path: /path/to/cadd-fold-rf3-foundry-1.0.0.tar.gz
+    env_pack_path: /path/to/cadd-structure-rf3-foundry-1.0.0.tar.gz
     checkpoint_path: /path/to/rf3/rf3_foundry_01_24_latest_remapped.ckpt
     seeds: [42, 43]
     diffusion_samples: 5
@@ -437,7 +442,7 @@ sbatch_options: ["--gres=gpu:1"]
   this is a best-effort measure, not enforced network isolation.
 
 ```python
-from cadd_fold.predict import PredictConfig, PredictWorkflow
+from cadd_structure.predict import PredictConfig, PredictWorkflow
 
 workflow = PredictWorkflow(PredictConfig.from_yaml("predict.yaml"))
 job = workflow.prepare_job()
@@ -532,7 +537,8 @@ state, so those are recorded as restored from the template.
 | --- | --- |
 | `fatal` | Scientific rejection: heavy-atom inventory, connectivity, stereochemistry or receptor-sequence mismatch. Kept for audit only. |
 | `repairable` | Identity intact; PoseBusters `dock` geometry checks fail. |
-| `plausible` | All executed checks pass (`posebusters_not_run` is flagged when PoseBusters is disabled). |
+| `plausible` | Identity and geometry checks pass. |
+| `identity_only` | Identity checks pass with PoseBusters disabled. These poses remain usable and are counted separately. |
 | `not_assessed` | Execution error (copy, unreadable engine output, export or QC invocation); the reason is in `execution_error`, and the member counts as missing. |
 
 Mapping and QC run on the prediction node, right after inference, in parallel
@@ -612,7 +618,7 @@ Under `results/predict/`:
 A cofolding campaign for one receptor and a prepared ligand library:
 
 ```text
-MSA (cache first) → fold/predict (every engine) → md/cluster-complexes #1 → docking/gnina → md/cluster-complexes #2 → md/minimize → md/cluster-complexes #3 → hypotheses
+MSA (cache first) → structure/predict (every engine) → md/cluster-complexes #1 → docking/gnina → md/cluster-complexes #2 → md/minimize → md/cluster-complexes #3 → hypotheses
 ```
 
 The coordinator always runs locally and in the background as a registered job
@@ -624,8 +630,8 @@ that runs on a worker. Clustering and docking run per chunk of
 
 | Phase | Tool | Jobs |
 | --- | --- | --- |
-| MSA | `fold/colabfold-search` | Only for chains without explicit MSAs. A full cache hit runs locally and submits no search job. One search serves every engine |
-| Prediction | `fold/predict` | One phase per enabled engine (`phases/predict-<engine>`) with `prediction.gpus_per_engine` GPU jobs each (see [Scaling the prediction](#scaling-the-prediction)) |
+| MSA | `structure/colabfold-search` | Only for chains without explicit MSAs. A full cache hit runs locally and submits no search job. One search serves every engine |
+| Prediction | `structure/predict` | One phase per enabled engine (`phases/predict-<engine>`) with `prediction.gpus_per_engine` GPU jobs each (see [Scaling the prediction](#scaling-the-prediction)) |
 | Cluster #1 | `md/cluster-complexes` | One per chunk on the usable cofolded poses of all engines; `cluster_id_prefix: c1` |
 | Docking | `docking/gnina` | One per cluster-#1 representative: receptor of the prediction, authoritative microstate as ligand, autobox around the cofolded pose; CPU by default |
 | Cluster #2 | `md/cluster-complexes` | One per chunk on all usable cofolded poses plus the docked poses; `cluster_id_prefix: c2` |
@@ -642,7 +648,7 @@ remaining representative preferences apply within the selected source. Cluster
 membership and support still record both sources. Identity failures are fatal QC
 results. A GNINA crash is an execution error of that representative.
 
-The 2026-12-07 T4L L99A pilot completed 140 predictions per engine across 14
+The author reported that the 2026-12-07 T4L L99A pilot completed 140 predictions per engine across 14
 microstates and reached 100% execution coverage. It published 222 hypotheses,
 including 206 with minimized structures. The other 16 retained their original
 poses after minimization failed. The pilot ran before the cluster #2 cofolded
@@ -651,15 +657,15 @@ representative preference described above was applied.
 ### Configuration
 
 ```bash
-caddforge show-config fold cofoldia > cofoldia.yaml
-caddforge run fold cofoldia --config cofoldia.yaml      # returns; the coordinator runs in the background
+caddforge show-config structure cofoldia > cofoldia.yaml
+caddforge run structure cofoldia --config cofoldia.yaml      # returns; the coordinator runs in the background
 caddforge logs <job-id> --follow
 ```
 
 ```yaml
 backend: slurm                        # default for scientific workers
 slurm_partition: cpu
-slurm_env_pack_path: /path/to/envs/cadd-fold-worker.tar.gz
+slurm_env_pack_path: /path/to/envs/cadd-structure-worker.tar.gz
 preset: standard                      # phase defaults; see Presets
 protein_chains:
   - {chain_ids: [A], sequence: MKTAYIAKQRQISFVKSHFSRQLEERLGLIEVQAPILSRVGDGTQDNLSGAEKAVQ,
@@ -667,18 +673,18 @@ protein_chains:
 ligands_path: ligands.sdf
 pocket_residues: ["A:12", "A:15"]
 engines:                              # all registered engines run by default
-  openfold3: {env_pack_path: /path/to/envs/cadd-fold-openfold3-0.5.1.tar.gz,
+  openfold3: {env_pack_path: /path/to/envs/cadd-structure-openfold3-0.5.1.tar.gz,
               checkpoint_path: /path/to/weights/of3-ob-2025-06-30-174k.pt}
-  boltz: {env_pack_path: /path/to/envs/cadd-fold-boltz-community-2.15.2.tar.gz,
+  boltz: {env_pack_path: /path/to/envs/cadd-structure-boltz-community-2.15.2.tar.gz,
           checkpoint_path: /path/to/weights/boltz2/boltz2_conf.ckpt,
           mols_archive_path: /path/to/weights/boltz2/mols.tar,
           affinity_checkpoint_path: /path/to/weights/boltz2/boltz2_aff.ckpt}
-  rf3: {env_pack_path: /path/to/envs/cadd-fold-rf3-foundry-1.0.0.tar.gz,
+  rf3: {env_pack_path: /path/to/envs/cadd-structure-rf3-foundry-1.0.0.tar.gz,
         checkpoint_path: /path/to/weights/rf3/rf3_foundry_01_24_latest_remapped.ckpt}
 msa:
   on_missing: search                  # search | single_sequence | fail
   databases_dir: /path/to/colabfold/databases
-  colabfold_env_pack_path: /path/to/envs/cadd-fold-colabfold-1.6.3.tar.gz
+  colabfold_env_pack_path: /path/to/envs/cadd-structure-colabfold-1.6.3.tar.gz
   msa_cache_dir: /path/to/colabfold/msa_cache
   compute: {slurm_cpus_per_task: 32, sbatch_options: []}
 prediction:
@@ -687,7 +693,7 @@ prediction:
   compute: {slurm_partition: gpu, slurm_cpus_per_task: 8, sbatch_options: ["--gres=gpu:1"]}
 clustering_pre_docking:
   enabled: true
-  settings: {representative: {prefer: [{column: qc_class, values: [plausible, repairable]}]}}
+  settings: {representative: {prefer: [{column: qc_class, values: [plausible, repairable, identity_only]}]}}
   compute: {slurm_cpus_per_task: 4, sbatch_options: []}
 docking:
   enabled: true
@@ -888,7 +894,7 @@ campaign resubmits that job only.
 
 ```python
 from caddforge.core.execution import submit_workflow
-from cadd_fold.cofoldia import CofoldiaConfig, CofoldiaWorkflow
+from cadd_structure.cofoldia import CofoldiaConfig, CofoldiaWorkflow
 
 config = CofoldiaConfig.from_yaml("cofoldia.yaml")
 job = submit_workflow(CofoldiaWorkflow(config), config, backend_name=config.backend)
@@ -938,7 +944,8 @@ Incomplete prediction ensembles are eligible for downstream stages only when
 records include `geometry_qc` alongside the existing classification. Use
 `proteins` for receptor structures and `complex_structures` or
 `minimized_complex_structures` for the corresponding complexes when available.
-`complexes` and `minimized_complexes` retain their legacy behavior. Use the
+`complexes` and `minimized_complexes` expose those same full complexes. GNINA ranks must be positive and unique per representative.
+Only rows with an actual complex file appear in a complex collection. Use the
 hypothesis manifest to preserve pose record and receptor identity across stages.
 
 Under `results/cofoldia/`:
@@ -1025,7 +1032,7 @@ different ligands by it.
   never changes coverage.
 - **Environment:** the phase's worker pack needs AmberTools (`pdb4amber`,
   `antechamber`, `sqm`, `parmchk2`, `tleap`), ParmEd and OpenMM, besides
-  `caddforge-fold` for the collector. A phase's children and collector share one
+  `caddforge-structure` for the collector. A phase's children and collector share one
   pack.
 
 ### Clustering after minimization
@@ -1041,7 +1048,7 @@ with `md/cluster-complexes`, and its representatives become the final hypotheses
   microstate whose minimizations all failed therefore keeps hypotheses. One
   cluster can mix both coordinate types.
 - **Representatives:** by default they prefer `minimization_status: minimized`,
-  then cofolded over docked poses, then QC class (`plausible`, `repairable`), then
+  then cofolded over docked poses, then QC class (`plausible`, `repairable`, `identity_only`), then
   the medoid. No confidence or docking score is used. Rules can use the columns
   `minimization_status`, `source`, `engine`, `qc_class` and `seed`.
 - **Settings:** `clustering_post_minimization.settings` has the same fields and

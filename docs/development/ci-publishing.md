@@ -64,7 +64,7 @@ The tests run from temporary fixture copies without checkout `src` directories.
 Core, data-science, GUI, ML, QM and docking run their regression suites.
 Descriptors run plugin, clustering and PheSA tests without downloading ANI
 weights. MD runs configuration, trajectory and workflow contract tests;
-external engines and long simulations remain separate. Fold tests the installed
+external engines and long simulations remain separate. Structure tests the installed
 plugin with fixture engines and checks its configuration and artifact contracts.
 Record Slurm and pinned-engine validation separately. FEP tests orchestration
 and settings without requiring an OpenFE runtime. FEP and docking install
