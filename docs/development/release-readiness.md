@@ -1,6 +1,6 @@
 # Public Release Checklist
 
-The [version matrix](../plugins/version-matrix.md) describes published bundle 0.29.0 and
+The [version matrix](../plugins/version-matrix.md) describes bundle 0.30.0 and
 its exact component versions. Use this checklist when preparing a release.
 
 ## Freeze the complete source set

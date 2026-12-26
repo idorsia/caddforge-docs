@@ -2,8 +2,8 @@
 
 Package: `caddforge-docking`
 
-!!! info "Version 0.8.0"
-    This page describes `caddforge-docking==0.8.0` with core 0.24.0 and GUI 0.7.0.
+!!! info "Version 0.9.0"
+    This page describes `caddforge-docking==0.9.0` with core 0.27.0 and GUI 0.12.0.
     See the [version matrix](version-matrix.md).
 
 The docking plugin provides docking and rescoring workflows through the standard CADDForge

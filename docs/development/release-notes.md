@@ -1,6 +1,12 @@
 # Documentation Release Notes
 
-## 0.9.0 — Cofoldia release candidate
+## 0.9.0 — bundle 0.30.0 and standalone Structure 0.1.0
+
+- Add [Host API v1](../core/host.md) examples for negotiation, review, job
+  recovery, retained results and compatible upgrades.
+- Explain the [ABFE extension workflow](../plugins/fep.md#extend-selected-abfe-states),
+  its full checkpoint requirements and the limits of pooled estimates.
+- Cover trajectory clock handling and GaMD preparation checks.
 
 - Document Structure's database provisioning, cached MSA search, three-engine predictions
   and campaign workflow, including engine-specific confidence and pose provenance.

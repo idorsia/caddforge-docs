@@ -2,9 +2,9 @@
 
 Package: `caddforge-ml`
 
-!!! info "Public source tag"
-    This page describes `caddforge-ml==0.5.0` in the candidate component set.
-    Published on PyPI; see the [version matrix](version-matrix.md).
+!!! info "Component version"
+    This page describes `caddforge-ml==0.6.0` in bundle 0.30.0.
+    See the [version matrix](version-matrix.md).
 
 The ML plugin exposes model training, prediction, dimensionality reduction, model sweeps, and
 classifier threshold exploration workflows.
@@ -349,13 +349,13 @@ artifact when possible.
 
 ## `annalog`
 
-Install the ANNalog runtime with `python -m pip install "caddforge-ml[annalog]==0.5.0"`.
+Install the ANNalog runtime with `python -m pip install "caddforge-ml[annalog]==0.6.0"`.
 
 Generates medicinal-chemistry analogues of one or more seed molecules with the
 [ANNalog](https://github.com/DVNecromancer/ANNalog) SMILES-to-SMILES transformer,
 then filters them into a reviewed report.
 
-**Unreleased source.** CADDForge defines three target modes for this
+CADDForge defines three target modes for this
 workflow: `close`, `balanced`, and `exploratory`. Each uses a CADDForge
 portfolio of generator settings and requires an exact match to the mapped
 structural category.

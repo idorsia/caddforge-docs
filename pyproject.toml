@@ -20,7 +20,7 @@ authors = [
   { name = "Christoph Sager", email = "christoph.sager@idorsia.com" },
 ]
 license = { text = "MIT" }
-dependencies = ["caddforge-core>=0.21.0"]
+dependencies = ["caddforge-core>=0.27.0"]
 
 [project.entry-points."caddforge.cli_commands"]
 docs = "caddforge_docs.cli:docs"

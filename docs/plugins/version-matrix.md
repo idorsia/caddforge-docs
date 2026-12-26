@@ -1,59 +1,49 @@
 # CADDForge Version Matrix
 
-Published bundle **0.29.0** selects the component versions below. The bundle is a metadata-only
+Bundle **0.30.0** selects the component versions below. The bundle is a metadata-only
 installer; `caddforge-core` owns the Python package and CLI. Component versions evolve
 independently. The `0.x` series permits API changes; `1.0.0` is reserved for a stable
 public API commitment.
 
-## Cofoldia release candidates
+## Standalone Structure plugin
 
-| Distribution | Candidate version | Planned tag | Role |
+| Distribution | Version | Source tag | Installation |
 | --- | --- | --- | --- |
-| `caddforge-core` | `0.27.0` | `v0.27.0` | Verified environment packs and task-graph support |
-| `caddforge-md` | `0.16.0` | `v0.16.0` | Complex clustering and reusable ligand parameters |
-| `caddforge-structure` | `0.1.0` | `v0.1.0` | First standalone Structure distribution |
-| `caddforge-docs` | `0.9.0` | `v0.9.0` | Documentation for this release set |
+| `caddforge-structure` | **`0.1.0`** | `v0.1.0` | Separate from the bundle |
 
-These versions are pending publication. Structure requires Core >=0.27.0,
-MD >=0.16.0 and the already published Docking >=0.8.0. Release Core and MD
-before Structure, then Docs. The published bundle's component pins are listed below.
-Install Structure separately in a fresh environment after its first release. See the
-[Structure guide](structure.md) for engine and worker requirements.
+Install `caddforge-structure==0.1.0` for Cofoldia. It requires Core >=0.27.0,
+MD >=0.16.0 and Docking >=0.9.0. See the [Structure guide](structure.md)
+for worker packs and the limits of the historical pilot.
 
 ## Component versions
 
 | Distribution | Release version | Source tag | Bundle extras |
 | --- | --- | --- | --- |
-| `caddforge-core` | **`0.26.1`** | `v0.26.1` | None |
-| `caddforge-gui` | **`0.11.0`** | `v0.11.0` | None |
-| `caddforge-descriptors` | **`0.14.0`** | `v0.14.0` | `gui` |
-| `caddforge-docking` | **`0.8.0`** | `v0.8.0` | `gui` |
-| `caddforge-md` | **`0.15.0`** | `v0.15.0` | `gui,minimize,gamd` |
-| `caddforge-fep` | **`0.11.0`** | `v0.11.0` | `gui` |
-| `caddforge-docs` | **`0.8.0`** | `v0.8.0` | None |
-| `caddforge-datascience` | **`0.5.0`** | `v0.5.0` | None |
-| `caddforge-ml` | **`0.5.0`** | `v0.5.0` | `annalog,ui` |
-| `caddforge-qm` | **`0.3.0`** | `v0.3.0` | None |
-| `caddforge` / `caddforge-bundle` | **`0.29.0`** | `v0.29.0` | Component extras above |
+| `caddforge-core` | **`0.27.0`** | `v0.27.0` | None |
+| `caddforge-gui` | **`0.12.0`** | `v0.12.0` | None |
+| `caddforge-descriptors` | **`0.15.0`** | `v0.15.0` | `gui` |
+| `caddforge-docking` | **`0.9.0`** | `v0.9.0` | `gui` |
+| `caddforge-md` | **`0.16.0`** | `v0.16.0` | `gui,minimize,gamd` |
+| `caddforge-fep` | **`0.12.0`** | `v0.12.0` | `gui` |
+| `caddforge-docs` | **`0.9.0`** | `v0.9.0` | None |
+| `caddforge-datascience` | **`0.6.0`** | `v0.6.0` | None |
+| `caddforge-ml` | **`0.6.0`** | `v0.6.0` | `annalog,ui` |
+| `caddforge-qm` | **`0.4.0`** | `v0.4.0` | None |
+| `caddforge` / `caddforge-bundle` | **`0.30.0`** | `v0.30.0` | Component extras above |
 
 The exact installation contract is `project.dependencies` in
 [`caddforge-bundle/pyproject.toml`](https://github.com/idorsia/caddforge-bundle/blob/main/pyproject.toml).
-Install the complete set with `python -m pip install caddforge==0.29.0`.
+Install the complete set with `python -m pip install caddforge==0.30.0`.
 The bundle enables descriptors, docking, FEP and MD GUI integrations, MD minimization
 and GaMD, ANNalog and ML UI support, and the offline documentation viewer. It excludes authoring
 and test extras and the separately installed private plugin.
 
 ## Compatibility
 
-GUI 0.11.0 and FEP 0.11.0 require **core >=0.26.1**. FEP's GUI extra
-requires **GUI >=0.11.0**. Descriptors and ML require **core >=0.25.0**.
-Descriptors' GUI extra requires **GUI >=0.8.0**. Docking 0.8.0 and MD 0.15.0
-retain their declared core >=0.24.0 and GUI >=0.7.0 minimums. MD retains
-descriptors >=0.12.0 and docking >=0.8.0. Docs retains core >=0.21.0
-for CLI extension registration.
-
-These component releases are published. The [Host API preview](../core/host.md)
-requires newer source builds and has no published compatibility set yet.
+The components in this matrix require Core >=0.27.0. The GUI extras
+require GUI >=0.12.0. MD also requires Descriptors >=0.15.0 and Docking
+>=0.9.0. Use [Host API v1](../core/host.md) to check operations, provider
+identity and runtime readiness on the actual installation.
 
 Update controller and allocated worker environments together and rebuild Slurm
 environment packs. Existing processes keep their original code and reporting.
@@ -62,11 +52,11 @@ runtime prerequisites; package installation does not establish scientific validi
 
 ## Changes in this component set
 
-- GUI 0.11.0 adds schema-based checkboxes, contextual help and collapsible advanced fields.
-- FEP 0.11.0 adds optional reference-analogue prioritization to affinity-guided
-  Hybrid RBFE and shows the mapping evidence behind each comparison.
-- Docs 0.8.0 explains reference comparisons and the updated setup controls.
-- Bundle 0.29.0 pins these releases and reuses the other published components.
+- Host API v1 adds process-based discovery, review and durable job tracking.
+- Workbench services expose plugin settings, result views and editor handoff.
+- MD preserves trajectory clocks and checks GaMD preparation and ligand mappings.
+- FEP supports selected-state extensions of eligible completed ABFE repeats.
+- Compatibility reports record tested package hashes and provider capabilities.
 
 ## Release order and validation
 
@@ -132,7 +122,7 @@ Release metadata checks require the annotated tag version to match the version
 already declared in the reviewed source. No version or documentation edits are
 needed between a successful branch build and tagging that commit.
 
-## Unreleased Cofoldia development
+## Cofoldia integration
 
 The standalone `caddforge-structure` package (import `cadd_structure`) adds the
 `structure/databases` provisioning tool, the `structure/colabfold-search` MSA tool, the
@@ -149,8 +139,8 @@ downloaded) are passed to all three engines, and `structure/colabfold-search` re
 queries from FASTA files (`fasta_paths`). Both are covered by the fake-engine tests
 and have been checked against the engines' own input parsers. **No GPU prediction
 with templates has been run yet.** The public source is in `idorsia/caddforge-structure`.
-The planned first version is 0.1.0. Its dependencies are `caddforge-core>=0.27.0`,
-`caddforge-docking>=0.8.0`, `caddforge-md>=0.16.0` (for `md/cluster-complexes`,
+The first version is 0.1.0. Its dependencies are `caddforge-core>=0.27.0`,
+`caddforge-docking>=0.9.0`, `caddforge-md>=0.16.0` (for `md/cluster-complexes`,
 terminal oxygen repair and ligand-parameter reuse in `md/minimize`),
 `gemmi==0.7.5` (MPL-2.0), `posebusters==0.6.5`
 (BSD-3-Clause), `numpy`, `pyyaml` and `rdkit`.
@@ -232,7 +222,7 @@ Open findings:
 - Planning GNINA and minimization children on the CIFS run directory took about
   4 and 10 min, during which no Slurm job was queued.
 
-The Core 0.27.0 candidate adds `caddforge.core.env_cache`
+Core 0.27.0 adds `caddforge.core.env_cache`
 (node-local acquisition of verified environment packs with optional enforcement
 of a reviewed digest, sharing the Slurm worker
 environment cache layout) and changes `caddforge pack-env` to build archives in a
@@ -241,18 +231,14 @@ copy, so CIFS/SMB destinations that reject `chmod`/`utime` are supported. When a
 Slurm job activates an environment pack, inherited variables that point into the
 submitting environment prefix (for example `RDBASE`) are now dropped and
 `CONDA_PREFIX` names the unpacked environment.
-The published Core 0.26.1 lacks these APIs. Structure requires Core 0.27.0 or later.
-Core 0.27.0 and MD 0.16.0 are candidate versions. Until both distributions are
-published, validate Structure with the matching candidate wheels.
 
-Branch `feature/cofoldia` of `caddforge-md` adds `md/cluster-complexes`, generic joint
+MD 0.16.0 adds `md/cluster-complexes`, generic joint
 receptor–ligand clustering of pose manifests from any producer (Cofoldia
 predictions, GNINA poses, crystal structures), and an opt-in `terminal_oxt:
 reconstruct` option for `md/minimize` (missing chain-terminal OXT of predicted
-structures; the default is unchanged). The last published `caddforge-md`
-release remains 0.15.0. Candidate 0.16.0 is unpublished and the bundle pins above remain unchanged. The tool adds `gemmi==0.7.5` (MPL-2.0) and an explicit `scipy>=1.11`
+structures; the default is unchanged). The tool adds `gemmi==0.7.5` (MPL-2.0) and an explicit `scipy>=1.11`
 (already present through `scikit-learn`) to the `caddforge-md` runtime
-dependencies, and works with the declared core floor (`>=0.24.0`). See the
+dependencies, and works with the declared core floor (`>=0.27.0`). See the
 [MD guide](md.md#cluster-complexes) for criteria, outputs and limitations.
 
 See the [Structure guide](structure.md) for configuration, QC classes and outputs.

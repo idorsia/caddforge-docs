@@ -2,9 +2,9 @@
 
 Package: `caddforge-datascience`
 
-!!! info "Public source tag"
-    This page describes `caddforge-datascience` `0.5.0`, tagged as `v0.5.0`.
-    Published on PyPI; see the [version matrix](version-matrix.md).
+!!! info "Component version"
+    This page describes `caddforge-datascience` `0.6.0`, tagged as `v0.6.0`.
+    See the [version matrix](version-matrix.md).
 
 The data-science plugin provides generic data utilities as CADDForge tools.
 

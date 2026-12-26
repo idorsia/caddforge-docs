@@ -1,7 +1,7 @@
 # Structure Plugin
 
-`caddforge-structure` (import `cadd_structure`) is preparing its first release, **0.1.0**.
-After publication, install it in a fresh environment with
+`caddforge-structure` (import `cadd_structure`) is a standalone distribution.
+Install version **0.1.0** in a fresh environment with
 `python -m pip install caddforge-structure==0.1.0`. This installs the CADDForge Python
 dependencies. Engine packs, model weights and reference databases are provisioned
 separately as described below.
@@ -17,7 +17,7 @@ and parameter provisioning), `structure/colabfold-search` (cached local MSAs),
 Boltz-2 from boltz-community 2.15.2 and RoseTTAFold3 from rc-foundry 1.0.0) and the
 campaign workflow `structure/cofoldia` (MSA → prediction with every engine → clustering
 → GNINA → clustering → `md/minimize` of the final hypotheses → clustering); see the
-[version matrix](version-matrix.md#unreleased-cofoldia-development) for status.
+[version matrix](version-matrix.md#cofoldia-integration) for status.
 
 Cofolding outputs are structural hypotheses. Native confidences are engine-specific
 and are not binding affinities; they are never averaged across engines.
@@ -802,7 +802,7 @@ enough microstates to amortize that start-up.
 Measured reference (2026-12-07, T4L L99A, 164 residues, 14 crystal ligands, seeds
 `[42, 43]` × 5 samples per engine, RTX 5080, `gpus_per_engine: 3`, so 4–5
 microstates per job; full run statistics are in the
-[version matrix](version-matrix.md#unreleased-cofoldia-development)):
+[version matrix](version-matrix.md#cofoldia-integration)):
 
 | Engine | Inference per microstate (fast nodes) | Start-up per job | Notes |
 | --- | --- | --- | --- |

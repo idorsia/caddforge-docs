@@ -1,10 +1,8 @@
 # Portable tools and Host API v1
 
-**Source preview.** [Bundle 0.29.0](../plugins/version-matrix.md) installs Core
-0.26.1. It provides the standalone CLI. The Host examples below require
-compatible wheels built from newer sources. Check the actual installation
-before offering actions. An installed package version alone cannot establish
-support for this preview.
+[Bundle 0.30.0](../plugins/version-matrix.md) includes Core 0.27.0 and
+Host API v1. Negotiate capabilities at runtime and check readiness before
+offering each action.
 
 ## Prepare an environment
 
@@ -12,25 +10,21 @@ For a standalone public installation on a machine with micromamba, run
 
 ```bash
 micromamba create -y -n cf-public -c conda-forge python=3.12 pip
-micromamba run -n cf-public python -m pip install caddforge-core==0.26.1 caddforge-datascience==0.5.0
+micromamba run -n cf-public python -m pip install caddforge-core==0.27.0 caddforge-datascience==0.6.0
 micromamba run -n cf-public python -m pip check
 micromamba run -n cf-public caddforge list-tools
 ```
 
-For the preview, create a separate environment. Point WHEELS at a trusted
-directory with one reviewed wheel each for Core, GUI and Descriptors.
-Record their SHA-256 digests before installing. Keep the installation report
-private because it can contain paths and repository URLs.
+For the Workbench and PheSA example, use Java 21 and a separate environment.
+Keep installation reports private because they can contain local paths.
 
 ```bash
 micromamba create -y -n cf-host -c conda-forge python=3.12 pip openjdk=21
-micromamba run -n cf-host python -m pip install --report install.json \
-  "$WHEELS"/caddforge_core-*.whl "$WHEELS"/caddforge_gui-*.whl \
-  "$WHEELS"/caddforge_descriptors-*.whl
+micromamba run -n cf-host python -m pip install --report install.json caddforge-core==0.27.0 caddforge-gui==0.12.0 "caddforge-descriptors[gui]==0.15.0"
 micromamba run -n cf-host python -m pip check
 ```
 
-The proposed bundle CI report (schema 1) identifies the profile, platform,
+The bundle CI report (schema 1) identifies the profile, platform,
 Python version, installed archives and hashes, protocol range and checked
 descriptors. Other combinations and engine qualification remain unknown.
 A legacy report cannot establish Host compatibility. Use release evidence
@@ -130,7 +124,7 @@ partial failures and uncertainty labels.
 
 ## Qualify a plugin update
 
-In a checkout of the preview bundle with the Host environment active, run
+In a checkout of the bundle at tag `v0.30.0` with the Host environment active, run
 
 ```bash
 python -m pip install hatchling
@@ -164,7 +158,7 @@ verify identities, units and numerical tolerances.
 | FEP | Test the exact OpenFE protocol version, mapper, force field XML and charge backend. Planning alone cannot qualify sampling. |
 | ML and Datascience | Verify model resources and table roles. Keep interactive sessions in their standalone UI. |
 
-Use a shared path accessible to the cluster. Pack the active preview
+Use a shared path accessible to the cluster. Pack the active Host
 environment and inspect it before submission.
 
 ```bash
@@ -183,7 +177,7 @@ the target verified. Rebuild the pack after upgrading.
 The v1 process supports local batch jobs. Use standalone execution for
 Slurm and pipelines. Start with a simple detached chain of registered tools.
 Check the installed coordinator before adding built-ins or file and path
-scatter. The preview retains a checksummed split plan, submits local shards
+scatter. Core retains a checksummed split plan, submits local shards
 before waiting and reduces in shard order. Older runs lacking that plan
 cannot safely resume scatter. Reattach through the parent after a monitoring
 timeout and reconcile uncertain shards before retrying.
