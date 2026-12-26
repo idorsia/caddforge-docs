@@ -2,7 +2,7 @@
 
 Generated from the reviewed core sources using `scripts/update_reference.py`. Builds consume this checked-in reference and do not import or discover plugins. Version and tag provenance are recorded in the [version matrix](../plugins/version-matrix.md).
 
-This reference describes core 0.26.1 in the [bundle 0.29.0 component set](../plugins/version-matrix.md#component-versions).
+This reference describes the Core 0.27.0 candidate. See the [bundle 0.29.0 component set](../plugins/version-matrix.md#component-versions).
 
 Use [plugin contracts](../core/plugins.md) to obtain tool configurations and workflows. Call `submit_workflow` for backend-aware execution; direct workflow calls are intended for tests and custom inline execution. See [the first workflow](../getting-started/first-workflow.md).
 
@@ -497,7 +497,7 @@ extra_sbatch_options: list[str] = field(default_factory=list)
 ### `submit_workflow`
 
 ```python
-def submit_workflow(workflow, cfg: BaseConfig, *, backend_name: str, runs_root: Path | str=Path('runs'), registry_path: Path | None=None, job_name: str | None=None, submission_cwd: Path | None=None, local_async: bool=False, backend_options: BackendOptions | None=None, emit: EmitFn | None=None, prepared_job_callback: Callable[[Job], None] | None=None, input_ports: tuple[InputPort, ...]=(), defer_submission: bool=False) -> Job
+def submit_workflow(workflow, cfg: BaseConfig, *, backend_name: str, runs_root: Path | str=Path('runs'), registry_path: Path | None=None, job_name: str | None=None, submission_cwd: Path | None=None, local_async: bool=False, backend_options: BackendOptions | None=None, emit: EmitFn | None=None, prepared_job_callback: Callable[[Job], None] | None=None, input_ports: tuple[InputPort, ...]=(), defer_submission: bool=False, prepared_job_committed: Callable[[Job], None] | None=None) -> Job
 ```
 
 ```text
@@ -829,11 +829,13 @@ input_ports: tuple[InputPort, ...] = ()
 ### `submit_task_graph`
 
 ```python
-def submit_task_graph(parent: Job, tasks: list[Task], finalizer: Task, *, backend_options: BackendOptions | None=None, local_async: bool=False, emit: Callable[[str], None] | None=None, bulk_options: dict[str, Any] | None=None) -> Job
+def submit_task_graph(parent: Job, tasks: list[Task], finalizer: Task, *, backend_options: BackendOptions | None=None, local_async: bool=False, emit: Callable[[str], None] | None=None, bulk_options: dict[str, Any] | None=None, bulk_config: BaseConfig | None=None) -> Job
 ```
 
 ```text
 Validate, lock and submit all nodes with a backend-owned dependency policy.
+
+A bulk worker profile may differ from the finalizer's profile.
 ```
 
 ### `cancel_task_graph`
@@ -1175,6 +1177,7 @@ required: bool = True
 description: str | None = None
 compression: InputCompressionPolicy | str = InputCompressionPolicy.TRANSPARENT_GZIP
 runtime_selector: str | None = None
+semantics: InputSemantics | None = None
 ```
 
 ### `OutputPort`
@@ -1201,6 +1204,7 @@ description: str | None = None
 required: bool = True
 path_collection_column: str | None = None
 config_field: str | None = None
+semantics: OutputSemantics | None = None
 ```
 
 ### `SplitContract`
