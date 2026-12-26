@@ -133,7 +133,7 @@ caddforge docs
 
 After installing a bundle that includes docs, run `caddforge docs` directly.
 
-Installing this package enables the optional `docs` command on Core 0.27.0 or later. It opens
+Installing this package enables the optional `docs` command on Core 0.21.0 or later. It opens
 the documentation shipped with the installed docs release and serves until Ctrl+C. The built site
 works without internet access or documentation build tools. Use `--host` and `--port` to choose
 the listening address, or `--no-browser` to open the printed URL manually. See the

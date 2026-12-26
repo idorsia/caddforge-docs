@@ -18,7 +18,7 @@ caddforge docs
 ```
 
 `caddforge docs` is available only when `caddforge-docs` is installed. The package installs
-`caddforge-core>=0.27.0` automatically; Core supports CLI extension
+`caddforge-core>=0.21.0` automatically; Core supports CLI extension
 discovery. The built site ships with the docs package, so viewing it requires no checkout,
 documentation build tools, or network connection. Its content matches the installed docs release.
 

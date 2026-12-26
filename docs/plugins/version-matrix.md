@@ -40,7 +40,8 @@ and test extras and the separately installed private plugin.
 
 ## Compatibility
 
-The components in this matrix require Core >=0.27.0. The GUI extras
+The scientific plugins and GUI require Core >=0.27.0. The standalone docs viewer
+retains Core >=0.21.0 for CLI registration. The GUI extras
 require GUI >=0.12.0. MD also requires Descriptors >=0.15.0 and Docking
 >=0.9.0. Use [Host API v1](../core/host.md) to check operations, provider
 identity and runtime readiness on the actual installation.
