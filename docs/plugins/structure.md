@@ -812,14 +812,15 @@ microstates per job; full run statistics are in the
 
 Start-up is everything outside inference and QC: Slurm start and worker
 environment activation, parameter staging and verification, and unpacking the
-engine pack on the first use on a node. On the 2013-era hosts chall-slurm01/02
+engine pack on the first use on a node. On the 2013-era hosts
 (Xeon E5-2690 v2) the same jobs ran 2–2.5× slower (Boltz-2 225 s, RF3 60 s per
 microstate) and the first unpack of the RF3 pack took 8.7 min. Times grow with
 receptor and ligand size; measure your target before sizing a large campaign.
 
-A rule of thumb from these numbers: keep at least about 10 microstates per job,
-which keeps start-up below about 30% of the GPU time; a few dozen keep it below
-about 10%. Beyond that, raise `gpus_per_engine` until the jobs fit the GPUs you can
+Estimate the start-up fraction as start-up time divided by total job time.
+For example, 5.1 minutes of start-up and ten microstates at 29 seconds each
+give about 51% start-up overhead. Increase the batch size to amortize that
+cost, then raise `gpus_per_engine` until the jobs fit the GPUs you can
 use at once. The slowest engine (Boltz-2) sets the prediction time of the campaign.
 
 #### Example: focused set on one GPU per engine
@@ -868,12 +869,12 @@ docking:
 With the measured rates, each job of about 125 microstates needs roughly 55 min
 (OpenFold3, 125 × 25 s), 65 min (RF3, 125 × 31 s) and 3 h (Boltz-2, 125 × 88 s;
 an upper estimate, because larger jobs share the per-seed model loads over more
-microstates), each plus 2.5–5 min of start-up, under 5% overhead. One GPU per
+microstates), each plus 2.5–5 min of start-up, roughly 1–9% overhead. One GPU per
 engine would need about 12 h for Boltz-2 alone. Because Boltz-2 sets the
 prediction time, check the measured stage times of a pilot
 (`caddforge logs <job-id>`) and set `slurm_time` with margin for it;
 `prediction.engine_compute` can give an engine its own time limit, and excluding
-the slower hosts (chall-slurm01/02) avoids 2–2.5× slower jobs. Downstream, the
+the slower hosts avoids 2–2.5× slower jobs. Downstream, the
 T4L run produced 6 cluster-#1 representatives, 30 docked poses and 16 final
 hypotheses per microstate on average; 500 microstates would therefore give about
 3,000 GNINA tasks and 8,000 minimization tasks. `docking.max_concurrent` and

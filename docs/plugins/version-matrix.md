@@ -215,7 +215,7 @@ clusters (best representative 12/13, largest cluster 9/13).
 The campaign took 56.6 min wall time and 1.7 GPU-hours. The phases took:
 prediction 26.4 min, cluster #1 3.4 min, docking 9.2 min, cluster #2 1.3 min,
 minimization 14.9 min and finalization 1.1 min. Prediction time was set by one
-RF3 job on chall-slurm02, which took 25.6 min including an 8.7 min first-use pack
+RF3 job on an older host, which took 25.6 min including an 8.7 min first-use pack
 unpack. The other eight prediction jobs finished within 21.3 min. Per-engine rates
 are listed in the [Structure guide](structure.md#scaling-the-prediction).
 
@@ -231,10 +231,10 @@ Open findings:
 - Planning GNINA and minimization children on the CIFS run directory took about
   4 and 10 min, during which no Slurm job was queued.
 
-Branch `feature/cofoldia` of `caddforge-core` (pull request open) adds `caddforge.core.env_cache`
+The Core 0.27.0 candidate adds `caddforge.core.env_cache`
 (node-local acquisition of verified environment packs with optional enforcement
 of a reviewed digest, sharing the Slurm worker
-environment cache layout) and change `caddforge pack-env` to build archives in a
+environment cache layout) and changes `caddforge pack-env` to build archives in a
 private directory under `TMPDIR` and publish them with a verified, content-only
 copy, so CIFS/SMB destinations that reject `chmod`/`utime` are supported. When a
 Slurm job activates an environment pack, inherited variables that point into the

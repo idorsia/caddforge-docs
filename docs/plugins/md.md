@@ -2,16 +2,19 @@
 
 Package: `caddforge-md`
 
-!!! info "Version 0.15.0"
-    This page describes `caddforge-md==0.15.0` with core 0.24.0, GUI 0.7.0,
-    descriptors 0.12.0 and docking 0.8.0. See the [version matrix](version-matrix.md).
+!!! info "MD 0.16.0 candidate"
+    Complex clustering, ligand parameter reuse, terminal oxygen reconstruction,
+    updated trajectory clocks and GaMD connectivity require this candidate.
+    Use Core 0.27.0 for the new CLI and Slurm environment pack behavior.
+    See the [version matrix](version-matrix.md) for published versions.
 
 The MD plugin provides molecular dynamics preparation, simulation, and analysis workflows.
 
 ## Requirements and example status
 
 The [example library](../examples/index.md) provides downloadable configuration
-templates for every workflow on this page, plus a shared Python runner. File paths
+templates and a shared Python runner. For ligand parameters, generate a template
+with `caddforge show-config md ligand-parameters`. File paths
 refer to inputs you must prepare; these are not bundled research datasets. Schema
 validation does not establish scientific validity or engine availability. See the
 [version matrix](version-matrix.md) for release tags and publication status.
