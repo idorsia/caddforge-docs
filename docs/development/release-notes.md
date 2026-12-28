@@ -95,7 +95,7 @@ See the [version matrix](../plugins/version-matrix.md#component-versions).
   settings controls and paired PheSA alignment results.
 - Descriptors: candidate SMILES-file inputs, standard lifecycle reporting and exact
   candidate/reference alignment provenance with separate SDF record indices.
-- Docking: common GNINA, UniDock and iDockYa pose manifests, shared result handling
+- Docking: common GNINA, UniDock and IDockYa pose manifests, shared result handling
   and optional preparation for rigid PDB receptors.
 - MD: GaMD GUI setup, checkpoint continuation, calibration diagnostics, verified
   XTC archives and independent analysis; plain MD and reusable trajectory analysis;
