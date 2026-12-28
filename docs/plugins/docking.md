@@ -18,7 +18,7 @@ python -m pip install "caddforge-docking[gui]"
 ## Optional receptor preparation in the workbench
 
 With the workbench and `caddforge-md` installed, GNINA,
-UniDock and iDockYa offer optional **Fix Structure** preparation for a rigid PDB
+UniDock and IDockYa offer optional **Fix Structure** preparation for a rigid PDB
 receptor. Enable it in Inputs, review the repair chemistry and force fields, and
 submit the reviewed preparation → docking workflow. It defaults to off. Preparation
 inherits the full docking compute profile; Compute allows an explicit separate
@@ -99,7 +99,7 @@ with an earlier default.
 
 ## `idockya`
 
-Runs docking with OpenChemLib iDockYa through `pyocl`, provided by
+Runs docking with OpenChemLib IDockYa through `pyocl`, provided by
 `pyocl-idor>=0.8.3`. Java 21 or newer is required; configure `JAVA_HOME` accordingly.
 
 CLI:
@@ -227,7 +227,7 @@ them in runtime scratch. UniDock indexes can reference `.sdf.gz` ligands.
 
 ## GUI workbench
 
-The workbench publishes a common `pose_manifest_csv` artifact for GNINA, UniDock and iDockYa. Batched UniDock output records producer-known ligand IDs before merging, so duplicate display names and sanitized filenames never determine identity. Pose-level scores remain attached to their exact SDF record; flexible receptors require a per-pose match. GUI views use the shared host builder and molecular viewer.
+The workbench publishes a common `pose_manifest_csv` artifact for GNINA, UniDock and IDockYa. Batched UniDock output records producer-known ligand IDs before merging, so duplicate display names and sanitized filenames never determine identity. Pose-level scores remain attached to their exact SDF record; flexible receptors require a per-pose match. GUI views use the shared host builder and molecular viewer.
 
 See the
 [GUI walkthrough](../gui/walkthrough.md) and [tool authoring contract](../gui/plugin-authoring.md).
