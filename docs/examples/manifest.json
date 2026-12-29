@@ -85,6 +85,18 @@
   },
   {
     "section": "md",
+    "tool": "stripes",
+    "config": "cadd_md.stripes.config.StripesConfig",
+    "path": "tools/md-stripes.yaml"
+  },
+  {
+    "section": "md",
+    "tool": "stripes-similarity",
+    "config": "cadd_md.stripes.config.StripesSimilarityConfig",
+    "path": "tools/md-stripes-similarity.yaml"
+  },
+  {
+    "section": "md",
     "tool": "trajectory-analysis",
     "config": "cadd_md.trajectory_analysis.config.TrajectoryAnalysisConfig",
     "path": "tools/md-trajectory-analysis.yaml"
