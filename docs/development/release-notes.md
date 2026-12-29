@@ -1,5 +1,18 @@
 # Documentation Release Notes
 
+## 0.10.0 — bundle 0.31.0
+
+Descriptors adds [AIMNet2-2025 single points](../plugins/descriptors.md#aimnet2-single-point),
+[conformer ranking](../plugins/descriptors.md#aimnet2-conformers) and
+[Boltzmann-weighted PSA](../plugins/descriptors.md#aimnet2-psa).
+The two workflows that generate conformers optimize them with AIMNet2 by default.
+Use `optimize_geometry: false` to score MMFF94s geometries with AIMNet2 or
+`water_shell: true` for optional explicit hydration during optimization.
+
+**PSA values change in descriptors 0.16.0.** Both ANI and AIMNet2 now use positive
+van der Waals radii. Earlier ANI calculations could assign zero radii to ligand
+atoms. Recalculate historical PSA before comparing or combining datasets.
+
 ## 0.9.0 — bundle 0.30.0 and standalone Structure 0.1.0
 
 - Add [Host API v1](../core/host.md) examples for negotiation, review, job

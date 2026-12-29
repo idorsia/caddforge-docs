@@ -1,6 +1,6 @@
 # CADDForge Version Matrix
 
-Bundle **0.30.0** selects the component versions below. The bundle is a metadata-only
+Bundle **0.31.0** selects the component versions below. The bundle is a metadata-only
 installer; `caddforge-core` owns the Python package and CLI. Component versions evolve
 independently. The `0.x` series permits API changes; `1.0.0` is reserved for a stable
 public API commitment.
@@ -21,19 +21,19 @@ for worker packs and the limits of the historical pilot.
 | --- | --- | --- | --- |
 | `caddforge-core` | **`0.27.0`** | `v0.27.0` | None |
 | `caddforge-gui` | **`0.12.0`** | `v0.12.0` | None |
-| `caddforge-descriptors` | **`0.15.0`** | `v0.15.0` | `gui` |
+| `caddforge-descriptors` | **`0.16.0`** | `v0.16.0` | `aimnet2`, `gui` |
 | `caddforge-docking` | **`0.9.0`** | `v0.9.0` | `gui` |
 | `caddforge-md` | **`0.16.0`** | `v0.16.0` | `gui,minimize,gamd` |
 | `caddforge-fep` | **`0.12.0`** | `v0.12.0` | `gui` |
-| `caddforge-docs` | **`0.9.0`** | `v0.9.0` | None |
+| `caddforge-docs` | **`0.10.0`** | `v0.10.0` | None |
 | `caddforge-datascience` | **`0.6.0`** | `v0.6.0` | None |
 | `caddforge-ml` | **`0.6.0`** | `v0.6.0` | `annalog,ui` |
 | `caddforge-qm` | **`0.4.0`** | `v0.4.0` | None |
-| `caddforge` / `caddforge-bundle` | **`0.30.0`** | `v0.30.0` | Component extras above |
+| `caddforge` / `caddforge-bundle` | **`0.31.0`** | `v0.31.0` | Component extras above |
 
 The exact installation contract is `project.dependencies` in
 [`caddforge-bundle/pyproject.toml`](https://github.com/idorsia/caddforge-bundle/blob/main/pyproject.toml).
-Install the complete set with `python -m pip install caddforge==0.30.0`.
+Install the complete set with `python -m pip install caddforge==0.31.0`.
 The bundle enables descriptors, docking, FEP and MD GUI integrations, MD minimization
 and GaMD, ANNalog and ML UI support, and the offline documentation viewer. It excludes authoring
 and test extras and the separately installed private plugin.
@@ -53,6 +53,7 @@ runtime prerequisites; package installation does not establish scientific validi
 
 ## Changes in this component set
 
+- Descriptors adds three AIMNet2-2025 workflows. The bundle installs their inference runtime on Python 3.11+ and weights are cached separately.
 - Host API v1 adds process-based discovery, review and durable job tracking.
 - Workbench services expose plugin settings, result views and editor handoff.
 - MD preserves trajectory clocks and checks GaMD preparation and ligand mappings.
