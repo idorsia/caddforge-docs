@@ -16,6 +16,15 @@ Start with the [small runnable pipeline](../getting-started/first-pipeline.md).
 The supplied configs are schema-checked; full external-engine execution is a separate
 validation step. Replace all scientific paths and box coordinates before running.
 
+## Run ADMET-AI offline
+
+The [ADMET-AI pipeline](../examples/pipelines/admet-filter.yaml) scores two
+inline SMILES, keeps successful rows and sorts them by predicted hERG
+blocking probability. It requires Python 3.11+ and the
+[ADMET-AI runtime](../plugins/descriptors.md#admet-ai).
+Download the YAML and run `caddforge pipeline run --config admet-filter.yaml`.
+The ranking illustrates how to use a prediction column in a downstream filter.
+
 ## Download configurations
 
 - [Docking Screen and Rescore](../examples/pipelines/docking-screen-and-rescore.yaml)

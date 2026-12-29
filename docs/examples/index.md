@@ -11,6 +11,7 @@ These templates accompany the public plugin pages. They need prepared inputs and
 | [`docking/unidock`](../plugins/docking.md#unidock) | [YAML](tools/docking-unidock.yaml) | Uni-Dock executable, supported GPU; prepared PDBQT receptor and ligand SDF; replace box center/size |
 | [`docking/idockya`](../plugins/docking.md#idockya) | [YAML](tools/docking-idockya.yaml) | pyocl-idor/OpenChemLib (Java 21+); receptor and native ligand SDF in the same frame |
 | [`docking/gnina`](../plugins/docking.md#gnina) | [YAML](tools/docking-gnina.yaml) | GNINA executable; prepared receptor and ligands; review CNN/GPU settings |
+| [`descriptors/admet-ai`](../plugins/descriptors.md#admet-ai) | [YAML](tools/descriptors-admet-ai.yaml) | Python 3.11+ and the `admet` extra. The weights ship with the plugin. |
 | [`descriptors/ani-psa`](../plugins/descriptors.md#ani-psa) | [YAML](tools/descriptors-ani-psa.yaml) | RDKit, TorchANI and model weights; check allowed elements and conformer settings |
 | [`descriptors/phesa`](../plugins/descriptors.md#phesa) | [YAML](tools/descriptors-phesa.yaml) | pyocl-idor/OpenChemLib (Java 21+); validated reference chemistry and coordinate-frame handling |
 | [`descriptors/ani-conformers`](../plugins/descriptors.md#ani-conformers) | [YAML](tools/descriptors-ani-conformers.yaml) | RDKit, TorchANI and model weights; SMILES and supported elements |
