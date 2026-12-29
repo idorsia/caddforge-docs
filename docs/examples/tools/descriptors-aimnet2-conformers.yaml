@@ -1,0 +1,9 @@
+smiles: "OCCCCO"
+num_confs: 50
+top_n: 5
+rmsd_cluster_thresh: 0.5
+max_mmff_iters: 200
+optimize_geometry: true
+water_shell: false
+output_sdf_name: ranked_conformers.sdf
+device: cpu

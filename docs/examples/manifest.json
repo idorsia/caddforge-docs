@@ -190,5 +190,23 @@
     "tool": "gamd",
     "config": "cadd_md.gamd.GaMDConfig",
     "path": "tools/md-gamd.yaml"
+  },
+  {
+    "section": "descriptors",
+    "tool": "aimnet2-single-point",
+    "config": "cadd_descriptors.aimnet2_single_point.workflow.Aimnet2SinglePointConfig",
+    "path": "tools/descriptors-aimnet2-single-point.yaml"
+  },
+  {
+    "section": "descriptors",
+    "tool": "aimnet2-conformers",
+    "config": "cadd_descriptors.aimnet2_conformers.workflow.Aimnet2ConformersConfig",
+    "path": "tools/descriptors-aimnet2-conformers.yaml"
+  },
+  {
+    "section": "descriptors",
+    "tool": "aimnet2-psa",
+    "config": "cadd_descriptors.aimnet2_psa.workflow.Aimnet2PsaConfig",
+    "path": "tools/descriptors-aimnet2-psa.yaml"
   }
 ]

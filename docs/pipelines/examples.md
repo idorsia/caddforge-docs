@@ -18,6 +18,7 @@ validation step. Replace all scientific paths and box coordinates before running
 
 ## Download configurations
 
+- [AIMNet2 conformer charges](../examples/pipelines/aimnet2-conformer-charges.yaml)
 - [Docking Screen and Rescore](../examples/pipelines/docking-screen-and-rescore.yaml)
 - [Gnina Flexible Complex Artifacts](../examples/pipelines/gnina-flexible-complex-artifacts.yaml)
 - [Flexible Gnina to OpenBPMD to MD to ABFE](../examples/pipelines/flexible-gnina-to-openbpmd-to-md-to-abfe.yaml)
@@ -26,6 +27,17 @@ validation step. Replace all scientific paths and box coordinates before running
 - [Pose-Level MD Selection](../examples/pipelines/pose-level-md-selection.yaml)
 - [Descriptor, Model, and Candidate Filter](../examples/pipelines/descriptor-model-and-candidate-filter.yaml)
 - [Result Collection and Diagnostics](../examples/pipelines/result-collection-and-diagnostics.yaml)
+
+## AIMNet2 conformer charges
+
+After [installing AIMNet2-2025](../plugins/descriptors.md#aimnet2-2025-runtime),
+run the [two-stage example](../examples/pipelines/aimnet2-conformer-charges.yaml).
+It optimizes and ranks conformers of a neutral diol and an ethylammonium ion.
+The first stage accepts `optimize_geometry: false` to skip optimization or
+`water_shell: true` to add temporary waters during optimization. The second
+stage evaluates the exported SDF to obtain partial charges. Join the ranking table's `sdf_record`
+to the charge table's `source_record`. Atom indices start at one within each
+structure. SDF coordinate rounding can shift single-point energies slightly.
 
 ## Docking Screen and Rescore
 

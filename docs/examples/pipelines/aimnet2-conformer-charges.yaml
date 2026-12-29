@@ -1,0 +1,28 @@
+version: 1
+name: aimnet2-conformer-charges
+defaults:
+  backend: local
+  registry_path: runs/job_registry.sqlite
+stages:
+  - id: conformers
+    tool: descriptors/aimnet2-conformers
+    config:
+      smiles_list: ["OCCCCO", "CC[NH3+]"]
+      num_confs: 24
+      rmsd_cluster_thresh: 0.1
+      top_n: 3
+      optimize_geometry: true
+      water_shell: false
+      device: cpu
+    outputs:
+      structures: ranked_conformers_sdf
+      ranking: ranked_conformers_csv
+  - id: single_points
+    tool: descriptors/aimnet2-single-point
+    inputs:
+      structure_file: conformers.structures
+    config:
+      device: cpu
+    outputs:
+      energies: energies_csv
+      charges: atomic_charges_csv

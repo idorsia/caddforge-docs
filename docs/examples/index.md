@@ -11,6 +11,9 @@ These templates accompany the public plugin pages. They need prepared inputs and
 | [`docking/unidock`](../plugins/docking.md#unidock) | [YAML](tools/docking-unidock.yaml) | Uni-Dock executable, supported GPU; prepared PDBQT receptor and ligand SDF; replace box center/size |
 | [`docking/idockya`](../plugins/docking.md#idockya) | [YAML](tools/docking-idockya.yaml) | pyocl-idor/OpenChemLib (Java 21+); receptor and native ligand SDF in the same frame |
 | [`docking/gnina`](../plugins/docking.md#gnina) | [YAML](tools/docking-gnina.yaml) | GNINA executable; prepared receptor and ligands; review CNN/GPU settings |
+| [`descriptors/aimnet2-single-point`](../plugins/descriptors.md#aimnet2-single-point) | [YAML](tools/descriptors-aimnet2-single-point.yaml) | AIMNet2-2025 weights. 3D SDF with explicit hydrogen coordinates |
+| [`descriptors/aimnet2-conformers`](../plugins/descriptors.md#aimnet2-conformers) | [YAML](tools/descriptors-aimnet2-conformers.yaml) | AIMNet2-2025 weights and ASE. One connected molecule per input with MMFF94s coverage |
+| [`descriptors/aimnet2-psa`](../plugins/descriptors.md#aimnet2-psa) | [YAML](tools/descriptors-aimnet2-psa.yaml) | AIMNet2-2025 weights and ASE. MMFF94s coverage and van der Waals radii |
 | [`descriptors/ani-psa`](../plugins/descriptors.md#ani-psa) | [YAML](tools/descriptors-ani-psa.yaml) | RDKit, TorchANI and model weights; check allowed elements and conformer settings |
 | [`descriptors/phesa`](../plugins/descriptors.md#phesa) | [YAML](tools/descriptors-phesa.yaml) | pyocl-idor/OpenChemLib (Java 21+); validated reference chemistry and coordinate-frame handling |
 | [`descriptors/ani-conformers`](../plugins/descriptors.md#ani-conformers) | [YAML](tools/descriptors-ani-conformers.yaml) | RDKit, TorchANI and model weights; SMILES and supported elements |

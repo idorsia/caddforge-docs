@@ -1,0 +1,2 @@
+structure_file: molecules.sdf
+device: cpu
