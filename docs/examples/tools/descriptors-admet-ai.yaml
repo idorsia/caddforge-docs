@@ -1,0 +1,5 @@
+smiles: "CCO"
+device: auto
+batch_size: 64
+include_physchem: true
+ignore_failed_inputs: true

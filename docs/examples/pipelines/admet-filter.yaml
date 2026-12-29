@@ -1,0 +1,20 @@
+version: 1
+name: admet-filter
+stages:
+  - id: admet
+    tool: descriptors/admet-ai
+    config:
+      smiles_list: ["CCO", "CC(=O)O"]
+    outputs:
+      predictions: predictions_csv
+  - id: valid
+    type: filter.tabular
+    inputs:
+      table: admet.predictions
+    config:
+      filters:
+        - column: status
+          op: "=="
+          value: ok
+      sort_by: hERG
+      ascending: true

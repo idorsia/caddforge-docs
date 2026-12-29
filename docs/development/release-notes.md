@@ -1,5 +1,11 @@
 # Documentation Release Notes
 
+## 0.10.0 — bundle 0.31.0
+
+Descriptors 0.16.0 adds [offline ADMET-AI predictions](../plugins/descriptors.md#admet-ai)
+on Python 3.11+. The examples cover a single molecule and a batch with a
+[downstream filter](../pipelines/examples.md#run-admet-ai-offline).
+
 ## 0.9.0 — bundle 0.30.0 and standalone Structure 0.1.0
 
 - Add [Host API v1](../core/host.md) examples for negotiation, review, job

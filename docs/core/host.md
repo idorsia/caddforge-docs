@@ -1,6 +1,6 @@
 # Portable tools and Host API v1
 
-[Bundle 0.30.0](../plugins/version-matrix.md) includes Core 0.27.0 and
+[Bundle 0.31.0](../plugins/version-matrix.md) includes Core 0.27.0 and
 Host API v1. Negotiate capabilities at runtime and check readiness before
 offering each action.
 
@@ -20,7 +20,7 @@ Keep installation reports private because they can contain local paths.
 
 ```bash
 micromamba create -y -n cf-host -c conda-forge python=3.12 pip openjdk=21
-micromamba run -n cf-host python -m pip install --report install.json caddforge-core==0.27.0 caddforge-gui==0.12.0 "caddforge-descriptors[gui]==0.15.0"
+micromamba run -n cf-host python -m pip install --report install.json caddforge-core==0.27.0 caddforge-gui==0.12.0 "caddforge-descriptors[gui]==0.16.0"
 micromamba run -n cf-host python -m pip check
 ```
 
@@ -124,7 +124,7 @@ partial failures and uncertainty labels.
 
 ## Qualify a plugin update
 
-In a checkout of the bundle at tag `v0.30.0` with the Host environment active, run
+In a checkout of the bundle at tag `v0.31.0` with the Host environment active, run
 
 ```bash
 python -m pip install hatchling

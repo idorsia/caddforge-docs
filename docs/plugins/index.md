@@ -14,7 +14,7 @@ pages.
 | Plugin | Tools |
 | --- | --- |
 | Docking | `unidock`, `idockya`, `gnina` |
-| Descriptors | `ani-psa`, `phesa`, `ani-conformers`, `cluster-molecules`, `dimorphite` |
+| Descriptors | [`admet-ai`](descriptors.md#admet-ai), `ani-psa`, `phesa`, `ani-conformers`, `cluster-molecules`, `dimorphite` |
 | MD | [`fix-structure`](md.md#fix-structure), `center-and-align`, `extract-frames`, `cluster-representative`, [`cluster-complexes`](md.md#cluster-complexes), `plain-md`, `trajectory-analysis`, `gamd`, `gamd-analysis`, [`minimize`](md.md#minimize), `openbpmd`, `grand`, `inducia`, `ligand-parameters` |
 | FEP | [`rbfe`](fep.md#rbfe), `openfe-abfe`, [`openfe-abfe-extend`](fep.md#extend-selected-abfe-states), `openfe-rbfe-septop` |
 | QM | `transfer-free-energy` |
