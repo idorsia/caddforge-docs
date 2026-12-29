@@ -15,7 +15,7 @@ pages.
 | --- | --- |
 | Docking | `unidock`, `idockya`, `gnina` |
 | Descriptors | `ani-psa`, `phesa`, `ani-conformers`, `cluster-molecules`, `dimorphite` |
-| MD | [`fix-structure`](md.md#fix-structure), `center-and-align`, `extract-frames`, `cluster-representative`, [`cluster-complexes`](md.md#cluster-complexes), `plain-md`, `trajectory-analysis`, `gamd`, `gamd-analysis`, [`minimize`](md.md#minimize), `openbpmd`, `grand`, `inducia`, `ligand-parameters` |
+| MD | [`fix-structure`](md.md#fix-structure), `center-and-align`, `extract-frames`, `cluster-representative`, [`cluster-complexes`](md.md#cluster-complexes), `plain-md`, `trajectory-analysis`, [`stripes`](md.md#stripes), [`stripes-similarity`](md.md#stripes-similarity), `gamd`, `gamd-analysis`, [`minimize`](md.md#minimize), `openbpmd`, `grand`, `inducia`, `ligand-parameters` |
 | FEP | [`rbfe`](fep.md#rbfe), `openfe-abfe`, [`openfe-abfe-extend`](fep.md#extend-selected-abfe-states), `openfe-rbfe-septop` |
 | QM | `transfer-free-energy` |
 | ML | `simple-gp`, `pca`, `model-zoo`, `model-factory`, `explore-classifier`, `classifier-threshold`, `annalog` |

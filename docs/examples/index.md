@@ -21,6 +21,8 @@ These templates accompany the public plugin pages. They need prepared inputs and
 | [`md/cluster-representative`](../plugins/md.md#cluster-representative) | [YAML](tools/md-cluster-representative.yaml) | MDAnalysis and clustering stack; matching topology/trajectory and representative criteria |
 | [`md/cluster-complexes`](../plugins/md.md#cluster-complexes) | [YAML](tools/md-cluster-complexes.yaml) | Gemmi, RDKit, SciPy; pose manifests with SDF poses and PDB/mmCIF receptors; benchmark the thresholds |
 | [`md/gamd`](../plugins/md.md#gamd) | [YAML](tools/md-gamd.yaml) | Core 0.27.0 and MD 0.16.0, AmberTools, OpenMM; resolved protein/ligand chemistry |
+| [`md/stripes`](../plugins/md.md#stripes) | [YAML](tools/md-stripes.yaml) | Development build, bonded trajectory and matching ligand SDF |
+| [`md/stripes-similarity`](../plugins/md.md#stripes-similarity) | [YAML](tools/md-stripes-similarity.yaml) | Development build and paired STRIPES CSV |
 | [`md/plain-md`](../plugins/md.md#plain-md) | [YAML](tools/md-plain-md.yaml) | OpenMM and preparation/parameterization stack; authoritative protein/ligand chemistry |
 | [`md/minimize`](../plugins/md.md#minimize) | [YAML](tools/md-minimize.yaml) | OpenMM, ParmEd and AmberTools for automatic preparation; or validated prepared topology and mapping |
 | [`md/openbpmd`](../plugins/md.md#openbpmd) | [YAML](tools/md-openbpmd.yaml) | OpenMM, OpenBPMD preparation stack and AmberTools; complete complex and ligand chemistry |

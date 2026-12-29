@@ -38,6 +38,10 @@ The bundle enables descriptors, docking, FEP and MD GUI integrations, MD minimiz
 and GaMD, ANNalog and ML UI support, and the offline documentation viewer. It excludes authoring
 and test extras and the separately installed private plugin.
 
+**MD development preview.** [STRIPES trajectory extraction](md.md#stripes) and
+[profile comparison](md.md#stripes-similarity) require a development build after
+MD 0.16.0. The release versions above remain unchanged.
+
 ## Compatibility
 
 The scientific plugins and GUI require Core >=0.27.0. The standalone docs viewer
