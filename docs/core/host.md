@@ -1,6 +1,6 @@
 # Portable tools and Host API v1
 
-[Bundle 0.31.0](../plugins/version-matrix.md) includes Core 0.28.0 and
+[Bundle 0.31.0](../plugins/version-matrix.md) includes Core 0.28.1 and
 Host API v1. Negotiate capabilities at runtime and check readiness before
 offering each action.
 
@@ -10,7 +10,7 @@ For a standalone public installation on a machine with micromamba, run
 
 ```bash
 micromamba create -y -n cf-public -c conda-forge python=3.12 pip
-micromamba run -n cf-public python -m pip install caddforge-core==0.28.0 caddforge-datascience==0.6.0
+micromamba run -n cf-public python -m pip install caddforge-core==0.28.1 caddforge-datascience==0.6.0
 micromamba run -n cf-public python -m pip check
 micromamba run -n cf-public caddforge list-tools
 ```
@@ -20,7 +20,7 @@ Keep installation reports private because they can contain local paths.
 
 ```bash
 micromamba create -y -n cf-host -c conda-forge python=3.12 pip openjdk=21
-micromamba run -n cf-host python -m pip install --report install.json caddforge-core==0.28.0 caddforge-gui==0.12.0 "caddforge-descriptors[gui]==0.15.0"
+micromamba run -n cf-host python -m pip install --report install.json caddforge-core==0.28.1 caddforge-gui==0.12.0 "caddforge-descriptors[gui]==0.15.0"
 micromamba run -n cf-host python -m pip check
 ```
 
@@ -184,7 +184,7 @@ timeout and reconcile uncertain shards before retrying.
 
 ## Scheduler and pipeline recovery
 
-Core 0.28.0 adds these operations. Check the
+Core 0.28.1 adds these operations. Check the
 [version matrix](../plugins/version-matrix.md#host-client-qualification)
 and negotiate each feature independently. A 1.0 handshake alone does
 not enable scheduler access. Keep local tools available when the login

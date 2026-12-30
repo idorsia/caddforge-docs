@@ -75,7 +75,7 @@ def render(core_source: Path) -> str:
         "Generated from the reviewed core sources using `scripts/update_reference.py`. "
         "Builds consume this checked-in reference and do not import or discover plugins. "
         "Version and tag provenance are recorded in the [version matrix](../plugins/version-matrix.md).\n",
-        "This reference describes the Core 0.28.0. See the "
+        "This reference describes Core 0.28.1. See the "
         "[bundle 0.31.0 component set](../plugins/version-matrix.md#component-versions).\n",
         "Use [plugin contracts](../core/plugins.md) to obtain tool configurations and workflows. "
         "Call `submit_workflow` for backend-aware execution; direct workflow calls are intended "

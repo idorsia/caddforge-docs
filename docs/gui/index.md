@@ -3,7 +3,7 @@
 Package: `caddforge-gui`
 
 !!! info "Version 0.12.0"
-    GUI 0.12.0 uses core 0.28.0 and the compatible plugin versions in the
+    GUI 0.12.0 uses core 0.28.1 and the compatible plugin versions in the
     [version matrix](../plugins/version-matrix.md).
 
 The GUI package provides a FastAPI server, REST/SSE API, static frontend assets, and a plugin GUI

@@ -11,7 +11,7 @@ exact dependency pin and a newly tested bundle release. Only reviewed public com
 
 Raise the core minimum to the first release containing the APIs the plugin uses.
 The Host API and the MD 0.17.0 integration require Core
-`0.28.0`.
+`0.28.1`.
 See the [version matrix](../plugins/version-matrix.md#component-versions) for
 release availability.
 

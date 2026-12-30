@@ -3,7 +3,7 @@
 Package: `caddforge-fep`
 
 !!! info "Version 0.13.0"
-    This page describes `caddforge-fep==0.13.0` with core 0.28.0 and GUI 0.12.0.
+    This page describes `caddforge-fep==0.13.0` with core 0.28.1 and GUI 0.12.0.
     See the [version matrix](version-matrix.md).
 
 The FEP plugin provides OpenFE-based absolute and relative free-energy workflows.

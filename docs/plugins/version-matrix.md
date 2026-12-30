@@ -8,7 +8,7 @@ public API commitment.
 ## Host client qualification
 
 The [scheduler, pipeline and scientific handoffs](../core/host.md#scheduler-and-pipeline-recovery)
-require Core 0.28.0 with MD 0.17.0 and FEP 0.13.0 for the respective producers. The 0.30.0 bundle and selective
+require Core 0.28.1 with MD 0.17.0 and FEP 0.13.0 for the respective producers. The 0.30.0 bundle and selective
 Core 0.27.0, MD 0.16.0 and FEP 0.12.0 installations are the Host 1.0 baseline.
 On Linux x86_64 the external client checked discovery before and after installing
 local candidate wheels on Python 3.12. Core scheduler simulation used Python
@@ -30,7 +30,7 @@ for worker packs and the limits of the historical pilot.
 
 | Distribution | Release version | Source tag | Bundle extras |
 | --- | --- | --- | --- |
-| `caddforge-core` | **`0.28.0`** | `v0.28.0` | None |
+| `caddforge-core` | **`0.28.1`** | `v0.28.1` | None |
 | `caddforge-gui` | **`0.12.0`** | `v0.12.0` | None |
 | `caddforge-descriptors` | **`0.15.0`** | `v0.15.0` | `gui` |
 | `caddforge-docking` | **`0.9.0`** | `v0.9.0` | `gui` |
@@ -51,7 +51,7 @@ and test extras and the separately installed private plugin.
 
 ## Compatibility
 
-MD and FEP require Core >=0.28.0. The other bundled scientific plugins and GUI require Core >=0.27.0. The standalone docs viewer
+MD and FEP require Core >=0.28.1. The other bundled scientific plugins and GUI require Core >=0.27.0. The standalone docs viewer
 retains Core >=0.21.0 for CLI registration. The GUI extras
 require GUI >=0.12.0. MD also requires Descriptors >=0.15.0 and Docking
 >=0.9.0. Use [Host API v1](../core/host.md) to check operations, provider

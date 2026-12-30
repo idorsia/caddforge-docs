@@ -4,10 +4,11 @@
 
 - Explain how to negotiate [Host capabilities](../core/host.md), verify
   environment packs, submit Slurm jobs and recover failed pipeline stages
-  with Core 0.28.0. Live cluster execution still needs site validation.
+  with Core 0.28.1. Repeated resume requests can now recover the submission
+  receipt while children register. Live cluster execution still needs site validation.
 - Document [MD 0.17.0](../plugins/md.md) molecular handoffs and
   [FEP 0.13.0](../plugins/fep.md) ABFE settings, series and uncertainty
-  matrices. Both plugins require Core 0.28.0 or newer.
+  matrices. Both plugins require Core 0.28.1 or newer.
 - Update installation examples and the [version matrix](../plugins/version-matrix.md).
   Standalone Structure remains at 0.1.0.
 

@@ -5,7 +5,7 @@ Package: `caddforge-md`
 !!! info "MD 0.17.0"
     Complex clustering, ligand parameter reuse, terminal oxygen reconstruction,
     updated trajectory clocks and GaMD connectivity are available in this version.
-    Use Core 0.28.0 for the new CLI and Slurm environment pack behavior.
+    Use Core 0.28.1 for the new CLI and Slurm environment pack behavior.
     See the [version matrix](version-matrix.md) for compatible versions.
 
 The MD plugin provides molecular dynamics preparation, simulation, and analysis workflows.
@@ -1590,7 +1590,7 @@ Primary outputs are `best_complex`, `best_protein`, `best_ligand`, `ranking_tabl
 manifest retains PheSA scores, cluster membership, flexible residues, all child jobs and statuses,
 CNNscore shortlist rank, GRAND/OpenBPMD artifacts, CompScore, and failure provenance.
 
-MD 0.17.0, including Inducia, requires `caddforge-core>=0.28.0`,
+MD 0.17.0, including Inducia, requires `caddforge-core>=0.28.1`,
 `caddforge-descriptors>=0.15.0`, and
 `caddforge-docking>=0.9.0`, plus the external scientific runtimes required by PheSA, GNINA, GRAND,
 OpenMM, AmberTools, and OpenBPMD.
@@ -1599,7 +1599,7 @@ OpenMM, AmberTools, and OpenBPMD.
 
 `md/gamd` prepares solvated proteins and ordinary noncovalent protein–ligand
 complexes, runs independent GaMD replicas, and analyzes production samples.
-GaMD is included in MD **0.17.0** with core **0.28.0** and bundle **0.31.0**.
+GaMD is included in MD **0.17.0** with core **0.28.1** and bundle **0.31.0**.
 
 ### Installation and inputs
 
@@ -1645,7 +1645,7 @@ with extended serials cannot establish connectivity without this companion.
 
 
 The workbench exposes **GaMD** (`md/gamd`) and the independent **GaMD analysis**
-(`md/gamd-analysis`) tool. Use core 0.28.0, MD 0.17.0 and GUI 0.12.0 in matching
+(`md/gamd-analysis`) tool. Use core 0.28.1, MD 0.17.0 and GUI 0.12.0 in matching
 controller and worker installations. Existing CLI/Python
 `md/gamd` configurations, including `mode: analyze`, remain supported.
 

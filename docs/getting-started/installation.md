@@ -30,7 +30,7 @@ conda activate caddforge
 conda install -c conda-forge openfe openff-toolkit rdkit pdbfixer openmm
 
 # Install CADDForge components after the conda environment is complete.
-python -m pip install caddforge-core==0.28.0 caddforge-fep==0.13.0
+python -m pip install caddforge-core==0.28.1 caddforge-fep==0.13.0
 ```
 
 Installing conda packages after pip packages have already populated the environment can replace or
@@ -52,7 +52,7 @@ caddforge list-tools
 caddforge docs
 ```
 
-The metadata-only bundle owns no modules or commands. It pins core 0.28.0,
+The metadata-only bundle owns no modules or commands. It pins core 0.28.1,
 GUI 0.12.0, descriptors 0.15.0, docking 0.9.0, MD 0.17.0, FEP 0.13.0,
 docs 0.10.0, data science 0.6.0, ML 0.6.0 and QM 0.4.0.
 Documentation authoring and test extras remain outside runtime installations.
@@ -60,7 +60,7 @@ Documentation authoring and test extras remain outside runtime installations.
 For core alone or selected plugins:
 
 ```bash
-python -m pip install caddforge-core==0.28.0
+python -m pip install caddforge-core==0.28.1
 python -m pip install caddforge-qm==0.4.0
 ```
 
@@ -78,7 +78,7 @@ their original code.
 For editable installs, select the release tags before installing the sources:
 
 ```bash
-git -C ../caddforge-core switch --detach v0.28.0
+git -C ../caddforge-core switch --detach v0.28.1
 python -m pip install -e ../caddforge-core
 git -C ../caddforge-docking switch --detach v0.9.0
 python -m pip install -e '../caddforge-docking[gui]'
