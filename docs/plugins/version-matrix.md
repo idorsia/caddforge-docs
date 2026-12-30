@@ -5,6 +5,17 @@ installer; `caddforge-core` owns the Python package and CLI. Component versions 
 independently. The `0.x` series permits API changes; `1.0.0` is reserved for a stable
 public API commitment.
 
+## Host client qualification
+
+The [scheduler, pipeline and scientific handoffs](../core/host.md#scheduler-and-pipeline-candidates)
+are coordinated unreleased changes. The published 0.30.0 bundle and selective
+Core 0.27.0, MD 0.16.0 and FEP 0.12.0 installations are the Host 1.0 baseline.
+On Linux x86_64 the external client checked discovery before and after installing
+local candidate wheels on Python 3.12. Core scheduler simulation used Python
+3.10 and 3.12. Recorded MD and ABFE results exercise data contracts. OpenFE
+1.13.0 settings checks do not qualify sampling. Live Slurm, production packs,
+GPU engines, other platforms and published upgrades remain unverified.
+
 ## Standalone Structure plugin
 
 | Distribution | Version | Source tag | Installation |
