@@ -174,10 +174,152 @@ to stage the same pack. In an allocation check the unpacked interpreter,
 small job. Check scheduler state, logs and committed output before marking
 the target verified. Rebuild the pack after upgrading.
 
-The v1 process supports local batch jobs. Use standalone execution for
+The published Core 0.27.0 process supports local batch jobs. With that release use standalone execution for
 Slurm and pipelines. Start with a simple detached chain of registered tools.
 Check the installed coordinator before adding built-ins or file and path
 scatter. Core retains a checksummed split plan, submits local shards
 before waiting and reduces in shard order. Older runs lacking that plan
 cannot safely resume scatter. Reattach through the parent after a monitoring
 timeout and reconcile uncertain shards before retrying.
+
+## Scheduler and pipeline candidates
+
+The following additions are **unreleased**. Check the
+[version matrix](../plugins/version-matrix.md#host-client-qualification)
+and negotiate each feature independently. A 1.0 handshake alone does
+not enable scheduler access. Keep local tools available when the login
+probe is blocked. Never silently run a scheduled request locally.
+
+### Configure an existing login node
+
+Start the bridge on the login node under the user's account. Keep its
+private root, run directories and pinned packs on shared storage at the
+same absolute paths on workers. Use the pack and inspection commands
+above with the actual producer distribution. Check the Python minor
+version, exact Core and plugin versions, platform, architecture and
+allocated requirements, including external executables and data.
+Set the approved resource limits in `$CADDFORGE_HOST_ROOT/profiles.json`.
+Replace the example digest with the inspected SHA-256.
+
+```json
+{
+  "lab": {
+    "archive": "/shared/envs/cf-host.tar.gz",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "partition": "compute", "account": "lab", "minutes": 20,
+    "cpus": 2, "memory_mb": 2048, "gpus": 0,
+    "cache": true, "cache_dir": "/local/private/cf-cache"
+  }
+}
+```
+
+With `slurm.v1` and `packs.v1`, request `readiness` with
+`target="login"`. Inspect `missing` and `profiles`. The login probe
+checks for sbatch, squeue, sacct and scancel. Workers check their own
+requirements. Include `compute={"backend":"slurm","profile":"lab"}`
+in a tool review or inside a graph. Inspect the resource and pack
+snapshot before submission. A profile change requires fresh review.
+The shared digest copy protects queued work when the original archive
+changes. Cache hits still require verified pack bytes. Use a private
+worker cache, or set `cache` to false. Remove retired profiles from
+new submissions. A family's `pin="retirable"` concerns only that
+family. Check all users of the digest and pending recovery before
+manual cleanup. Keep the pack during scheduler outages.
+
+### Exercise a recoverable graph
+
+Use an installed Core candidate with its matching test checkout. Run
+`python -m pytest -q tests/test_host_scheduler.py` from the Core
+checkout with pytest available. This uses temporary scheduler commands,
+a small pack with a forwarding interpreter and an installed echo fixture.
+It exercises the generated script, missing acknowledgements, failed and
+cancelled stages, queued recovery and changed upstream data. It does
+not verify a site's cluster or environment isolation.
+
+The following client functions use the test's `site` fixture. Its
+`client` speaks framed JSON on a fresh process for every call. The
+`draft` contains the installed sample descriptor and uploaded file.
+Supply your own installed tool, reviewed ports and handles outside the
+test. Inspect `pipeline.capabilities` first. Version 1 supports ordered
+file links and branching across up to 64 stages. Use standalone
+pipelines for built-ins, scatter and reduce. Grouped files, directories,
+required editors, retained inputs and custom result publishers are
+outside this graph grammar.
+
+```python
+from uuid import uuid4
+
+def review_chain(client, draft, compute="local"):
+    client.call("hello", protocol=[1, 0], required=["pipeline.v1", "monitor.v1"])
+    assert "file" in client.call("pipeline.capabilities")["bindings"]
+    first = dict(draft, id="first", outputs=["reply"])
+    first.pop("compute", None)
+    second = dict(first, id="second", inputs={}, links={"document": "first.reply"})
+    graph = dict(version=1, compute=compute, stages=[first, second])
+    return client.call("review", graph=graph)
+
+def intent(review):
+    return dict(review=review["review"], fingerprint=review["fingerprint"],
+                key=uuid4().hex)
+
+def reconnect(client, request):
+    observed = client.call("lookup", **request)
+    if "job" not in observed:
+        return observed
+    job = observed["job"]
+    state = client.call("status", job=job, offset=0, limit=20)
+    stages = client.call("pipeline.results", job=job, offset=0, limit=20)
+    return job, state["children"], stages["rows"]
+
+def recovery(client, job):
+    plan = client.call("pipeline.plan_resume", job=job)
+    if plan["eligible"]:
+        return plan, dict(job=job, key=uuid4().hex, fingerprint=plan["fingerprint"])
+    return plan, None
+```
+
+1. Inspect `review_chain(client, draft)["snapshot"]` and retain that
+   review response. For the simulated scheduler pass `draft["compute"]`
+   as the third argument and use the fixture's automatic launch mode.
+2. Save `request = intent(review)` durably **before**
+   `client.call("submit", **request)`. After a dropped reply use
+   `reconnect(client, request)` with exactly the saved fields and root.
+   An unobserved intent or uncertain scheduler response is insufficient
+   evidence to submit another job. Reconcile the existing attempt first.
+3. Page children and stages using offset and limit. Download a completed
+   stage with `client.call("download", handle=row["outputs"]["reply"]["handle"])`.
+   Use the cursor from `logs` for the next read and respect `rotated`.
+   Missing or stale telemetry means progress is unknown. Check scheduler
+   state and terminal evidence separately from heartbeat or ETA.
+4. To stop work use `client.call("cancel", job=job)` and monitor the
+   family until terminal. Inspect the tasks returned by
+   `plan, retry = recovery(client, job)`. For an eligible plan, persist
+   the reviewed retry fields and call `client.call("pipeline.resume", **retry)`.
+   Reuse those fields after a lost reply. Recovery keeps the parent and
+   verified completed stages. Replan if the fingerprint becomes stale.
+
+For an optional site smoke test, run a tiny approved job and chain.
+Compare the allocation, worker package versions and actual output with
+the reviewed snapshot. Reconnect from a new login session, compare
+child IDs with accounting, check log rotation, cancel and confirm
+termination. Resume an eligible failed stage and verify completed
+outputs were reused. Repeat with a warm cache and check scratch retention
+after a controlled publication interruption.
+
+### Scientific handoffs
+
+Check `producer-review.v1`, `grouped-files.v1`, each tool's blockers
+and its planning and worker requirements. Use issued handles in the same
+workspace. Reuploading bytes loses the producer association.
+
+| Operation | What to bind and verify |
+| --- | --- |
+| Repair and minimization | Review installed force fields and residue states. Match ordered cofactor templates to explicit atom maps and supply prepared Amber topology, coordinates and mapping together. Inspect output mappings, quality warnings and convergence before replacing a structure. |
+| Plain MD, OpenBPMD and GaMD | Pair topology and trajectory members by producer, attempt and replica. Read the Host simulation manifest for frame origin, units, bias and timing segments. XTC coordinates are in nm and DCD coordinates in Å. The first OpenBPMD score corresponds to frame 1 with zero-based indexing. |
+| Trajectory tools | Supply paired topology and trajectory handles, or ordered topologies and sources for trajectory analysis. Follow atom and frame maps through selections and representatives. Production clocks use ps and analysis tables report ns. Inspect the analysis ZIP for original frame numbers and RMSD in Å. An uploaded pair has user-asserted atom order. |
+| GaMD analysis | Select retained replica evidence from the matching GaMD job. A trajectory by itself cannot establish boost history. Review replica selection and reweighting diagnostics. |
+| GRAND and Inducia | Check the selected pose, source frame, pocket water indices, ligand mapping and checksums. A partial pocket record cannot establish a verified hydrated complex. |
+| OpenFE ABFE | Requires Workbench settings. Review a prepared receptor and one neutral positioned ligand in the same Å frame. Check the recorded protocol version, solvent and complex schedules. Read diagnostics by leg and repeat, including series bounds, state indices and dimensionless matrices. Keep kcal/mol estimates, MBAR errors and repeat spread separate. A failed leg, missing repeat or unavailable matrix cannot establish convergence. |
+
+See the [MD](../plugins/md.md) and [FEP](../plugins/fep.md) guides
+for method choices and native dependencies.
