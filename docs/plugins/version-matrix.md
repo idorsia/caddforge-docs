@@ -1,14 +1,14 @@
 # CADDForge Version Matrix
 
-Bundle **0.30.0** selects the component versions below. The bundle is a metadata-only
+Bundle **0.31.0** selects the component versions below. The bundle is a metadata-only
 installer; `caddforge-core` owns the Python package and CLI. Component versions evolve
 independently. The `0.x` series permits API changes; `1.0.0` is reserved for a stable
 public API commitment.
 
 ## Host client qualification
 
-The [scheduler, pipeline and scientific handoffs](../core/host.md#scheduler-and-pipeline-candidates)
-are coordinated unreleased changes. The published 0.30.0 bundle and selective
+The [scheduler, pipeline and scientific handoffs](../core/host.md#scheduler-and-pipeline-recovery)
+require Core 0.28.0 with MD 0.17.0 and FEP 0.13.0 for the respective producers. The 0.30.0 bundle and selective
 Core 0.27.0, MD 0.16.0 and FEP 0.12.0 installations are the Host 1.0 baseline.
 On Linux x86_64 the external client checked discovery before and after installing
 local candidate wheels on Python 3.12. Core scheduler simulation used Python
@@ -30,28 +30,28 @@ for worker packs and the limits of the historical pilot.
 
 | Distribution | Release version | Source tag | Bundle extras |
 | --- | --- | --- | --- |
-| `caddforge-core` | **`0.27.0`** | `v0.27.0` | None |
+| `caddforge-core` | **`0.28.0`** | `v0.28.0` | None |
 | `caddforge-gui` | **`0.12.0`** | `v0.12.0` | None |
 | `caddforge-descriptors` | **`0.15.0`** | `v0.15.0` | `gui` |
 | `caddforge-docking` | **`0.9.0`** | `v0.9.0` | `gui` |
-| `caddforge-md` | **`0.16.0`** | `v0.16.0` | `gui,minimize,gamd` |
-| `caddforge-fep` | **`0.12.0`** | `v0.12.0` | `gui` |
-| `caddforge-docs` | **`0.9.0`** | `v0.9.0` | None |
+| `caddforge-md` | **`0.17.0`** | `v0.17.0` | `gui,minimize,gamd` |
+| `caddforge-fep` | **`0.13.0`** | `v0.13.0` | `gui` |
+| `caddforge-docs` | **`0.10.0`** | `v0.10.0` | None |
 | `caddforge-datascience` | **`0.6.0`** | `v0.6.0` | None |
 | `caddforge-ml` | **`0.6.0`** | `v0.6.0` | `annalog,ui` |
 | `caddforge-qm` | **`0.4.0`** | `v0.4.0` | None |
-| `caddforge` / `caddforge-bundle` | **`0.30.0`** | `v0.30.0` | Component extras above |
+| `caddforge` / `caddforge-bundle` | **`0.31.0`** | `v0.31.0` | Component extras above |
 
 The exact installation contract is `project.dependencies` in
 [`caddforge-bundle/pyproject.toml`](https://github.com/idorsia/caddforge-bundle/blob/main/pyproject.toml).
-Install the complete set with `python -m pip install caddforge==0.30.0`.
+Install the complete set with `python -m pip install caddforge==0.31.0`.
 The bundle enables descriptors, docking, FEP and MD GUI integrations, MD minimization
 and GaMD, ANNalog and ML UI support, and the offline documentation viewer. It excludes authoring
 and test extras and the separately installed private plugin.
 
 ## Compatibility
 
-The scientific plugins and GUI require Core >=0.27.0. The standalone docs viewer
+MD and FEP require Core >=0.28.0. The other bundled scientific plugins and GUI require Core >=0.27.0. The standalone docs viewer
 retains Core >=0.21.0 for CLI registration. The GUI extras
 require GUI >=0.12.0. MD also requires Descriptors >=0.15.0 and Docking
 >=0.9.0. Use [Host API v1](../core/host.md) to check operations, provider

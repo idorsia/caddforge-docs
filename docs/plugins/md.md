@@ -2,10 +2,10 @@
 
 Package: `caddforge-md`
 
-!!! info "MD 0.16.0"
+!!! info "MD 0.17.0"
     Complex clustering, ligand parameter reuse, terminal oxygen reconstruction,
     updated trajectory clocks and GaMD connectivity are available in this version.
-    Use Core 0.27.0 for the new CLI and Slurm environment pack behavior.
+    Use Core 0.28.0 for the new CLI and Slurm environment pack behavior.
     See the [version matrix](version-matrix.md) for compatible versions.
 
 The MD plugin provides molecular dynamics preparation, simulation, and analysis workflows.
@@ -53,7 +53,7 @@ Required missing, malformed or mismatched records fail preparation and retain re
 evidence. Publication verifies the persistent copies before exposing result paths.
 Standalone repairs without recognized protein do not fabricate protein records;
 automatic MD preparation still requires the pair and reports why it is unavailable.
-These artifact-contract checks are included in MD 0.16.0.
+These artifact-contract checks are included in MD 0.17.0.
 
 Checkpoint or prebuilt Amber starts, existing chemistry records/mappings and conflicting
 hydrogen/custom-script settings disable automatic repair with an explanation. No
@@ -683,7 +683,7 @@ The standardized result exposes `prepared_structure`, `minimized_structure`, `tr
 
 Set `repeats` above one to submit independent simulations with distinct reproducible seeds. The
 parent records child IDs and publishes `replicas_manifest.json` with aggregate completion metrics
-when every child reaches a terminal state. In MD 0.16.0, repeats use
+when every child reaches a terminal state. In MD 0.17.0, repeats use
 core's shared execution graph: Slurm submits all repeat children and an `afterany` finalizer
 without waiting between submissions; local execution runs children serially and can detach
 one coordinator with `local_async=True`. Status queries do not trigger finalization for these
@@ -1590,7 +1590,7 @@ Primary outputs are `best_complex`, `best_protein`, `best_ligand`, `ranking_tabl
 manifest retains PheSA scores, cluster membership, flexible residues, all child jobs and statuses,
 CNNscore shortlist rank, GRAND/OpenBPMD artifacts, CompScore, and failure provenance.
 
-MD 0.16.0, including Inducia, requires `caddforge-core>=0.27.0`,
+MD 0.17.0, including Inducia, requires `caddforge-core>=0.28.0`,
 `caddforge-descriptors>=0.15.0`, and
 `caddforge-docking>=0.9.0`, plus the external scientific runtimes required by PheSA, GNINA, GRAND,
 OpenMM, AmberTools, and OpenBPMD.
@@ -1599,11 +1599,11 @@ OpenMM, AmberTools, and OpenBPMD.
 
 `md/gamd` prepares solvated proteins and ordinary noncovalent protein–ligand
 complexes, runs independent GaMD replicas, and analyzes production samples.
-GaMD is included in MD **0.16.0** with core **0.27.0** and bundle **0.30.0**.
+GaMD is included in MD **0.17.0** with core **0.28.0** and bundle **0.31.0**.
 
 ### Installation and inputs
 
-Install `caddforge-md[gamd]==0.16.0` and provide AmberTools
+Install `caddforge-md[gamd]==0.17.0` and provide AmberTools
 (`tleap`, and for ligands `antechamber`, `parmchk2`, `sqm`) on the worker PATH.
 OpenMM 8.2–8.x, ParmEd, RDKit, MDTraj, NumPy, SciPy and Matplotlib are used.
 CUDA requires a compatible OpenMM installation and driver. `platform: CUDA`
@@ -1645,7 +1645,7 @@ with extended serials cannot establish connectivity without this companion.
 
 
 The workbench exposes **GaMD** (`md/gamd`) and the independent **GaMD analysis**
-(`md/gamd-analysis`) tool. Use core 0.27.0, MD 0.16.0 and GUI 0.12.0 in matching
+(`md/gamd-analysis`) tool. Use core 0.28.0, MD 0.17.0 and GUI 0.12.0 in matching
 controller and worker installations. Existing CLI/Python
 `md/gamd` configurations, including `mode: analyze`, remain supported.
 

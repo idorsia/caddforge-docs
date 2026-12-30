@@ -3,7 +3,7 @@
 Package: `caddforge-descriptors`
 
 !!! info "Version 0.15.0"
-    This page describes `caddforge-descriptors==0.15.0` with core 0.27.0 and GUI 0.12.0.
+    This page describes `caddforge-descriptors==0.15.0` with core 0.28.0 and GUI 0.12.0.
     See the [version matrix](version-matrix.md).
 
 The descriptors plugin provides molecular descriptor, conformer, shape/pharmacophore similarity,
@@ -193,7 +193,7 @@ Outputs to inspect: `results/results.json`, `results/scores.csv`,
 
 ### PheSA workbench and progress
 
-Install `caddforge-descriptors[gui]==0.15.0` with core 0.27.0 and GUI 0.12.0;
+Install `caddforge-descriptors[gui]==0.15.0` with core 0.28.0 and GUI 0.12.0;
 update allocated worker environments as well. The
 workbench exposes reference SMILES/SDF/encoded descriptors and candidate inline
 SMILES, SMILES files or SDF files through the standard setup and compute controls.

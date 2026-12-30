@@ -30,7 +30,7 @@ conda activate caddforge
 conda install -c conda-forge openfe openff-toolkit rdkit pdbfixer openmm
 
 # Install CADDForge components after the conda environment is complete.
-python -m pip install caddforge-core==0.27.0 caddforge-fep==0.12.0
+python -m pip install caddforge-core==0.28.0 caddforge-fep==0.13.0
 ```
 
 Installing conda packages after pip packages have already populated the environment can replace or
@@ -42,25 +42,25 @@ For Slurm jobs, the compute node also needs access to this environment. See the
 
 ## Install CADDForge packages
 
-Bundle **0.30.0** installs the complete toolbox with GUI integrations, MD minimization
-and GaMD, ANNalog, the ML UI, and docs 0.9.0:
+Bundle **0.31.0** installs the complete toolbox with GUI integrations, MD minimization
+and GaMD, ANNalog, the ML UI, and docs 0.10.0:
 
 ```bash
-python -m pip install caddforge==0.30.0
+python -m pip install caddforge==0.31.0
 python -m pip check
 caddforge list-tools
 caddforge docs
 ```
 
-The metadata-only bundle owns no modules or commands. It pins core 0.27.0,
-GUI 0.12.0, descriptors 0.15.0, docking 0.9.0, MD 0.16.0, FEP 0.12.0,
-docs 0.9.0, data science 0.6.0, ML 0.6.0 and QM 0.4.0.
+The metadata-only bundle owns no modules or commands. It pins core 0.28.0,
+GUI 0.12.0, descriptors 0.15.0, docking 0.9.0, MD 0.17.0, FEP 0.13.0,
+docs 0.10.0, data science 0.6.0, ML 0.6.0 and QM 0.4.0.
 Documentation authoring and test extras remain outside runtime installations.
 
 For core alone or selected plugins:
 
 ```bash
-python -m pip install caddforge-core==0.27.0
+python -m pip install caddforge-core==0.28.0
 python -m pip install caddforge-qm==0.4.0
 ```
 
@@ -78,7 +78,7 @@ their original code.
 For editable installs, select the release tags before installing the sources:
 
 ```bash
-git -C ../caddforge-core switch --detach v0.27.0
+git -C ../caddforge-core switch --detach v0.28.0
 python -m pip install -e ../caddforge-core
 git -C ../caddforge-docking switch --detach v0.9.0
 python -m pip install -e '../caddforge-docking[gui]'
@@ -89,7 +89,7 @@ python -m pip install -e '../caddforge-docking[gui]'
 Install GaMD with its supported OpenMM range after provisioning AmberTools:
 
 ```bash
-python -m pip install 'caddforge-md[gui,gamd]==0.16.0'
+python -m pip install 'caddforge-md[gui,gamd]==0.17.0'
 ```
 
 MD also installs compatible descriptors and docking packages. GUI 0.12.0 provides
@@ -123,11 +123,11 @@ Java runtime; see [troubleshooting](../how-to/troubleshooting.md#pyocl-or-java-f
 
 ## Documentation package
 
-Bundle `0.30.0` includes docs `0.9.0` automatically. Core-only and selective plugin installations can
+Bundle `0.31.0` includes docs `0.10.0` automatically. Core-only and selective plugin installations can
 install it separately:
 
 ```bash
-python -m pip install caddforge-docs==0.9.0
+python -m pip install caddforge-docs==0.10.0
 caddforge docs
 ```
 
@@ -147,8 +147,8 @@ install the plugin's GUI extra:
 ```bash
 python -m pip install "caddforge-descriptors[gui]==0.15.0"
 python -m pip install "caddforge-docking[gui]==0.9.0"
-python -m pip install "caddforge-md[gui]==0.16.0"
-python -m pip install "caddforge-fep[gui]==0.12.0"
+python -m pip install "caddforge-md[gui]==0.17.0"
+python -m pip install "caddforge-fep[gui]==0.13.0"
 ```
 
 ## Migrating an existing installation
