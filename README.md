@@ -2,18 +2,18 @@
 
 Central documentation site for the CADDForge toolbox.
 
-Documentation **0.10.0** covers Cofoldia and the
-bundle **0.31.0**. See the [version matrix](docs/plugins/version-matrix.md)
+Documentation **0.11.0** covers verified selective installations and
+bundle **0.32.0**. See the [version matrix](docs/plugins/version-matrix.md)
 and [release notes](docs/development/release-notes.md).
 
 ## View installed documentation
 
-Bundle 0.31.0 installs `caddforge-docs==0.10.0` automatically. For a selective
+Bundle 0.32.0 installs `caddforge-docs==0.11.0` automatically. For a selective
 installation, add the documentation package in the same environment. Use
-`caddforge-docs==0.10.0`.
+`caddforge-docs==0.11.0`.
 
 ```bash
-python -m pip install caddforge-docs==0.10.0
+python -m pip install caddforge-docs==0.11.0
 caddforge docs
 ```
 

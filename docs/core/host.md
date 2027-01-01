@@ -1,6 +1,6 @@
 # Portable tools and Host API v1
 
-[Bundle 0.31.0](../plugins/version-matrix.md) includes Core 0.28.1 and
+[Bundle 0.32.0](../plugins/version-matrix.md) includes Core 0.28.1 and
 Host API v1. Negotiate capabilities at runtime and check readiness before
 offering each action.
 
@@ -124,7 +124,7 @@ partial failures and uncertainty labels.
 
 ## Qualify a plugin update
 
-In a checkout of the bundle at tag `v0.31.0` with the Host environment active, run
+In a checkout of the bundle at tag `v0.32.0` with the Host environment active, run
 
 ```bash
 python -m pip install hatchling

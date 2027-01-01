@@ -42,11 +42,11 @@ For Slurm jobs, the compute node also needs access to this environment. See the
 
 ## Install CADDForge packages
 
-Bundle **0.31.0** installs the complete toolbox with GUI integrations, MD minimization
-and GaMD, ANNalog, the ML UI, and docs 0.10.0:
+Bundle **0.32.0** installs the complete toolbox with GUI integrations, MD minimization
+and GaMD, ANNalog, the ML UI, and docs 0.11.0:
 
 ```bash
-python -m pip install caddforge==0.31.0
+python -m pip install caddforge==0.32.0
 python -m pip check
 caddforge list-tools
 caddforge docs
@@ -54,7 +54,7 @@ caddforge docs
 
 The metadata-only bundle owns no modules or commands. It pins core 0.28.1,
 GUI 0.12.0, descriptors 0.15.0, docking 0.9.0, MD 0.17.0, FEP 0.13.0,
-docs 0.10.0, data science 0.6.0, ML 0.6.0 and QM 0.4.0.
+docs 0.11.0, data science 0.6.0, ML 0.6.0 and QM 0.4.0.
 Documentation authoring and test extras remain outside runtime installations.
 
 For core alone or selected plugins:
@@ -83,6 +83,26 @@ python -m pip install -e ../caddforge-core
 git -C ../caddforge-docking switch --detach v0.9.0
 python -m pip install -e '../caddforge-docking[gui]'
 ```
+
+### Verified selective installations
+
+For managed installations on Ubuntu 24.04 x86_64 with CPython 3.12, bundle
+0.32.0 introduces a versioned index on the
+[GitHub release](https://github.com/idorsia/caddforge-bundle/releases).
+Choose one tested selection. Each includes Core, GUI and the plugin dependencies.
+Use `docking-md-fep` for all three together. Combining separate locks may
+produce an untested environment. The `md-openmm` profile requests the
+`minimize` and `gamd` extras even when a dependency already installs OpenMM.
+
+1. Check the release version, tag commit and GitHub asset SHA-256 against the
+   [index contract](https://github.com/idorsia/caddforge-bundle/tree/v0.32.0#selective-release-index-v1).
+   Check the exact Core version, Host protocol range and installation target.
+2. For offline use, transfer the verified index, independently trusted digest
+   and all listed archives. Verify each archive before installation. Provision
+   a fresh interpreter, pip, compiler and Python headers for local source builds.
+3. Run `python -m pip check` and check Host discovery before switching environments.
+   Keep the previous environment and its verified inputs for running jobs and
+   rollback. Check external engines and drivers on the execution target separately.
 
 ### GaMD
 
@@ -123,11 +143,11 @@ Java runtime; see [troubleshooting](../how-to/troubleshooting.md#pyocl-or-java-f
 
 ## Documentation package
 
-Bundle `0.31.0` includes docs `0.10.0` automatically. Core-only and selective plugin installations can
+Bundle `0.32.0` includes docs `0.11.0` automatically. Core-only and selective plugin installations can
 install it separately:
 
 ```bash
-python -m pip install caddforge-docs==0.10.0
+python -m pip install caddforge-docs==0.11.0
 caddforge docs
 ```
 

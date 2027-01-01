@@ -51,7 +51,7 @@ python -m pip install "caddforge-fep[gui]"
 ```
 
 Install the GUI package, core package, and plugin extras in the same environment so extension entry
-points can be discovered. Bundle 0.31.0 selects the compatible component versions;
+points can be discovered. Bundle 0.32.0 selects the compatible component versions;
 see [installation](../getting-started/installation.md).
 
 GUI submissions forward each plugin's declared runtime input contracts to core. This allows the

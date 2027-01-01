@@ -1,7 +1,7 @@
 # Core
 
 !!! info "Version 0.28.1"
-    This page describes `caddforge-core==0.28.1`, included in bundle 0.31.0.
+    This page describes `caddforge-core==0.28.1`, included in bundle 0.32.0.
     See the [version matrix](../plugins/version-matrix.md).
 
 `caddforge-core` provides the shared runtime that all tool plugins build on:

@@ -95,6 +95,12 @@ The bundle release must follow its pinned components. Its full-install job runs 
 branch pushes as well as release tags, so complete installation is checked before
 the reviewed commit is tagged.
 
+Bundle CI also resolves and replays nine selective installations with pip
+index access disabled during replay. Only a matching release tag can attach
+the verified JSON indexes to a GitHub release after PyPI publication.
+Check the release assets and their digests before announcing availability.
+See [verified selective installations](../getting-started/installation.md#verified-selective-installations).
+
 The full-install job removes unused preinstalled Android and .NET SDKs on its
 disposable Ubuntu runner before setting up Python and Java. Both pip installation
 commands pass `--no-cache-dir` explicitly, including with `--isolated`, to avoid

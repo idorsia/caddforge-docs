@@ -1,5 +1,13 @@
 # Documentation Release Notes
 
+## 0.11.0 — bundle 0.32.0
+
+- Follow the [selective installation guide](../getting-started/installation.md#verified-selective-installations)
+  to choose a tested plugin set, verify release metadata and prepare an offline installation.
+- The [version matrix](../plugins/version-matrix.md) and installation examples
+  now pair bundle 0.32.0 with Docs 0.11.0. Core, GUI and scientific packages
+  retain their previous versions.
+
 ## 0.10.0 — bundle 0.31.0
 
 - Explain how to negotiate [Host capabilities](../core/host.md), verify

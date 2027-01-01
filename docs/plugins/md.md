@@ -1599,7 +1599,7 @@ OpenMM, AmberTools, and OpenBPMD.
 
 `md/gamd` prepares solvated proteins and ordinary noncovalent protein–ligand
 complexes, runs independent GaMD replicas, and analyzes production samples.
-GaMD is included in MD **0.17.0** with core **0.28.1** and bundle **0.31.0**.
+GaMD is included in MD **0.17.0** with core **0.28.1** and bundle **0.32.0**.
 
 ### Installation and inputs
 

@@ -3,7 +3,7 @@
 Package: `caddforge-ml`
 
 !!! info "Component version"
-    This page describes `caddforge-ml==0.6.0` in bundle 0.31.0.
+    This page describes `caddforge-ml==0.6.0` in bundle 0.32.0.
     See the [version matrix](version-matrix.md).
 
 The ML plugin exposes model training, prediction, dimensionality reduction, model sweeps, and
